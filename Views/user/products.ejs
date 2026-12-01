@@ -251,7 +251,7 @@
                 Clear
             </a>
 
-            <select name="sort" onchange="this.form.submit()">
+            <select name="sort">
 
                 <option value="">Sort By</option>
 
@@ -284,97 +284,8 @@
 
         </form>
 
-        <!-- GRID -->
-        <div class="product-grid">
-
-            <% products.forEach(product => { %>
-
-                <div class="product-card">
-
-                    <!-- OFFER BADGE -->
-                    <% if (product.offerPercentage > 0) { %>
-                        <span class="offer-badge">
-                            <%= product.offerPercentage %>% OFF
-                        </span>
-                    <% } %>
-
-                    <!-- WISHLIST BUTTON -->
-                    <button
-                        type="button"
-                        class="wishlist-btn <%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'active' : '' %>"
-                        data-product-id="<%= product._id %>"
-                        data-variant-id="<%= product.variants[0]?._id || '' %>"
-                        title="<%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'Remove from wishlist' : 'Add to wishlist' %>"
-                        aria-label="Wishlist"
-                    >
-                        <i class="<%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
-                    </button>
-
-                    <a
-                        href="/user/product-details/<%= product._id %>"
-                        class="product-link"
-                    >
-                        <img
-                            src="<%= product.productImage[0] %>"
-                            alt="<%= product.productName %>"
-                        >
-
-                        <h4><%= product.productName %></h4>
-
-                        <p>
-                            <% if (product.offerPercentage > 0) { %>
-
-                                <span class="original-price">
-                                    ₹<%= product.variants[0]?.salePrice %>
-                                </span>
-
-                                <span class="offer-price">
-                                    ₹<%= product.offerPrice %>
-                                </span>
-
-                            <% } else { %>
-
-                                ₹<%= product.variants[0]?.salePrice %>
-
-                            <% } %>
-                        </p>
-                    </a>
-
-                </div>
-
-            <% }) %>
-
-        </div>
-
-        <div class="pagination">
-
-            <% if(currentPage > 1){ %>
-
-                <a href="?page=<%= currentPage-1 %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&price=<%= price %>&sort=<%= sort %>">
-                    Prev
-                </a>
-
-            <% } %>
-
-            <% for(let i=1;i<=totalPages;i++){ %>
-
-                <a
-                    href="?page=<%= i %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&price=<%= price %>&sort=<%= sort %>"
-                    class="<%= currentPage===i ? 'active' : '' %>"
-                >
-                    <%= i %>
-                </a>
-
-            <% } %>
-
-            <% if(currentPage < totalPages){ %>
-
-                <a href="?page=<%= currentPage+1 %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&price=<%= price %>&sort=<%= sort %>">
-                    Next
-                </a>
-
-            <% } %>
-
+        <div id="productResults">
+            <%- include("partials/product-results") %>
         </div>
 
     </main>
@@ -469,13 +380,17 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5"></script>
 
+
 <script>
 
-    // Filter accordion dropdowns
+    // ==========================================
+    // 1. FILTER ACCORDION
+    // ==========================================
+
     document.querySelectorAll(".filter-header").forEach(header => {
         header.addEventListener("click", function () {
             const content = this.nextElementSibling;
-            const icon = this.querySelector("span");    
+            const icon = this.querySelector("span");
 
             content.classList.toggle("active");
 
@@ -487,6 +402,11 @@
         });
     });
 
+
+    // ==========================================
+    // 2. ELEMENT REFERENCES
+    // ==========================================
+
     const filterForm = document.getElementById("filterForm");
     const categoryInput = document.getElementById("categoryInput");
     const brandInput = document.getElementById("brandInput");
@@ -495,155 +415,370 @@
     const sidebar = document.getElementById("sidebar");
     const filterBtn = document.getElementById("filterBtn");
 
+    const controlsForm = document.querySelector(".controls");
+    const productResults = document.getElementById("productResults");
+
+
+    // ==========================================
+    // 3. MOBILE FILTER BUTTON
+    // ==========================================
+
     if (filterBtn && sidebar) {
         filterBtn.addEventListener("click", () => {
             sidebar.classList.toggle("show");
         });
     }
 
-    const categoryCheckboxes = document.querySelectorAll(".category-filter");
 
-    const brandCheckboxes = document.querySelectorAll(".brand-filter");
+    // ==========================================
+    // 4. COLLECT ALL SELECTED FILTERS
+    // ==========================================
 
-    const colorCheckboxes = document.querySelectorAll(".color-filter");
+    const getFilterParams = () => {
 
-    // Category: single selection
-    categoryCheckboxes.forEach(checkbox => {
+        const params = new URLSearchParams();
+
+        const search =
+            controlsForm.querySelector(".product-search").value.trim();
+
+        const sort =
+            controlsForm.querySelector('select[name="sort"]').value;
+
+        const selectedPrice =
+            filterForm.querySelector('input[name="price"]:checked');
+
+        params.set("page", "1");
+
+        if (search) params.set("search", search);
+        if (categoryInput.value) params.set("category", categoryInput.value);
+        if (brandInput.value) params.set("brand", brandInput.value);
+        if (colorInput.value) params.set("color", colorInput.value);
+        if (selectedPrice?.value) params.set("price", selectedPrice.value);
+        if (sort) params.set("sort", sort);
+
+        return params;
+    };
+
+
+    // ==========================================
+    // 5. REUSABLE AJAX FUNCTION
+    // ==========================================
+
+    const fetchProducts = async (url, updateHistory = true) => {
+
+        try {
+
+            productResults.style.opacity = "0.5";
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load products");
+            }
+
+            const html = await response.text();
+
+            // Replace only product cards and pagination
+            productResults.innerHTML = html;
+
+            // Update browser URL without page reload
+            if (updateHistory) {
+                history.pushState({}, "", url);
+            }
+
+        } catch (error) {
+
+            console.error("PRODUCT AJAX ERROR:", error);
+
+            // Fallback to normal page navigation
+            window.location.href = url;
+
+        } finally {
+
+            productResults.style.opacity = "1";
+
+        }
+    };
+
+
+    // ==========================================
+    // 6. CATEGORY FILTER
+    // ==========================================
+
+    document.querySelectorAll(".category-filter").forEach(checkbox => {
+
         checkbox.addEventListener("change", function () {
+
             categoryInput.value = this.checked ? this.value : "";
-            filterForm.submit();
+
+            const params = getFilterParams();
+
+            fetchProducts(`/user/products?${params}`);
+
         });
+
     });
 
-    // Brand: single selection
-    brandCheckboxes.forEach(checkbox => {
+
+    // ==========================================
+    // 7. BRAND FILTER
+    // ==========================================
+
+    document.querySelectorAll(".brand-filter").forEach(checkbox => {
+
         checkbox.addEventListener("change", function () {
-            brandCheckboxes.forEach(cb => {
+
+            document.querySelectorAll(".brand-filter").forEach(cb => {
                 if (cb !== this) cb.checked = false;
             });
 
             brandInput.value = this.checked ? this.value : "";
-            filterForm.submit();
+
+            const params = getFilterParams();
+
+            fetchProducts(`/user/products?${params}`);
+
         });
+
     });
 
-    // Color: single selection
-    colorCheckboxes.forEach(checkbox => {
+
+    // ==========================================
+    // 8. COLOR FILTER
+    // ==========================================
+
+    document.querySelectorAll(".color-filter").forEach(checkbox => {
+
         checkbox.addEventListener("change", function () {
-            colorCheckboxes.forEach(cb => {
+
+            document.querySelectorAll(".color-filter").forEach(cb => {
                 if (cb !== this) cb.checked = false;
             });
 
             colorInput.value = this.checked ? this.value : "";
-            filterForm.submit();
+
+            const params = getFilterParams();
+
+            fetchProducts(`/user/products?${params}`);
+
         });
+
     });
 
-    // Price filter
-    document.querySelectorAll('#filterForm input[name="price"]')
-        .forEach(radio => {
-            radio.addEventListener("change", () => filterForm.submit());
+
+    // ==========================================
+    // 9. PRICE FILTER
+    // ==========================================
+
+    filterForm.querySelectorAll('input[name="price"]').forEach(radio => {
+
+        radio.addEventListener("change", () => {
+
+            const params = getFilterParams();
+
+            fetchProducts(`/user/products?${params}`);
+
+        });
+
+    });
+
+
+    // ==========================================
+    // 10. SEARCH
+    // ==========================================
+
+    controlsForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const params = getFilterParams();
+
+        fetchProducts(`/user/products?${params}`);
+
+    });
+
+
+    // ==========================================
+    // 11. SORTING
+    // ==========================================
+
+    controlsForm.querySelector('select[name="sort"]')
+        .addEventListener("change", () => {
+
+            const params = getFilterParams();
+
+            fetchProducts(`/user/products?${params}`);
+
         });
 
 
-    //wishlist
-    document.querySelectorAll(".wishlist-btn").forEach(button => {
-        button.addEventListener("click", async function (event) {
-            event.preventDefault();
-            event.stopPropagation();
+    // ==========================================
+    // 12. CLEAR FILTERS
+    // ==========================================
 
-            <% if (!user) { %>
-                window.location.href = "/user/login";
-                return;
-            <% } %>
+    document.querySelector(".clear-btn").addEventListener("click", function (event) {
 
-            const productId = this.dataset.productId;
-            const variantId = this.dataset.variantId;
+        event.preventDefault();
 
-            if (!variantId) {
+        fetchProducts("/user/products");
+
+    });
+
+
+    // ==========================================
+    // 13. AJAX PAGINATION
+    // ==========================================
+
+    productResults.addEventListener("click", function (event) {
+
+        const paginationLink = event.target.closest(".pagination a");
+
+        if (!paginationLink) return;
+
+        event.preventDefault();
+
+        const url = new URL(
+            paginationLink.href,
+            window.location.origin
+        );
+
+        fetchProducts(url.pathname + url.search);
+
+    });
+
+
+    // ==========================================
+    // 14. BROWSER BACK AND FORWARD
+    // ==========================================
+
+    window.addEventListener("popstate", () => {
+
+        fetchProducts(
+            window.location.pathname + window.location.search,
+            false
+        );
+
+    });
+
+
+    // ==========================================
+    // 15. WISHLIST AJAX (EVENT DELEGATION)
+    // ==========================================
+
+    document.addEventListener("click", async function (event) {
+
+        const button = event.target.closest(".wishlist-btn");
+
+        if (!button) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        <% if (!user) { %>
+            window.location.href = "/user/login";
+            return;
+        <% } %>
+
+        const productId = button.dataset.productId;
+        const variantId = button.dataset.variantId;
+
+        if (!variantId) {
+
+            Swal.fire({
+                icon: "warning",
+                title: "Oops!",
+                text: "Product variant not found."
+            });
+
+            return;
+        }
+
+        try {
+
+            button.disabled = true;
+
+            const response = await fetch(
+                `/user/wishlist/toggle/${productId}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ variantId })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
                 Swal.fire({
                     icon: "warning",
-                    title: "Oops!",
-                    text: "Product variant not found.",
-                    confirmButtonText: "OK"
+                    title: "Wishlist",
+                    text: result.message || "Unable to update wishlist."
                 });
+
                 return;
             }
 
-            try {
-                this.disabled = true;
+            const icon = button.querySelector("i");
+            const isAdded = result.action === "added";
 
-                const response = await fetch(
-                    `/user/wishlist/toggle/${productId}`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({ variantId })
-                    }
-                );
+            button.classList.toggle("active", isAdded);
 
-                const result = await response.json();
+            icon.classList.toggle("fa-solid", isAdded);
+            icon.classList.toggle("fa-regular", !isAdded);
 
-                if (!response.ok || !result.success) {
-                    Swal.fire({
-                        icon: "warning",
-                        title: "Wishlist",
-                        text: result.message || "Unable to update wishlist.",
-                        confirmButtonText: "OK"
-                    });
-                    return;
-                }
+            button.title = isAdded
+                ? "Remove from wishlist"
+                : "Add to wishlist";
 
-                const icon = this.querySelector("i");
-                const isAdded = result.action === "added";
+            button.setAttribute("aria-label", button.title);
 
-                this.classList.toggle("active", isAdded);
-                icon.classList.toggle("fa-solid", isAdded);
-                icon.classList.toggle("fa-regular", !isAdded);
+            // Update navbar wishlist count
+            const badge = document.querySelector(".wishlist-badge");
 
-                this.title = isAdded
-                    ? "Remove from wishlist"
-                    : "Add to wishlist";
+            if (badge) {
 
-                this.setAttribute(
-                    "aria-label",
-                    this.title
-                );
+                badge.textContent = result.wishlistCount;
 
-                // Update navbar wishlist badge, if present
-                const badge = document.querySelector(".wishlist-badge");
+                badge.style.display = result.wishlistCount > 0
+                    ? ""
+                    : "none";
 
-                if (badge) {
-                    badge.textContent = result.wishlistCount;
-                    badge.style.display = result.wishlistCount > 0
-                        ? ""
-                        : "none";
-                }
-
-
-                Swal.fire({
-                    toast: true,
-                    position: "top-end",
-                    icon: isAdded ? "success" : "info",
-                    title: result.message,
-                    showConfirmButton: false,
-                    timer: 2000,
-                    timerProgressBar: true
-                });
-
-            } catch (error) {
-                console.error("Wishlist request failed:", error);
-                Swal.fire({
-                    icon: "error",
-                    title: "Something went wrong!",
-                    text: "Please try again."
-                });
-            } finally {
-                this.disabled = false;
             }
-        });
+
+            Swal.fire({
+                toast: true,
+                position: "top-end",
+                icon: isAdded ? "success" : "info",
+                title: result.message,
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            });
+
+        } catch (error) {
+
+            console.error("Wishlist request failed:", error);
+
+            Swal.fire({
+                icon: "error",
+                title: "Something went wrong!",
+                text: "Please try again."
+            });
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
     });
 
 </script>

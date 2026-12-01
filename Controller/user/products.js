@@ -1,6 +1,7 @@
 import productService from "../../Service/user/productService.js";
 
 
+
 const loadProducts = async (req, res) => {
     try {
         const {
@@ -26,7 +27,7 @@ const loadProducts = async (req, res) => {
             userId: req.session.user || null
         });
 
-        return res.render("user/products", {
+        const viewData = {
             ...data,
             message,
             search,
@@ -36,13 +37,25 @@ const loadProducts = async (req, res) => {
             price,
             sort,
             user: req.session.user || null
-        });
+        };
+
+        // Check whether the request is AJAX
+        if (req.xhr) {
+            return res.render(
+                "user/partials/product-results",
+                viewData
+            );
+        }
+
+        // Normal browser request
+        return res.render("user/products", viewData);
 
     } catch (error) {
         console.log("LOAD PRODUCTS ERROR:", error);
         return res.status(500).send("Unable to load products");
     }
 };
+
 
 
 

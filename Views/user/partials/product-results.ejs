@@ -1,0 +1,93 @@
+
+<div class="product-grid">
+
+    <% products.forEach(product => { %>
+
+        <div class="product-card">
+
+            <!-- OFFER BADGE -->
+            <% if (product.offerPercentage > 0) { %>
+                <span class="offer-badge">
+                    <%= product.offerPercentage %>% OFF
+                </span>
+            <% } %>
+
+            <!-- WISHLIST BUTTON -->
+            <button
+                type="button"
+                class="wishlist-btn <%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'active' : '' %>"
+                data-product-id="<%= product._id %>"
+                data-variant-id="<%= product.variants[0]?._id || '' %>"
+                title="<%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'Remove from wishlist' : 'Add to wishlist' %>"
+                aria-label="Wishlist"
+            >
+                <i class="<%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
+            </button>
+
+            <a
+                href="/user/product-details/<%= product._id %>"
+                class="product-link"
+            >
+                <img
+                    src="<%= product.productImage[0] %>"
+                    alt="<%= product.productName %>"
+                >
+
+                <h4><%= product.productName %></h4>
+
+                <p>
+                    <% if (product.offerPercentage > 0) { %>
+
+                        <span class="original-price">
+                            ₹<%= product.variants[0]?.salePrice %>
+                        </span>
+
+                        <span class="offer-price">
+                            ₹<%= product.offerPrice %>
+                        </span>
+
+                    <% } else { %>
+
+                        ₹<%= product.variants[0]?.salePrice %>
+
+                    <% } %>
+                </p>
+            </a>
+
+        </div>
+
+    <% }) %>
+
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination">
+
+    <% if (currentPage > 1) { %>
+
+        <a href="?page=<%= currentPage - 1 %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&color=<%= color %>&price=<%= price %>&sort=<%= sort %>">
+            Prev
+        </a>
+
+    <% } %>
+
+    <% for (let i = 1; i <= totalPages; i++) { %>
+
+        <a
+            href="?page=<%= i %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&color=<%= color %>&price=<%= price %>&sort=<%= sort %>"
+            class="<%= currentPage === i ? 'active' : '' %>"
+        >
+            <%= i %>
+        </a>
+
+    <% } %>
+
+    <% if (currentPage < totalPages) { %>
+
+        <a href="?page=<%= currentPage + 1 %>&search=<%= search %>&category=<%= category %>&brand=<%= brand %>&color=<%= color %>&price=<%= price %>&sort=<%= sort %>">
+            Next
+        </a>
+
+    <% } %>
+
+</div>
