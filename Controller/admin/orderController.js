@@ -1,16 +1,28 @@
 import orderService from "../../Service/admin/orderService.js";
 
 
+// LOAD ADMIN ORDERS
 const loadOrders = async (req, res) => {
     try {
-        const search = req.query.search
-            ? req.query.search.trim()
-            : "";
 
-        const page = parseInt(req.query.page) || 1;
-        const status = req.query.status;
-        const refundFilter = req.query.refundFilter;
+        const search =
+            typeof req.query.search === "string"
+                ? req.query.search.trim()
+                : "";
 
+        const page = parseInt(req.query.page, 10) || 1;
+
+        const status =
+            typeof req.query.status === "string"
+                ? req.query.status
+                : "all";
+
+        const refundFilter =
+            typeof req.query.refundFilter === "string"
+                ? req.query.refundFilter
+                : "";
+
+        // GET ORDERS FROM SERVICE
         const data = await orderService.getAdminOrders(
             search,
             page,
@@ -18,6 +30,22 @@ const loadOrders = async (req, res) => {
             refundFilter
         );
 
+        // AJAX REQUEST
+        if (req.headers.accept?.includes("application/json")) {
+
+            return res.json({
+                success: true,
+                orders: data.orders,
+                search,
+                currentPage: data.currentPage,
+                totalPages: data.totalPages,
+                totalOrders: data.totalOrders,
+                status,
+                refundFilter
+            });
+        }
+
+        // NORMAL PAGE REQUEST
         return res.render("admin/orders", {
             orders: data.orders,
             search,
@@ -29,7 +57,17 @@ const loadOrders = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("LOAD ADMIN ORDERS ERROR:", error);
+
+        console.error("LOAD ADMIN ORDERS ERROR:", error);
+
+        // AJAX ERROR RESPONSE
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load orders"
+            });
+        }
+
         return res.redirect("/admin/pageerror");
     }
 };

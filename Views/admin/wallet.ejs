@@ -209,7 +209,7 @@
                         </div>
                     </div>
 
-                    <h2>
+                    <h2 id="totalTransactions">
                         <%= Number(totalTransactions || 0).toLocaleString("en-IN") %>
                     </h2>
 
@@ -230,7 +230,7 @@
                         </div>
                     </div>
 
-                    <h2 class="revenue-value">
+                    <h2 class="revenue-value" id="revenueValue">
                         ₹<%= Number(revenue || 0).toLocaleString("en-IN", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2
@@ -254,7 +254,7 @@
                         </div>
                     </div>
 
-                    <h2>
+                    <h2 id="refundsDue">
                         <%= Number(refundsDue || 0).toLocaleString("en-IN") %>
                     </h2>
 
@@ -306,25 +306,30 @@
 
                         </form>
 
-                        <% if (search) { %>
-                            <a href="/admin/wallet" class="clear-search">
-                                <i class="ri-close-line"></i>
-                                Clear
-                            </a>
-                        <% } %>
+                        <a
+                            href="/admin/wallet"
+                            class="clear-search"
+                            id="clearSearch"
+                            style="<%= search ? '' : 'display:none;' %>"
+                        >
+                            <i class="ri-close-line"></i>
+                            Clear
+                        </a>
 
                     </div>
 
                 </div>
 
                 <!-- SEARCH INFORMATION -->
-                <% if (search) { %>
-                    <div class="search-info">
-                        <i class="ri-search-line"></i>
-                        Showing results for
-                        <strong>"<%= search %>"</strong>
-                    </div>
-                <% } %>
+                <div
+                    class="search-info"
+                    id="searchInfo"
+                    style="<%= search ? '' : 'display:none;' %>"
+                >
+                    <i class="ri-search-line"></i>
+                    Showing results for
+                    <strong id="searchInfoText"><%= search || '' %></strong>
+                </div>
 
                 <!-- TABLE -->
                 <div class="table-wrapper">
@@ -342,7 +347,7 @@
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="transactionsTableBody">
 
                             <% if (transactions && transactions.length > 0) { %>
 
@@ -350,14 +355,12 @@
 
                                     <tr>
 
-                                        <!-- TRANSACTION ID -->
                                         <td>
                                             <span class="transaction-id">
                                                 <%= transaction.transactionId || "N/A" %>
                                             </span>
                                         </td>
 
-                                        <!-- CUSTOMER -->
                                         <td>
                                             <div class="user-cell">
 
@@ -380,14 +383,12 @@
                                             </div>
                                         </td>
 
-                                        <!-- TYPE -->
                                         <td>
-                                            <span class="type-badge
-                                                <%= transaction.type?.toLowerCase() === 'refund'
-                                                    ? 'type-refund'
-                                                    : transaction.type?.toLowerCase() === 'deposit'
-                                                        ? 'type-deposit'
-                                                        : 'type-purchase' %>">
+                                            <span class="type-badge <%= transaction.type?.toLowerCase() === 'refund'
+                                                ? 'type-refund'
+                                                : transaction.type?.toLowerCase() === 'deposit'
+                                                    ? 'type-deposit'
+                                                    : 'type-purchase' %>">
 
                                                 <i class="<%= transaction.type?.toLowerCase() === 'refund'
                                                     ? 'ri-refund-2-line'
@@ -400,13 +401,11 @@
                                             </span>
                                         </td>
 
-                                        <!-- AMOUNT -->
                                         <td>
-                                            <span class="transaction-amount
-                                                <%= transaction.type === 'Refund' ||
-                                                    transaction.type === 'Deposit'
-                                                    ? 'amount-positive'
-                                                    : 'amount-negative' %>">
+                                            <span class="transaction-amount <%= transaction.type === 'Refund' ||
+                                                transaction.type === 'Deposit'
+                                                ? 'amount-positive'
+                                                : 'amount-negative' %>">
 
                                                 <%= transaction.type === 'Refund' ||
                                                     transaction.type === 'Deposit'
@@ -420,17 +419,13 @@
                                             </span>
                                         </td>
 
-                                        <!-- STATUS -->
                                         <td>
-                                            <span class="status-badge
-                                                status-<%= (transaction.status || 'unknown').toLowerCase() %>">
-
+                                            <span class="status-badge status-<%= (transaction.status || 'unknown').toLowerCase() %>">
                                                 <span class="status-dot"></span>
                                                 <%= transaction.status || "Unknown" %>
                                             </span>
                                         </td>
 
-                                        <!-- DATE -->
                                         <td>
                                             <span class="transaction-date">
                                                 <%= transaction.createdAt
@@ -460,11 +455,9 @@
                                             <h3>No transactions found</h3>
 
                                             <p>
-                                                <% if (search) { %>
-                                                    No customers match your search.
-                                                <% } else { %>
-                                                    Transactions will appear here when available.
-                                                <% } %>
+                                                <%= search
+                                                    ? "No customers match your search."
+                                                    : "Transactions will appear here when available." %>
                                             </p>
 
                                             <% if (search) { %>
@@ -488,26 +481,16 @@
                 <!-- TABLE FOOTER -->
                 <div class="transactions-footer">
 
-                    <div class="showing-text">
+                    <div class="showing-text" id="showingText">
+
                         <% if (totalTransactions > 0) { %>
 
                             Showing
-                            <strong>
-                                <%= ((currentPage - 1) * 10) + 1 %>
-                            </strong>
-
+                            <strong><%= ((currentPage - 1) * 10) + 1 %></strong>
                             to
-
-                            <strong>
-                                <%= Math.min(currentPage * 10, totalTransactions) %>
-                            </strong>
-
+                            <strong><%= Math.min(currentPage * 10, totalTransactions) %></strong>
                             of
-
-                            <strong>
-                                <%= totalTransactions %>
-                            </strong>
-
+                            <strong><%= totalTransactions %></strong>
                             transactions
 
                         <% } else { %>
@@ -515,18 +498,20 @@
                             0 transactions
 
                         <% } %>
+
                     </div>
 
                     <!-- PAGINATION -->
-                    <% if (totalPages > 1) { %>
+                    <div class="pagination" id="pagination">
 
-                        <div class="pagination">
+                        <% if (totalPages > 1) { %>
 
                             <% if (currentPage > 1) { %>
 
                                 <a
                                     href="/admin/wallet?page=<%= currentPage - 1 %>&search=<%= encodeURIComponent(search || '') %>"
                                     class="page-btn"
+                                    data-page="<%= currentPage - 1 %>"
                                     aria-label="Previous page"
                                 >
                                     <i class="ri-arrow-left-s-line"></i>
@@ -539,8 +524,8 @@
 
                                 <a
                                     href="/admin/wallet?page=<%= i %>&search=<%= encodeURIComponent(search || '') %>"
-                                    class="page-btn page-number
-                                        <%= currentPage === i ? 'active' : '' %>"
+                                    class="page-btn page-number <%= currentPage === i ? 'active' : '' %>"
+                                    data-page="<%= i %>"
                                 >
                                     <%= i %>
                                 </a>
@@ -552,6 +537,7 @@
                                 <a
                                     href="/admin/wallet?page=<%= currentPage + 1 %>&search=<%= encodeURIComponent(search || '') %>"
                                     class="page-btn"
+                                    data-page="<%= currentPage + 1 %>"
                                     aria-label="Next page"
                                 >
                                     <span>Next</span>
@@ -560,9 +546,9 @@
 
                             <% } %>
 
-                        </div>
+                        <% } %>
 
-                    <% } %>
+                    </div>
 
                 </div>
 
@@ -574,10 +560,12 @@
 
 </div>
 
-<!-- JAVASCRIPT -->
 <script>
 
+    // ==========================================
     // SIDEBAR MOBILE TOGGLE
+    // ==========================================
+
     const sidebar = document.getElementById("sidebar");
     const sidebarToggle = document.getElementById("sidebarToggle");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
@@ -603,7 +591,10 @@
     sidebarOverlay.addEventListener("click", closeSidebar);
 
 
+    // ==========================================
     // SIDEBAR DROPDOWNS
+    // ==========================================
+
     const dropdownButtons = document.querySelectorAll(".dropdown-btn");
 
     dropdownButtons.forEach(button => {
@@ -611,15 +602,12 @@
         button.addEventListener("click", () => {
 
             const wrapper = button.closest(".dropdown-wrapper");
-
             const isOpen = wrapper.classList.contains("active");
 
-            // Close other dropdowns
             document.querySelectorAll(".dropdown-wrapper").forEach(item => {
                 item.classList.remove("active");
             });
 
-            // Open selected dropdown
             if (!isOpen) {
                 wrapper.classList.add("active");
             }
@@ -629,37 +617,613 @@
     });
 
 
-    // SEARCH
+    // ==========================================
+    // AJAX WALLET ELEMENTS
+    // ==========================================
+
     const searchInput = document.getElementById("transactionSearch");
     const searchForm = document.getElementById("searchForm");
+    const clearSearch = document.getElementById("clearSearch");
 
-    searchForm.addEventListener("submit", event => {
+    const totalTransactionsElement = document.getElementById("totalTransactions");
+    const revenueElement = document.getElementById("revenueValue");
+    const refundsDueElement = document.getElementById("refundsDue");
+
+    const tableBody = document.getElementById("transactionsTableBody");
+    const showingText = document.getElementById("showingText");
+    const pagination = document.getElementById("pagination");
+
+    const searchInfo = document.getElementById("searchInfo");
+    const searchInfoText = document.getElementById("searchInfoText");
+
+    const PAGE_LIMIT = 10;
+
+    let debounceTimer;
+
+
+    // ==========================================
+    // HTML ESCAPE
+    // ==========================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            };
+
+            return entities[character];
+
+        });
+
+    }
+
+
+    // ==========================================
+    // FORMAT CURRENCY
+    // ==========================================
+
+    function formatCurrency(amount) {
+
+        return Number(amount || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    // ==========================================
+    // UPDATE SEARCH INFORMATION
+    // ==========================================
+
+    function updateSearchInfo(search) {
+
+        if (search) {
+
+            searchInfo.style.display = "";
+            searchInfoText.textContent = `"${search}"`;
+
+            clearSearch.style.display = "";
+
+        } else {
+
+            searchInfo.style.display = "none";
+            searchInfoText.textContent = "";
+
+            clearSearch.style.display = "none";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // RENDER TRANSACTIONS
+    // ==========================================
+
+    function renderTransactions(transactions, search) {
+
+        if (!transactions || transactions.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-table">
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">
+                                <i class="ri-wallet-3-line"></i>
+                            </div>
+
+                            <h3>No transactions found</h3>
+
+                            <p>
+                                ${search
+                                    ? "No customers match your search."
+                                    : "Transactions will appear here when available."}
+                            </p>
+
+                            ${search
+                                ? `<a href="/admin/wallet" class="empty-reset-btn" id="emptyClearSearch">
+                                    Clear Search
+                                   </a>`
+                                : ""}
+
+                        </div>
+
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        tableBody.innerHTML = transactions.map(transaction => {
+
+            const transactionId = escapeHTML(transaction.transactionId || "N/A");
+
+            const customerName = escapeHTML(transaction.user?.name || "Unknown User");
+            const customerEmail = escapeHTML(transaction.user?.email || "");
+
+            const avatar = escapeHTML(
+                transaction.user?.name?.charAt(0)?.toUpperCase() || "U"
+            );
+
+            const type = transaction.type || "Transaction";
+            const safeType = escapeHTML(type);
+
+            let typeClass = "type-purchase";
+            let typeIcon = "ri-shopping-bag-line";
+
+            if (type.toLowerCase() === "refund") {
+
+                typeClass = "type-refund";
+                typeIcon = "ri-refund-2-line";
+
+            } else if (type.toLowerCase() === "deposit") {
+
+                typeClass = "type-deposit";
+                typeIcon = "ri-add-circle-line";
+
+            }
+
+            const isPositive = type === "Refund" || type === "Deposit";
+
+            const amountClass = isPositive
+                ? "amount-positive"
+                : "amount-negative";
+
+            const amountSign = isPositive ? "+" : "-";
+
+            const amount = formatCurrency(transaction.amount);
+
+            const status = transaction.status || "Unknown";
+
+            const safeStatus = escapeHTML(status);
+
+            const statusClass = status
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]/g, "");
+
+            const date = transaction.createdAt
+                ? new Date(transaction.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                })
+                : "N/A";
+
+            return `
+                <tr>
+
+                    <td>
+                        <span class="transaction-id">
+                            ${transactionId}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="user-cell">
+
+                            <div class="user-avatar">
+                                ${avatar}
+                            </div>
+
+                            <div class="user-details">
+
+                                <span class="user-name">
+                                    ${customerName}
+                                </span>
+
+                                <span class="user-email">
+                                    ${customerEmail}
+                                </span>
+
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="type-badge ${typeClass}">
+
+                            <i class="${typeIcon}"></i>
+
+                            ${safeType}
+
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="transaction-amount ${amountClass}">
+
+                            ${amountSign}₹${amount}
+
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="status-badge status-${statusClass}">
+
+                            <span class="status-dot"></span>
+
+                            ${safeStatus}
+
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="transaction-date">
+                            ${escapeHTML(date)}
+                        </span>
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+    }
+
+
+    // ==========================================
+    // RENDER PAGINATION
+    // ==========================================
+
+    function renderPagination(currentPage, totalPages, search) {
+
+        if (totalPages <= 1) {
+
+            pagination.innerHTML = "";
+            return;
+
+        }
+
+        let html = "";
+
+        const searchParam = encodeURIComponent(search || "");
+
+        if (currentPage > 1) {
+
+            html += `
+                <a
+                    href="/admin/wallet?page=${currentPage - 1}&search=${searchParam}"
+                    class="page-btn"
+                    data-page="${currentPage - 1}"
+                    aria-label="Previous page"
+                >
+                    <i class="ri-arrow-left-s-line"></i>
+                    <span>Previous</span>
+                </a>
+            `;
+
+        }
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            html += `
+                <a
+                    href="/admin/wallet?page=${i}&search=${searchParam}"
+                    class="page-btn page-number ${currentPage === i ? "active" : ""}"
+                    data-page="${i}"
+                >
+                    ${i}
+                </a>
+            `;
+
+        }
+
+        if (currentPage < totalPages) {
+
+            html += `
+                <a
+                    href="/admin/wallet?page=${currentPage + 1}&search=${searchParam}"
+                    class="page-btn"
+                    data-page="${currentPage + 1}"
+                    aria-label="Next page"
+                >
+                    <span>Next</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                </a>
+            `;
+
+        }
+
+        pagination.innerHTML = html;
+
+    }
+
+
+    // ==========================================
+    // UPDATE TABLE FOOTER
+    // ==========================================
+
+    function updateShowingText(currentPage, totalTransactions) {
+
+        if (totalTransactions > 0) {
+
+            const start = ((currentPage - 1) * PAGE_LIMIT) + 1;
+
+            const end = Math.min(
+                currentPage * PAGE_LIMIT,
+                totalTransactions
+            );
+
+            showingText.innerHTML = `
+                Showing
+                <strong>${start}</strong>
+                to
+                <strong>${end}</strong>
+                of
+                <strong>${totalTransactions}</strong>
+                transactions
+            `;
+
+        } else {
+
+            showingText.textContent = "0 transactions";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // UPDATE BROWSER URL
+    // ==========================================
+
+    function updateBrowserURL(search, page) {
+
+        const params = new URLSearchParams();
+
+        if (search) {
+            params.set("search", search);
+        }
+
+        if (page > 1) {
+            params.set("page", page);
+        }
+
+        const queryString = params.toString();
+
+        const newURL = queryString
+            ? `/admin/wallet?${queryString}`
+            : "/admin/wallet";
+
+        window.history.replaceState({}, "", newURL);
+
+    }
+
+
+    // ==========================================
+    // FETCH WALLET DATA USING AJAX
+    // ==========================================
+
+    async function loadWalletData(page = 1, search = "") {
+
+        const params = new URLSearchParams();
+
+        params.set("page", page);
+        params.set("search", search);
+
+        try {
+
+            const response = await fetch(
+                `/admin/wallet?${params.toString()}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load wallet data");
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || "Unable to load wallet data");
+            }
+
+            // Update summary cards
+            totalTransactionsElement.textContent =
+                Number(data.totalTransactions || 0).toLocaleString("en-IN");
+
+            revenueElement.textContent =
+                `₹${formatCurrency(data.revenue)}`;
+
+            refundsDueElement.textContent =
+                Number(data.refundsDue || 0).toLocaleString("en-IN");
+
+            // Update transaction table
+            renderTransactions(data.transactions, data.search);
+
+            // Update pagination
+            renderPagination(
+                data.currentPage,
+                data.totalPages,
+                data.search
+            );
+
+            // Update footer
+            updateShowingText(
+                data.currentPage,
+                data.totalTransactions
+            );
+
+            // Update search information
+            updateSearchInfo(data.search);
+
+            // Update URL
+            updateBrowserURL(data.search, data.currentPage);
+
+            return true;
+
+        } catch (error) {
+
+            console.error("Wallet AJAX error:", error);
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-table">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="ri-error-warning-line"></i>
+                            </div>
+                            <h3>Unable to load transactions</h3>
+                            <p>Please try again.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+            pagination.innerHTML = "";
+
+            showingText.textContent = "Unable to load transactions";
+
+            return false;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // SEARCH FORM SUBMIT
+    // ==========================================
+
+    searchForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        clearTimeout(debounceTimer);
 
         const search = searchInput.value.trim();
 
         searchInput.value = search;
 
-        // Reset pagination when searching
-        const pageInput = searchForm.querySelector('input[name="page"]');
+        await loadWalletData(1, search);
 
-        if (pageInput) {
-            pageInput.remove();
+    });
+
+
+    // ==========================================
+    // LIVE SEARCH WITH DEBOUNCE
+    // ==========================================
+
+    searchInput.addEventListener("input", () => {
+
+        clearTimeout(debounceTimer);
+
+        debounceTimer = setTimeout(() => {
+
+            const search = searchInput.value.trim();
+
+            loadWalletData(1, search);
+
+        }, 400);
+
+    });
+
+
+    // ==========================================
+    // CLEAR SEARCH
+    // ==========================================
+
+    clearSearch.addEventListener("click", async event => {
+
+        event.preventDefault();
+
+        clearTimeout(debounceTimer);
+
+        searchInput.value = "";
+
+        await loadWalletData(1, "");
+
+    });
+
+
+    // ==========================================
+    // AJAX PAGINATION
+    // ==========================================
+
+    pagination.addEventListener("click", async event => {
+
+        const pageLink = event.target.closest("a[data-page]");
+
+        if (!pageLink) {
+            return;
         }
 
+        event.preventDefault();
+
+        const page = Number(pageLink.dataset.page);
+
+        if (!Number.isInteger(page) || page < 1) {
+            return;
+        }
+
+        clearTimeout(debounceTimer);
+
+        const search = searchInput.value.trim();
+
+        await loadWalletData(page, search);
+
     });
 
 
-    // CLOSE SIDEBAR WHEN NAVIGATING ON MOBILE
+    // ==========================================
+    // EMPTY STATE CLEAR SEARCH
+    // ==========================================
+
+    tableBody.addEventListener("click", async event => {
+
+        const resetButton = event.target.closest("#emptyClearSearch");
+
+        if (!resetButton) {
+            return;
+        }
+
+        event.preventDefault();
+
+        searchInput.value = "";
+
+        await loadWalletData(1, "");
+
+    });
+
+
+    // ==========================================
+    // CLOSE SIDEBAR WHEN NAVIGATING
+    // ==========================================
+
     document.querySelectorAll(".sidebar a").forEach(link => {
+
         link.addEventListener("click", closeSidebar);
+
     });
 
 
+    // ==========================================
     // ESCAPE KEY CLOSES SIDEBAR
+    // ==========================================
+
     document.addEventListener("keydown", event => {
+
         if (event.key === "Escape") {
             closeSidebar();
         }
+
     });
 
 </script>

@@ -51,21 +51,17 @@ const getProductsPageData = async ({
 
     // Category filter
     if (category) {
-        let selectedCategory = null;
-
-        if (/^[0-9a-fA-F]{24}$/.test(category)) {
-            selectedCategory = await Category.findOne({
+        const selectedCategory = /^[0-9a-fA-F]{24}$/.test(category)
+            ? await Category.findOne({
                 _id: category,
                 isListed: true,
                 isBlocked: { $ne: true }
-            });
-        } else {
-            selectedCategory = await Category.findOne({
+            })
+            : await Category.findOne({
                 name: category,
                 isListed: true,
                 isBlocked: { $ne: true }
             });
-        }
 
         if (selectedCategory) {
             query.category = selectedCategory._id;
@@ -107,32 +103,28 @@ const getProductsPageData = async ({
     }
 
     // Sorting
-    let sortOption = {};
+    const sortOption = (() => {
+        switch (sort) {
+            case "oldest":
+                return { createdAt: 1 };
 
-    switch (sort) {
-        case "oldest":
-            sortOption = { createdAt: 1 };
-            break;
+            case "low-high":
+                return { "variants.0.salePrice": 1 };
 
-        case "low-high":
-            sortOption = { "variants.0.salePrice": 1 };
-            break;
+            case "high-low":
+                return { "variants.0.salePrice": -1 };
 
-        case "high-low":
-            sortOption = { "variants.0.salePrice": -1 };
-            break;
+            case "a-z":
+                return { productName: 1 };
 
-        case "a-z":
-            sortOption = { productName: 1 };
-            break;
+            case "z-a":
+                return { productName: -1 };
 
-        case "z-a":
-            sortOption = { productName: -1 };
-            break;
+            default:
+                return { createdAt: -1 };
+        }
+    })();
 
-        default:
-            sortOption = { createdAt: -1 };
-    }
 
     // Get total matching products
     const totalProducts = await Product.countDocuments(query);
@@ -143,6 +135,82 @@ const getProductsPageData = async ({
         .sort(sortOption)
         .skip(skip)
         .limit(limit);
+
+    // Get active offers
+    const now = new Date();
+
+    const today = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+    const activeOffers = await Offer.find({
+        isActive: true,
+        validFrom: { $lte: now },
+        validTo: { $gte: today }
+    })
+        .populate("productId", "_id")
+        .populate("categoryId", "_id")
+        .lean();
+
+    // Calculate the highest applicable offer for each product
+    products.forEach(product => {
+
+        const applicableOffers = activeOffers.filter(offer => {
+
+            // Product offer
+            if (offer.offerType === "product") {
+                return (
+                    String(offer.productId?._id) ===
+                    String(product._id)
+                );
+            }
+
+            // Category offer
+            if (offer.offerType === "category") {
+                return (
+                    String(offer.categoryId?._id) ===
+                    String(product.category?._id)
+                );
+            }
+
+            return false;
+        });
+
+        // Select highest discount
+        const appliedOffer = applicableOffers.reduce(
+            (best, current) => {
+
+                if (
+                    !best ||
+                    current.discountPercentage >
+                    best.discountPercentage
+                ) {
+                    return current;
+                }
+
+                return best;
+            },
+            null
+        );
+
+        const offerPercentage =
+            appliedOffer?.discountPercentage || 0;
+
+        const basePrice = Number(
+            product.variants[0]?.salePrice || 0
+        );
+
+        // Add calculated values to the product
+        product.offerPercentage = offerPercentage;
+
+        product.offerPrice = offerPercentage > 0
+            ? Math.round(
+                basePrice * (1 - offerPercentage / 100)
+            )
+            : basePrice;
+    });
 
     const totalPages = Math.ceil(totalProducts / limit);
 
@@ -217,7 +285,8 @@ const getProductDetailsPageData = async (productId, userId = null) => {
         variant &&
         variant.size &&
         variant.size.trim() !== "" &&
-        variant.salePrice != null
+        variant.salePrice !== null &&
+        variant.salePrice !== undefined
     );
 
     const defaultVariant =

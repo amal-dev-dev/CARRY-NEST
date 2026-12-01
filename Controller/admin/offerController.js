@@ -9,6 +9,13 @@ const loadOffers = async (req, res) => {
     try {
         const offers = await offerService.getAllOffers();
 
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                offers
+            });
+        }
+
         return res.render("admin/coupons", {
             offers,
             error: null,
@@ -17,6 +24,14 @@ const loadOffers = async (req, res) => {
 
     } catch (error) {
         console.error("Load offers error:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load offers"
+            });
+        }
+
         return res.status(500).send("Unable to load offers.");
     }
 };
@@ -152,15 +167,46 @@ const editOffer = async (req, res) => {
 
 const toggleOfferStatus = async (req, res) => {
     try {
-        await offerService.toggleOfferStatus(req.params.id);
+        const result = await offerService.toggleOfferStatus(
+            req.params.id
+        );
+
+        if (!result.success) {
+            if (req.headers.accept?.includes("application/json")) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Offer not found or unable to update"
+                });
+            }
+
+            return res.redirect("/admin/coupons");
+        }
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                isActive: result.isActive,
+                message: result.isActive
+                    ? "Offer activated successfully"
+                    : "Offer deactivated successfully"
+            });
+        }
 
         return res.redirect("/admin/coupons");
 
     } catch (error) {
         console.error("Toggle offer status error:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update offer status"
+            });
+        }
+
         return res.redirect("/admin/coupons");
     }
-};
+};;
 
 // =========================================
 // 7. DELETE OFFER
@@ -168,12 +214,40 @@ const toggleOfferStatus = async (req, res) => {
 
 const deleteOffer = async (req, res) => {
     try {
-        await offerService.deleteOffer(req.params.id);
+        const result = await offerService.deleteOffer(
+            req.params.id
+        );
+
+        if (!result.success) {
+            if (req.headers.accept?.includes("application/json")) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Offer not found or unable to delete"
+                });
+            }
+
+            return res.redirect("/admin/coupons");
+        }
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                message: "Offer deleted successfully"
+            });
+        }
 
         return res.redirect("/admin/coupons");
 
     } catch (error) {
         console.error("Delete offer error:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete offer"
+            });
+        }
+
         return res.redirect("/admin/coupons");
     }
 };

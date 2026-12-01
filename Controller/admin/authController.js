@@ -48,6 +48,7 @@ const login = async (req, res) => {
 };
 
 
+
 const blockUser = async (req, res) => {
     try {
         await authService.updateCustomerBlockStatus(
@@ -55,10 +56,24 @@ const blockUser = async (req, res) => {
             true
         );
 
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                message: "Customer blocked successfully"
+            });
+        }
+
         return res.redirect("/admin/customers");
 
     } catch (error) {
         console.error("BLOCK USER ERROR:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to block customer"
+            });
+        }
 
         return res.redirect("/admin/customers");
     }
@@ -72,10 +87,24 @@ const unblockUser = async (req, res) => {
             false
         );
 
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                message: "Customer unblocked successfully"
+            });
+        }
+
         return res.redirect("/admin/customers");
 
     } catch (error) {
         console.error("UNBLOCK USER ERROR:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to unblock customer"
+            });
+        }
 
         return res.redirect("/admin/customers");
     }
@@ -84,7 +113,9 @@ const unblockUser = async (req, res) => {
 
 const loadCustomers = async (req, res) => {
     try {
-        const search = (req.query.search || "").trim();
+        const search = typeof req.query.search === "string"
+            ? req.query.search.trim()
+            : "";
 
         const sort = req.query.sort === "oldest"
             ? "oldest"
@@ -102,7 +133,7 @@ const loadCustomers = async (req, res) => {
             limit: 5
         });
 
-        return res.render("admin/customers", {
+        const responseData = {
             users: data.customers,
             search: data.search,
             sort: data.sort,
@@ -111,14 +142,33 @@ const loadCustomers = async (req, res) => {
             totalUsers: data.totalUsers,
             activeCustomers: data.activeCustomers,
             blockedCustomers: data.blockedCustomers
-        });
+        };
+
+        // AJAX request
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                ...responseData
+            });
+        }
+
+        // Normal page request
+        return res.render("admin/customers", responseData);
 
     } catch (error) {
         console.error("LOAD CUSTOMERS ERROR:", error);
 
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load customers"
+            });
+        }
+
         return res.status(500).send("Unable to load customers");
     }
 };
+
 
 
 const logout = (req, res) => {

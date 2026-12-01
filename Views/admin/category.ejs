@@ -278,45 +278,41 @@
 
         <section class="category-top">
 
-            <form action="/admin/category"
-            method="GET"
-            class="search-wrapper">
+            <form id="categorySearchForm"
+                action="/admin/category"
+                method="GET"
+                class="search-wrapper">
 
-                <input type="text"
-                name="search"
-                value="<%= search %>"
-                placeholder="Search categories...">
+                <input
+                    type="text"
+                    id="categorySearch"
+                    name="search"
+                    value="<%= search %>"
+                    placeholder="Search categories..."
+                >
 
-                <select name="sort">
+                <select id="categorySort" name="sort">
 
                     <option value="desc"
-                    <%= sort === "desc" ? "selected" : "" %>>
-
+                        <%= sort === "desc" ? "selected" : "" %>>
                         Descending
-
                     </option>
 
                     <option value="asc"
-                    <%= sort === "asc" ? "selected" : "" %>>
-
+                        <%= sort === "asc" ? "selected" : "" %>>
                         Ascending
-
                     </option>
 
                 </select>
 
-                <button type="submit"
-                class="search-btn">
-
+                <button type="submit" class="search-btn">
                     Search
-
                 </button>
 
                 <a href="/admin/category"
+                id="clearCategorySearch"
                 class="clear-search">
-
                     Clear
-
                 </a>
 
             </form>
@@ -355,53 +351,46 @@
 
                     </thead>
 
-                    <tbody>
+                    <tbody id="categoryTableBody">
 
-                        <% categories.forEach((category)=> { %>
+                        <% categories.forEach((category) => { %>
 
                             <tr>
 
-                                <td>
-                                    <%= category.name %>
-                                </td>
+                                <td><%= category.name %></td>
 
-                                <td>
-                                    <%= category.description %>
-                                </td>
+                                <td><%= category.description %></td>
 
                                 <td>
                                     <%= category.productCount %>
                                     <%= category.productCount === 1 ? "product" : "products" %>
                                 </td>
 
-
                                 <td class="offer-link">
-                                    <a
-                                        href="/admin/add-offer?categoryId=<%= category._id %>"
-                                        class="add-offer-link"
-                                    >
+                                    <a href="/admin/add-offer?categoryId=<%= category._id %>"
+                                    class="add-offer-link">
                                         <i class="ri-price-tag-3-line"></i>
                                         Add Offer
                                     </a>
                                 </td>
 
                                 <td>
-                                    <form
-                                        action="/admin/category/<%= category._id %>/<%= category.isListed ? 'unlist' : 'list' %>?_method=PATCH"
-                                        method="POST">
+                                    <label class="switch">
 
-                                        <label class="switch">
-                                            <input
-                                                type="checkbox"
-                                                <%= category.isListed ? "checked" : "" %>
-                                                onchange="this.form.submit()">
-                                            <span class="slider"></span>
-                                        </label>
+                                        <input
+                                            type="checkbox"
+                                            class="category-status-toggle"
+                                            data-id="<%= category._id %>"
+                                            <%= category.isListed ? "checked" : "" %>
+                                        >
 
-                                    </form>
+                                        <span class="slider"></span>
+
+                                    </label>
                                 </td>
 
                                 <td class="actions-cell">
+
                                     <a
                                         href="/admin/edit-category/<%= category._id %>"
                                         class="edit-btn"
@@ -411,51 +400,62 @@
                                         <i class="ri-edit-line"></i>
                                         <span>Edit</span>
                                     </a>
+
                                 </td>
 
-                        </tr>
+                            </tr>
 
-                    <% }) %>
+                        <% }) %>
 
-                </tbody>
+                        <% if (categories.length === 0) { %>
 
-            </table>
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:25px;">
+                                    No categories found.
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                    </tbody>
+
+                </table>
 
             </div>
 
             <!-- PAGINATION -->
 
-                <div class="pagination">
+            <div class="pagination" id="categoryPagination">
 
-                    <% if(currentPage > 1){ %>
+                <% if (currentPage > 1) { %>
 
-                        <a href="/admin/category?page=<%= currentPage - 1 %>&search=<%= search %>&sort=<%= sort %>"
-                        class="pagination-arrow">
+                    <a href="/admin/category?page=<%= currentPage - 1 %>&search=<%= encodeURIComponent(search) %>&sort=<%= sort %>"
+                    class="pagination-arrow"
+                    data-page="<%= currentPage - 1 %>">
 
-                            <i class="ri-arrow-left-s-line"></i>
+                        <i class="ri-arrow-left-s-line"></i>
 
-                        </a>
+                    </a>
 
-                    <% } %>
+                <% } %>
 
-                    <span class="page-count">
+                <span class="page-count">
+                    Page <%= currentPage %> of <%= totalPages %>
+                </span>
 
-                        Page <%= currentPage %> of <%= totalPages %>
+                <% if (currentPage < totalPages) { %>
 
-                    </span>
+                    <a href="/admin/category?page=<%= currentPage + 1 %>&search=<%= encodeURIComponent(search) %>&sort=<%= sort %>"
+                    class="pagination-arrow"
+                    data-page="<%= currentPage + 1 %>">
 
-                    <% if(currentPage < totalPages){ %>
+                        <i class="ri-arrow-right-s-line"></i>
 
-                        <a href="/admin/category?page=<%= currentPage + 1 %>&search=<%= search %>&sort=<%= sort %>"
-                        class="pagination-arrow">
+                    </a>
 
-                            <i class="ri-arrow-right-s-line"></i>
+                <% } %>
 
-                        </a>
-
-                    <% } %>
-
-                </div>
+            </div>
 
         </section>
 
@@ -477,6 +477,397 @@ dropdowns.forEach((dropdown)=>{
         submenu.classList.toggle("show");
 
     });
+
+});
+
+</script>
+
+<script>
+
+const categorySearchForm =
+    document.getElementById("categorySearchForm");
+
+const categorySearch =
+    document.getElementById("categorySearch");
+
+const categorySort =
+    document.getElementById("categorySort");
+
+const categoryTableBody =
+    document.getElementById("categoryTableBody");
+
+const categoryPagination =
+    document.getElementById("categoryPagination");
+
+const clearCategorySearch =
+    document.getElementById("clearCategorySearch");
+
+let currentSearch = categorySearch.value;
+let currentSort = categorySort.value;
+let currentPage = <%= currentPage %>;
+
+let searchTimer;
+
+
+// Escape HTML before inserting server-provided values into HTML.
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+
+
+// Load categories using AJAX
+async function loadCategories(page = 1) {
+
+    const params = new URLSearchParams({
+        search: currentSearch,
+        sort: currentSort,
+        page: page
+    });
+
+    try {
+
+        categoryTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:25px;">
+                    Loading categories...
+                </td>
+            </tr>
+        `;
+
+        const response = await fetch(
+            `/admin/category?${params.toString()}`,
+            {
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error("Invalid server response.");
+        }
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load categories."
+            );
+        }
+
+        currentPage = data.currentPage;
+
+        renderCategories(data.categories);
+        renderCategoryPagination(data);
+
+        categorySearch.value = currentSearch;
+        categorySort.value = currentSort;
+
+        const newURL =
+            `/admin/category?${params.toString()}`;
+
+        window.history.replaceState({}, "", newURL);
+
+    } catch (error) {
+
+        console.error("CATEGORY AJAX ERROR:", error);
+
+        categoryTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:25px;">
+                    Unable to load categories. Please try again.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// Render category rows
+function renderCategories(categories) {
+
+    if (!categories || categories.length === 0) {
+
+        categoryTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center;padding:25px;">
+                    No categories found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    categoryTableBody.innerHTML = categories.map(category => {
+
+        const id = escapeHTML(category._id);
+        const name = escapeHTML(category.name);
+        const description = escapeHTML(category.description);
+        const productCount = Number(category.productCount) || 0;
+
+        return `
+            <tr>
+
+                <td>${name}</td>
+
+                <td>${description}</td>
+
+                <td>
+                    ${productCount}
+                    ${productCount === 1 ? "product" : "products"}
+                </td>
+
+                <td class="offer-link">
+
+                    <a href="/admin/add-offer?categoryId=${encodeURIComponent(id)}"
+                       class="add-offer-link">
+
+                        <i class="ri-price-tag-3-line"></i>
+                        Add Offer
+
+                    </a>
+
+                </td>
+
+                <td>
+
+                    <label class="switch">
+
+                        <input
+                            type="checkbox"
+                            class="category-status-toggle"
+                            data-id="${id}"
+                            ${category.isListed ? "checked" : ""}
+                        >
+
+                        <span class="slider"></span>
+
+                    </label>
+
+                </td>
+
+                <td class="actions-cell">
+
+                    <a href="/admin/edit-category/${encodeURIComponent(id)}"
+                       class="edit-btn"
+                       title="Edit category">
+
+                        <i class="ri-edit-line"></i>
+                        <span>Edit</span>
+
+                    </a>
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+// Render pagination
+function renderCategoryPagination(data) {
+
+    let html = "";
+
+    if (data.currentPage > 1) {
+
+        html += `
+            <a href="/admin/category?page=${data.currentPage - 1}"
+               class="pagination-arrow"
+               data-page="${data.currentPage - 1}">
+
+                <i class="ri-arrow-left-s-line"></i>
+
+            </a>
+        `;
+
+    }
+
+    html += `
+        <span class="page-count">
+            Page ${data.currentPage} of ${data.totalPages}
+        </span>
+    `;
+
+    if (data.currentPage < data.totalPages) {
+
+        html += `
+            <a href="/admin/category?page=${data.currentPage + 1}"
+               class="pagination-arrow"
+               data-page="${data.currentPage + 1}">
+
+                <i class="ri-arrow-right-s-line"></i>
+
+            </a>
+        `;
+
+    }
+
+    categoryPagination.innerHTML = html;
+
+}
+
+
+// Search submit
+categorySearchForm.addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    currentSearch = categorySearch.value.trim();
+    currentSort = categorySort.value;
+
+    loadCategories(1);
+
+});
+
+
+// Search while typing (debounced)
+categorySearch.addEventListener("input", () => {
+
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(() => {
+
+        currentSearch = categorySearch.value.trim();
+        currentSort = categorySort.value;
+
+        loadCategories(1);
+
+    }, 400);
+
+});
+
+
+// Sorting
+categorySort.addEventListener("change", () => {
+
+    currentSort = categorySort.value;
+    currentSearch = categorySearch.value.trim();
+
+    loadCategories(1);
+
+});
+
+
+// Clear search
+clearCategorySearch.addEventListener("click", (e) => {
+
+    e.preventDefault();
+
+    categorySearch.value = "";
+    categorySort.value = "desc";
+
+    currentSearch = "";
+    currentSort = "desc";
+
+    loadCategories(1);
+
+});
+
+
+// Pagination click
+categoryPagination.addEventListener("click", (e) => {
+
+    const pageLink = e.target.closest("[data-page]");
+
+    if (!pageLink) return;
+
+    e.preventDefault();
+
+    loadCategories(Number(pageLink.dataset.page));
+
+});
+
+
+// List / Unlist using AJAX
+categoryTableBody.addEventListener("change", async (e) => {
+
+    const toggle = e.target.closest(".category-status-toggle");
+
+    if (!toggle) return;
+
+    const categoryId = toggle.dataset.id;
+    const newStatus = toggle.checked;
+
+    // Restore old state if the request fails.
+    toggle.checked = !newStatus;
+    toggle.disabled = true;
+
+    const endpoint = newStatus
+        ? `/admin/category/${encodeURIComponent(categoryId)}/list`
+        : `/admin/category/${encodeURIComponent(categoryId)}/unlist`;
+
+    try {
+
+        const response = await fetch(endpoint, {
+            method: "PATCH",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to update category."
+            );
+        }
+
+        toggle.checked = data.isListed;
+
+        if (typeof Swal !== "undefined") {
+
+            Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: data.message,
+                timer: 1200,
+                showConfirmButton: false
+            });
+
+        }
+
+    } catch (error) {
+
+        console.error("CATEGORY STATUS ERROR:", error);
+
+        if (typeof Swal !== "undefined") {
+
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: error.message
+            });
+
+        } else {
+
+            alert(error.message);
+
+        }
+
+    } finally {
+
+        toggle.disabled = false;
+
+    }
 
 });
 

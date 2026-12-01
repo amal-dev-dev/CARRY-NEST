@@ -600,3 +600,134 @@ td{
     }
 
 }
+
+/* Product visibility buttons */
+
+.visibility-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 19px;
+    padding: 6px;
+    color: #475569;
+}
+
+.visibility-btn:hover {
+    color: #2563eb;
+}
+
+.visibility-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Search clear button */
+
+.clear-search-btn {
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 9px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.clear-search-btn:hover {
+    background: #e2e8f0;
+}
+
+/* Mobile table */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.products-table,
+.table-responsive table {
+    min-width: 750px;
+}
+
+
+/* =========================================
+   PRODUCT FILTER CONTROLS
+========================================= */
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.filter-controls select {
+    min-width: 150px;
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.filter-controls select:focus {
+    border-color: #555;
+}
+
+/* Keep the Add Product link styled like a button */
+.add-product-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+}
+
+/* =========================================
+   RESPONSIVE FILTERS
+========================================= */
+
+@media (max-width: 768px) {
+
+    .table-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .table-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .filter-controls {
+        width: 100%;
+    }
+
+    .filter-controls select {
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-controls select {
+        width: 100%;
+    }
+
+}

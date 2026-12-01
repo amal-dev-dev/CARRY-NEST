@@ -372,7 +372,8 @@ const toggleOfferStatus = async (id) => {
     await offer.save();
 
     return {
-        success: true
+        success: true,
+        isActive: offer.isActive
     };
 };
 

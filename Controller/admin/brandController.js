@@ -5,15 +5,39 @@ import brandService from "../../Service/admin/brandService.js";
 // BRANDS PAGE
 const loadBrands = async (req, res) => {
     try {
-        const brands = await brandService.getAllBrands();
 
+        const search = req.query.search || "";
+        const page = parseInt(req.query.page, 10) || 1;
+
+        const data = await brandService.getBrandsPageData({
+            search,
+            page,
+            limit: 5
+        });
+
+        // AJAX REQUEST
+        if (req.headers.accept?.includes("application/json")) {
+            return res.json({
+                success: true,
+                ...data
+            });
+        }
+
+        // NORMAL PAGE REQUEST
         return res.render("admin/brands", {
-            brands,
+            ...data,
             error: null
         });
 
     } catch (error) {
         console.error("LOAD BRANDS ERROR:", error);
+
+        if (req.headers.accept?.includes("application/json")) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load brands"
+            });
+        }
 
         return res.status(500).send("Unable to load brands");
     }

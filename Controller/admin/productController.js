@@ -1,18 +1,36 @@
 import productService from "../../Service/admin/productService.js";
 
 
+const isAjaxRequest = (req) =>
+    req.headers.accept?.includes("application/json");
+
+
 const loadProducts = async (req, res) => {
     try {
-
         const search = req.query.search || "";
         const page = req.query.page || 1;
+        const categoryId = req.query.categoryId || "";
+        const stockStatus = req.query.stockStatus || "all";
+        const visibility = req.query.visibility || "all";
 
         const data = await productService.getProductsPageData({
             search,
             page,
-            limit: 4
+            limit: 4,
+            categoryId,
+            stockStatus,
+            visibility
         });
 
+        // AJAX request: return JSON
+        if (isAjaxRequest(req)) {
+            return res.json({
+                success: true,
+                ...data
+            });
+        }
+
+        // Normal browser request: render EJS
         const message = req.session.message;
         req.session.message = null;
 
@@ -23,8 +41,14 @@ const loadProducts = async (req, res) => {
         });
 
     } catch (error) {
-
         console.log("PRODUCT PAGE ERROR:", error);
+
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load products."
+            });
+        }
 
         return res.redirect("/admin/pageerror");
     }
@@ -151,50 +175,100 @@ const editProduct = async (req, res) => {
 
 const blockProduct = async (req, res) => {
     try {
-
         const result = await productService.toggleProductBlockStatus(
             req.params.id
         );
 
         if (result.notFound) {
+            if (isAjaxRequest(req)) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Product not found."
+                });
+            }
+
             req.session.message = "Product not found.";
             return res.redirect("/admin/products");
         }
 
-        req.session.message = result.isBlocked
+        const message = result.isBlocked
             ? "Product blocked successfully."
             : "Product unblocked successfully.";
 
+        // AJAX response
+        if (isAjaxRequest(req)) {
+            return res.json({
+                success: true,
+                isBlocked: result.isBlocked,
+                message
+            });
+        }
+
+        // Normal form response
+        req.session.message = message;
         return res.redirect("/admin/products");
 
     } catch (error) {
-
         console.log("BLOCK PRODUCT ERROR:", error);
 
-        return res.redirect("/admin/pageerror");
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update product visibility."
+            });
+        }
+
+        req.session.message = "Unable to update product.";
+        return res.redirect("/admin/products");
     }
 };
 
 
 const unblockProduct = async (req, res) => {
     try {
-
-        const result = await productService.unblockProduct(req.params.id);
+        const result = await productService.unblockProduct(
+            req.params.id
+        );
 
         if (result.notFound) {
+            if (isAjaxRequest(req)) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Product not found."
+                });
+            }
+
             req.session.message = "Product not found.";
             return res.redirect("/admin/products");
         }
 
-        req.session.message = "Product unblocked successfully.";
+        const message = "Product unblocked successfully.";
 
+        // AJAX response
+        if (isAjaxRequest(req)) {
+            return res.json({
+                success: true,
+                isBlocked: false,
+                message
+            });
+        }
+
+        // Normal form response
+        req.session.message = message;
         return res.redirect("/admin/products");
 
     } catch (error) {
-
         console.log("UNBLOCK PRODUCT ERROR:", error);
 
-        return res.redirect("/admin/pageerror");
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to unblock product."
+            });
+        }
+
+        req.session.message = "Unable to unblock product.";
+        return res.redirect("/admin/products");
     }
 };
 

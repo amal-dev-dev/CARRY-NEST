@@ -1,7 +1,12 @@
-
 import couponService from "../../Service/admin/couponService.js";
 
-// LOAD COUPON LIST
+// Check whether the request expects JSON
+const wantsJSON = (req) => {
+    return req.headers.accept?.includes("application/json");
+};
+
+
+// LOAD COUPON LIST + OFFERS
 const loadCoupons = async (req, res) => {
     try {
         const {
@@ -14,10 +19,27 @@ const loadCoupons = async (req, res) => {
             offerPage
         );
 
+        // AJAX request
+        if (wantsJSON(req)) {
+            return res.json({
+                success: true,
+                ...data
+            });
+        }
+
+        // Normal page request
         return res.render("admin/coupons", data);
 
     } catch (error) {
         console.error("LOAD COUPONS ERROR:", error);
+
+        if (wantsJSON(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load promotions"
+            });
+        }
+
         return res.redirect("/admin/pageerror");
     }
 };
@@ -129,21 +151,43 @@ const toggleCouponStatus = async (req, res) => {
         const result = await couponService.toggleCouponStatus(id);
 
         if (!result.success) {
+            if (wantsJSON(req)) {
+                return res.status(result.notFound ? 404 : 400).json({
+                    success: false,
+                    message: result.message
+                });
+            }
+
             req.session.message = result.message;
             return res.redirect("/admin/coupons");
         }
 
-        req.session.message = result.isActive
+        const message = result.isActive
             ? "Coupon activated successfully"
             : "Coupon deactivated successfully";
 
+        if (wantsJSON(req)) {
+            return res.json({
+                success: true,
+                isActive: result.isActive,
+                message
+            });
+        }
+
+        req.session.message = message;
         return res.redirect("/admin/coupons");
 
     } catch (error) {
         console.error("TOGGLE COUPON STATUS ERROR:", error);
 
-        req.session.message = "Unable to update coupon status";
+        if (wantsJSON(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to update coupon status"
+            });
+        }
 
+        req.session.message = "Unable to update coupon status";
         return res.redirect("/admin/coupons");
     }
 };
@@ -157,19 +201,38 @@ const deleteCoupon = async (req, res) => {
         const result = await couponService.deleteCoupon(id);
 
         if (!result.success) {
+            if (wantsJSON(req)) {
+                return res.status(result.notFound ? 404 : 400).json({
+                    success: false,
+                    message: result.message
+                });
+            }
+
             req.session.message = result.message;
             return res.redirect("/admin/coupons");
         }
 
-        req.session.message = "Coupon deleted successfully";
+        if (wantsJSON(req)) {
+            return res.json({
+                success: true,
+                message: "Coupon deleted successfully"
+            });
+        }
 
+        req.session.message = "Coupon deleted successfully";
         return res.redirect("/admin/coupons");
 
     } catch (error) {
         console.error("DELETE COUPON ERROR:", error);
 
-        req.session.message = "Unable to delete coupon";
+        if (wantsJSON(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to delete coupon"
+            });
+        }
 
+        req.session.message = "Unable to delete coupon";
         return res.redirect("/admin/coupons");
     }
 };

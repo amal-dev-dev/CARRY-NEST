@@ -61,6 +61,7 @@ const updateCustomerBlockStatus = async (userId, isBlocked) => {
 };
 
 
+
 const getCustomersPageData = async ({
     search = "",
     sort = "latest",
@@ -70,11 +71,7 @@ const getCustomersPageData = async ({
 
     search = search.trim();
 
-    page = Math.max(1, parseInt(page, 10) || 1);
-
-    const skip = (page - 1) * limit;
-
-    // Escape special characters in search input
+    // Escape special characters in search
     const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     const searchRegex = new RegExp(escapedSearch, "i");
@@ -90,10 +87,27 @@ const getCustomersPageData = async ({
         }
         : {};
 
+    // Sorting
     const sortOption = {
         createdAt: sort === "latest" ? -1 : 1,
         _id: -1
     };
+
+    // Get total matching customers first
+    const totalUsers = await Users.countDocuments(filter);
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalUsers / limit)
+    );
+
+    // Keep requested page within valid range
+    const currentPage = Math.min(
+        Math.max(parseInt(page, 10) || 1, 1),
+        totalPages
+    );
+
+    const skip = (currentPage - 1) * limit;
 
     // Fetch customers for current page
     const users = await Users.find(filter)
@@ -102,35 +116,41 @@ const getCustomersPageData = async ({
         .limit(limit)
         .lean();
 
-    const totalUsers = await Users.countDocuments(filter);
-
-    const totalPages = Math.max(1, Math.ceil(totalUsers / limit));
-
     // Overall customer statistics
     const [activeCustomers, blockedCustomers] = await Promise.all([
-        Users.countDocuments({ isBlocked: { $ne: true } }),
-        Users.countDocuments({ isBlocked: true })
+        Users.countDocuments({
+            isBlocked: { $ne: true }
+        }),
+
+        Users.countDocuments({
+            isBlocked: true
+        })
     ]);
 
     // Get orders belonging to customers on this page
     const userIds = users.map(user => user._id);
 
     const orders = userIds.length
-        ? await Order.find({ userId: { $in: userIds } })
+        ? await Order.find({
+            userId: { $in: userIds }
+        })
             .select("userId totalAmount paymentStatus orderStatus paymentMethod")
             .lean()
         : [];
 
-    // Calculate customer statistics
+    // Initialize customer statistics
     const customerStats = {};
 
     for (const user of users) {
+
         customerStats[user._id.toString()] = {
             orderCount: 0,
             totalSpent: 0
         };
+
     }
 
+    // Calculate customer statistics
     for (const order of orders) {
 
         const customerId = order.userId?.toString();
@@ -139,13 +159,14 @@ const getCustomersPageData = async ({
             continue;
         }
 
-        // Exclude cancelled and failed orders from order count
         const excludedStatuses = [
             "cancelled",
             "payment_failed"
         ];
 
-        const excludedPayments = ["failed"];
+        const excludedPayments = [
+            "failed"
+        ];
 
         if (
             excludedStatuses.includes(order.orderStatus) ||
@@ -156,8 +177,6 @@ const getCustomersPageData = async ({
 
         customerStats[customerId].orderCount++;
 
-        // Calculate successfully paid spending
-        // COD counts as spent only after delivery
         const isPaid =
             order.paymentStatus === "completed" ||
             (
@@ -166,29 +185,39 @@ const getCustomersPageData = async ({
             );
 
         if (isPaid) {
+
             customerStats[customerId].totalSpent +=
                 Number(order.totalAmount) || 0;
+
         }
+
     }
 
     // Attach statistics to customers
     const customers = users.map(user => ({
+
         ...user,
-        orderCount: customerStats[user._id.toString()].orderCount,
-        totalSpent: customerStats[user._id.toString()].totalSpent
+
+        orderCount:
+            customerStats[user._id.toString()].orderCount,
+
+        totalSpent:
+            customerStats[user._id.toString()].totalSpent
+
     }));
 
     return {
         customers,
         search,
         sort,
-        currentPage: page,
+        currentPage,
         totalPages,
         totalUsers,
         activeCustomers,
         blockedCustomers
     };
 };
+
 
 
 export default {

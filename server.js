@@ -120,11 +120,10 @@ app.use("/auth", userSession, authRoutes);
 app.use("/admin", adminSession, adminRoutes);
 
 // ERROR HANDLER
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
     console.log("ERROR:");
     console.log(err);
     res.status(500).send(err.message);
-
 });
 
 

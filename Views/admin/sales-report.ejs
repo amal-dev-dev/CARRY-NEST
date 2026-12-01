@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,18 +29,19 @@
     const safeTopProducts = topProducts || [];
     const safeTopCategories = topCategories || [];
     const safeTopCustomers = topCustomers || [];
+
     const safeRefundAnalysis = refundAnalysis || {
         totalRefundAmount: 0,
         refundedOrders: 0,
         returnReasons: []
     };
 
-    const formatMoney = (value) => Number(value || 0).toLocaleString("en-IN", {
+    const formatMoney = value => Number(value || 0).toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
 
-    const formatNumber = (value) => Number(value || 0).toLocaleString("en-IN");
+    const formatNumber = value => Number(value || 0).toLocaleString("en-IN");
 
     const statusColors = {
         pending: "#f59e0b",
@@ -55,7 +57,7 @@
 
     let donutPosition = 0;
 
-    const donutSegments = safeStatusBreakdown.map((item) => {
+    const donutSegments = safeStatusBreakdown.map(item => {
         const percentage = Number(totalOrders) > 0
             ? (Number(item.count || 0) / Number(totalOrders)) * 100
             : 0;
@@ -201,9 +203,7 @@
                 </button>
 
                 <div>
-                    <p class="breadcrumb">
-                        Admin <span>/</span> Reports
-                    </p>
+                    <p class="breadcrumb">Admin <span>/</span> Reports</p>
                     <h2 class="topbar-heading">Sales Analytics</h2>
                 </div>
             </div>
@@ -298,7 +298,7 @@
                         </div>
                         <span class="summary-label">Total Revenue</span>
                     </div>
-                    <h2>₹<%= formatMoney(totalRevenue) %></h2>
+                    <h2 id="totalRevenueValue">₹<%= formatMoney(totalRevenue) %></h2>
                     <p class="summary-note">Gross sales after refunds</p>
                 </article>
 
@@ -309,7 +309,7 @@
                         </div>
                         <span class="summary-label">Total Orders</span>
                     </div>
-                    <h2><%= formatNumber(totalOrders) %></h2>
+                    <h2 id="totalOrdersValue"><%= formatNumber(totalOrders) %></h2>
                     <p class="summary-note">Orders matching selected filters</p>
                 </article>
 
@@ -320,7 +320,7 @@
                         </div>
                         <span class="summary-label">Net Revenue</span>
                     </div>
-                    <h2>₹<%= formatMoney(netRevenue) %></h2>
+                    <h2 id="netRevenueValue">₹<%= formatMoney(netRevenue) %></h2>
                     <p class="summary-note">Revenue after discounts</p>
                 </article>
 
@@ -331,7 +331,7 @@
                         </div>
                         <span class="summary-label">Items Sold</span>
                     </div>
-                    <h2><%= formatNumber(totalItemsSold) %></h2>
+                    <h2 id="totalItemsSoldValue"><%= formatNumber(totalItemsSold) %></h2>
                     <p class="summary-note">Excludes cancelled and returned items</p>
                 </article>
 
@@ -342,7 +342,7 @@
                         </div>
                         <span class="summary-label">Refund Amount</span>
                     </div>
-                    <h2>₹<%= formatMoney(refundAmount) %></h2>
+                    <h2 id="refundAmountValue">₹<%= formatMoney(refundAmount) %></h2>
                     <p class="summary-note">Completed product refunds</p>
                 </article>
 
@@ -353,7 +353,7 @@
                         </div>
                         <span class="summary-label">Average Order Value</span>
                     </div>
-                    <h2>₹<%= formatMoney(averageOrderValue) %></h2>
+                    <h2 id="averageOrderValueValue">₹<%= formatMoney(averageOrderValue) %></h2>
                     <p class="summary-note">Average net revenue per sale order</p>
                 </article>
 
@@ -460,7 +460,7 @@
                     </div>
 
                     <div class="chart-summary">
-                        <strong>₹<%= formatMoney(totalRevenue) %></strong>
+                        <strong id="revenueChartTotal">₹<%= formatMoney(totalRevenue) %></strong>
                         <span>Revenue in selected report</span>
                     </div>
 
@@ -521,7 +521,7 @@
                     </div>
 
                     <div class="chart-summary">
-                        <strong><%= formatNumber(totalOrders) %></strong>
+                        <strong id="ordersChartTotal"><%= formatNumber(totalOrders) %></strong>
                         <span>Total orders in selected report</span>
                     </div>
 
@@ -556,12 +556,12 @@
                             style="background: <%= donutGradient %>;"
                         >
                             <div class="donut-center">
-                                <strong><%= formatNumber(totalOrders) %></strong>
+                                <strong id="statusDonutTotal"><%= formatNumber(totalOrders) %></strong>
                                 <span>Total Orders</span>
                             </div>
                         </div>
 
-                        <div class="status-list">
+                        <div class="status-list" id="statusList">
 
                             <% if (safeStatusBreakdown.length) { %>
                                 <% donutSegments.forEach(item => { %>
@@ -599,12 +599,12 @@
 
                         <div class="refund-metric">
                             <span>Total Refund Amount</span>
-                            <strong>₹<%= formatMoney(safeRefundAnalysis.totalRefundAmount) %></strong>
+                            <strong id="totalRefundAmount">₹<%= formatMoney(safeRefundAnalysis.totalRefundAmount) %></strong>
                         </div>
 
                         <div class="refund-metric">
                             <span>Refunded Orders</span>
-                            <strong><%= formatNumber(safeRefundAnalysis.refundedOrders) %></strong>
+                            <strong id="refundedOrders"><%= formatNumber(safeRefundAnalysis.refundedOrders) %></strong>
                         </div>
 
                     </div>
@@ -613,9 +613,10 @@
                         <h4>Top Return Reasons</h4>
                     </div>
 
-                    <% if (safeRefundAnalysis.returnReasons && safeRefundAnalysis.returnReasons.length) { %>
+                    <div class="return-reasons" id="returnReasons">
 
-                        <div class="return-reasons">
+                        <% if (safeRefundAnalysis.returnReasons && safeRefundAnalysis.returnReasons.length) { %>
+
                             <% safeRefundAnalysis.returnReasons.forEach(reason => { %>
                                 <div class="reason-item">
 
@@ -633,11 +634,12 @@
 
                                 </div>
                             <% }) %>
-                        </div>
 
-                    <% } else { %>
-                        <p class="empty-data">No return reasons available.</p>
-                    <% } %>
+                        <% } else { %>
+                            <p class="empty-data">No return reasons available.</p>
+                        <% } %>
+
+                    </div>
 
                 </article>
 
@@ -666,7 +668,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="topProductsBody">
                                 <% if (safeTopProducts.length) { %>
                                     <% safeTopProducts.forEach(productItem => { %>
                                         <tr>
@@ -705,7 +707,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="topCategoriesBody">
                                 <% if (safeTopCategories.length) { %>
                                     <% safeTopCategories.forEach(categoryItem => { %>
                                         <tr>
@@ -743,7 +745,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="topCustomersBody">
                                 <% if (safeTopCustomers.length) { %>
                                     <% safeTopCustomers.forEach(customer => { %>
                                         <tr>
@@ -773,7 +775,7 @@
                         <p>Detailed order records based on your selected filters.</p>
                     </div>
 
-                    <span class="orders-count">
+                    <span class="orders-count" id="salesOrdersCount">
                         <i class="ri-file-list-3-line"></i>
                         <%= formatNumber(totalSalesOrders) %> Orders
                     </span>
@@ -794,7 +796,8 @@
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="salesOrdersBody">
+
                             <% if (safeSalesOrders.length) { %>
                                 <% safeSalesOrders.forEach(order => { %>
                                     <tr>
@@ -843,43 +846,42 @@
                                     </td>
                                 </tr>
                             <% } %>
+
                         </tbody>
                     </table>
                 </div>
 
-                <% if (totalPages > 1) { %>
-                    <div class="sales-pagination">
+                <div class="sales-pagination" id="salesPagination" <%= totalPages <= 1 ? "hidden" : "" %>>
 
-                        <span>
-                            Showing page <strong><%= currentPage %></strong>
-                            of <strong><%= totalPages %></strong>
-                        </span>
+                    <span id="paginationInfo">
+                        Showing page <strong><%= currentPage %></strong>
+                        of <strong><%= totalPages %></strong>
+                    </span>
 
-                        <div class="pagination-actions">
+                    <div class="pagination-actions">
 
-                            <button
-                                type="button"
-                                class="pagination-btn"
-                                <%= currentPage <= 1 ? "disabled" : "" %>
-                                onclick="changeSalesPage(<%= currentPage - 1 %>)"
-                            >
-                                <i class="ri-arrow-left-s-line"></i>
-                                Previous
-                            </button>
+                        <button
+                            type="button"
+                            class="pagination-btn"
+                            id="previousPageBtn"
+                            <%= currentPage <= 1 ? "disabled" : "" %>
+                        >
+                            <i class="ri-arrow-left-s-line"></i>
+                            Previous
+                        </button>
 
-                            <button
-                                type="button"
-                                class="pagination-btn"
-                                <%= currentPage >= totalPages ? "disabled" : "" %>
-                                onclick="changeSalesPage(<%= currentPage + 1 %>)"
-                            >
-                                Next
-                                <i class="ri-arrow-right-s-line"></i>
-                            </button>
+                        <button
+                            type="button"
+                            class="pagination-btn"
+                            id="nextPageBtn"
+                            <%= currentPage >= totalPages ? "disabled" : "" %>
+                        >
+                            Next
+                            <i class="ri-arrow-right-s-line"></i>
+                        </button>
 
-                        </div>
                     </div>
-                <% } %>
+                </div>
 
             </section>
 
@@ -893,12 +895,85 @@
 
 </div>
 
-<!-- Chart data -->
+<!-- INITIAL CHART DATA -->
 <script id="salesChartData" type="application/json"><%- JSON.stringify(salesChart || []).replace(/</g, "\\u003c") %></script>
 <script id="ordersChartData" type="application/json"><%- JSON.stringify(ordersChart || []).replace(/</g, "\\u003c") %></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+
+    // =====================================================
+    // ELEMENTS
+    // =====================================================
+
+    const sidebar = document.getElementById("sidebar");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+
+    const reportPeriod = document.getElementById("reportPeriod");
+    const customDateContainer = document.getElementById("customDateContainer");
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
+
+    const statusFilter = document.getElementById("statusFilter");
+    const paymentFilter = document.getElementById("paymentFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const productSearch = document.getElementById("productSearch");
+
+    const revenuePeriod = document.getElementById("revenuePeriod");
+    const ordersPeriod = document.getElementById("ordersPeriod");
+
+    let currentReportData = null;
+    let currentPage = Number("<%= currentPage || 1 %>");
+    let activeRequestController = null;
+
+    // =====================================================
+    // HELPERS
+    // =====================================================
+
+    const formatMoney = value => Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    const formatNumber = value =>
+        Number(value || 0).toLocaleString("en-IN");
+
+    const formatStatus = value =>
+        String(value || "N/A")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    function createElement(tag, className = "", text = null) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== null && text !== undefined) {
+            element.textContent = String(text);
+        }
+
+        return element;
+    }
+
+    function appendEmptyRow(tbody, colspan, message) {
+        const row = document.createElement("tr");
+        const cell = createElement("td", "empty-table", message);
+
+        cell.colSpan = colspan;
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+    }
 
     // =====================================================
     // SIDEBAR DROPDOWNS
@@ -907,6 +982,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".dropdown-btn").forEach(button => {
         button.addEventListener("click", () => {
             const wrapper = button.closest(".dropdown-wrapper");
+
             wrapper.classList.toggle("active");
             wrapper.querySelector(".dropdown-menu").classList.toggle("show");
         });
@@ -915,9 +991,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
     // MOBILE SIDEBAR
     // =====================================================
-
-    const sidebar = document.getElementById("sidebar");
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 
     mobileMenuBtn.addEventListener("click", () => {
         sidebar.classList.toggle("mobile-open");
@@ -934,21 +1007,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =====================================================
-    // FILTER HELPERS
+    // FILTER PARAMETERS
     // =====================================================
 
-    const reportPeriod = document.getElementById("reportPeriod");
-    const customDateContainer = document.getElementById("customDateContainer");
-    const startDateInput = document.getElementById("startDate");
-    const endDateInput = document.getElementById("endDate");
-
-    function buildFilterParams() {
+    function buildFilterParams(page = 1) {
         const params = new URLSearchParams();
 
-        const period = reportPeriod.value;
-        params.set("period", period);
+        params.set("period", reportPeriod.value);
 
-        if (period === "custom") {
+        if (reportPeriod.value === "custom") {
             if (startDateInput.value) {
                 params.set("startDate", startDateInput.value);
             }
@@ -958,26 +1025,829 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        const status = document.getElementById("statusFilter").value;
-        const payment = document.getElementById("paymentFilter").value;
-        const category = document.getElementById("categoryFilter").value;
-        const product = document.getElementById("productSearch").value.trim();
+        if (statusFilter.value) {
+            params.set("status", statusFilter.value);
+        }
 
-        if (status) params.set("status", status);
-        if (payment) params.set("payment", payment);
-        if (category) params.set("category", category);
-        if (product) params.set("product", product);
+        if (paymentFilter.value) {
+            params.set("payment", paymentFilter.value);
+        }
+
+        if (categoryFilter.value) {
+            params.set("category", categoryFilter.value);
+        }
+
+        if (productSearch.value.trim()) {
+            params.set("product", productSearch.value.trim());
+        }
+
+        params.set("page", String(page));
 
         return params;
     }
 
-    function navigateWithFilters() {
-        const params = buildFilterParams();
-        params.delete("page");
+    function updateBrowserURL(params) {
+        const query = params.toString();
 
-        window.location.href =
-            `${window.location.pathname}?${params.toString()}`;
+        const url = query
+            ? `${window.location.pathname}?${query}`
+            : window.location.pathname;
+
+        window.history.pushState({}, "", url);
     }
+
+    function updateFiltersFromURL() {
+        const params = new URLSearchParams(window.location.search);
+
+        reportPeriod.value = params.get("period") || "30";
+
+        startDateInput.value = params.get("startDate") || "";
+        endDateInput.value = params.get("endDate") || "";
+
+        statusFilter.value = params.get("status") || "";
+        paymentFilter.value = params.get("payment") || "";
+        categoryFilter.value = params.get("category") || "";
+        productSearch.value = params.get("product") || "";
+
+        customDateContainer.classList.toggle(
+            "show",
+            reportPeriod.value === "custom"
+        );
+    }
+
+    // =====================================================
+    // AJAX LOADING
+    // =====================================================
+
+    async function loadSalesReport(page = 1, updateURL = true) {
+
+        if (activeRequestController) {
+            activeRequestController.abort();
+        }
+
+        activeRequestController = new AbortController();
+
+        const params = buildFilterParams(page);
+
+        try {
+            document.body.classList.add("report-loading");
+
+            const response = await fetch(
+                `${window.location.pathname}?${params.toString()}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    signal: activeRequestController.signal
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Failed to load sales report."
+                );
+            }
+
+            currentReportData = result.data;
+            currentPage = Number(result.data.currentPage || page);
+
+            if (updateURL) {
+                updateBrowserURL(params);
+            }
+
+            renderSalesReport(result.data);
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error("Sales report AJAX error:", error);
+            alert(error.message || "Something went wrong.");
+
+        } finally {
+            document.body.classList.remove("report-loading");
+        }
+    }
+
+    // =====================================================
+    // SUMMARY CARDS
+    // =====================================================
+
+    function renderSummary(data) {
+        setText("totalRevenueValue", `₹${formatMoney(data.totalRevenue)}`);
+        setText("totalOrdersValue", formatNumber(data.totalOrders));
+        setText("netRevenueValue", `₹${formatMoney(data.netRevenue)}`);
+        setText("totalItemsSoldValue", formatNumber(data.totalItemsSold));
+        setText("refundAmountValue", `₹${formatMoney(data.refundAmount)}`);
+
+        setText(
+            "averageOrderValueValue",
+            `₹${formatMoney(data.averageOrderValue)}`
+        );
+
+        setText("revenueChartTotal", `₹${formatMoney(data.totalRevenue)}`);
+        setText("ordersChartTotal", formatNumber(data.totalOrders));
+    }
+
+    // =====================================================
+    // STATUS BREAKDOWN
+    // =====================================================
+
+    const statusColors = {
+        pending: "#f59e0b",
+        processing: "#8b5cf6",
+        shipped: "#3b82f6",
+        out_for_delivery: "#0ea5e9",
+        delivered: "#10b981",
+        cancelled: "#ef4444",
+        returned: "#f97316",
+        payment_failed: "#dc2626",
+        unknown: "#94a3b8"
+    };
+
+    function renderStatusBreakdown(data) {
+        const breakdown = data.statusBreakdown || [];
+        const total = Number(data.totalOrders || 0);
+
+        const donut = document.getElementById("statusDonut");
+        const statusList = document.getElementById("statusList");
+
+        setText("statusDonutTotal", formatNumber(total));
+
+        let position = 0;
+
+        const gradients = breakdown.map(item => {
+            const percentage = total > 0
+                ? (Number(item.count || 0) / total) * 100
+                : 0;
+
+            const start = position;
+            position += percentage;
+
+            const color = statusColors[item.status] || "#64748b";
+
+            return `${color} ${start}% ${position}%`;
+        });
+
+        donut.style.background = gradients.length
+            ? `conic-gradient(${gradients.join(", ")})`
+            : "conic-gradient(#e5e7eb 0% 100%)";
+
+        statusList.replaceChildren();
+
+        if (!breakdown.length) {
+            statusList.appendChild(
+                createElement("p", "empty-data", "No order status data available.")
+            );
+            return;
+        }
+
+        breakdown.forEach(item => {
+            const row = createElement("div", "status-list-item");
+            const name = createElement("span", "status-name");
+            const dot = createElement("i", "status-dot");
+
+            dot.style.background =
+                statusColors[item.status] || "#64748b";
+
+            name.appendChild(dot);
+            name.appendChild(
+                document.createTextNode(` ${formatStatus(item.status)}`)
+            );
+
+            row.appendChild(name);
+            row.appendChild(
+                createElement("strong", "", formatNumber(item.count))
+            );
+
+            statusList.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // REFUND ANALYSIS
+    // =====================================================
+
+    function renderRefundAnalysis(data) {
+        const refund = data.refundAnalysis || {};
+
+        setText(
+            "totalRefundAmount",
+            `₹${formatMoney(refund.totalRefundAmount)}`
+        );
+
+        setText(
+            "refundedOrders",
+            formatNumber(refund.refundedOrders)
+        );
+
+        const container = document.getElementById("returnReasons");
+
+        container.replaceChildren();
+
+        const reasons = refund.returnReasons || [];
+
+        if (!reasons.length) {
+            container.appendChild(
+                createElement("p", "empty-data", "No return reasons available.")
+            );
+            return;
+        }
+
+        reasons.forEach(reason => {
+            const item = createElement("div", "reason-item");
+            const top = createElement("div", "reason-top");
+
+            top.appendChild(
+                createElement("span", "", reason.reason)
+            );
+
+            const count = createElement("strong");
+
+            count.appendChild(
+                document.createTextNode(`${reason.percentage}% `)
+            );
+
+            count.appendChild(
+                createElement("small", "", `(${reason.count})`)
+            );
+
+            top.appendChild(count);
+
+            const track = createElement("div", "progress-track");
+            const bar = createElement("div", "progress-bar");
+
+            bar.style.width =
+                `${Math.min(100, Number(reason.percentage) || 0)}%`;
+
+            track.appendChild(bar);
+
+            item.appendChild(top);
+            item.appendChild(track);
+
+            container.appendChild(item);
+        });
+    }
+
+    // =====================================================
+    // TOP PRODUCTS
+    // =====================================================
+
+    function renderTopProducts(data) {
+        const tbody = document.getElementById("topProductsBody");
+
+        tbody.replaceChildren();
+
+        const products = data.topProducts || [];
+
+        if (!products.length) {
+            appendEmptyRow(tbody, 4, "No product data available.");
+            return;
+        }
+
+        products.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.appendChild(
+                createElement("td", "primary-cell", item.productName)
+            );
+
+            row.appendChild(
+                createElement("td", "", formatNumber(item.orders))
+            );
+
+            row.appendChild(
+                createElement("td", "", formatNumber(item.units))
+            );
+
+            row.appendChild(
+                createElement("td", "money-cell", `₹${formatMoney(item.revenue)}`)
+            );
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // TOP CATEGORIES
+    // =====================================================
+
+    function renderTopCategories(data) {
+        const tbody = document.getElementById("topCategoriesBody");
+
+        tbody.replaceChildren();
+
+        const categories = data.topCategories || [];
+
+        if (!categories.length) {
+            appendEmptyRow(tbody, 3, "No category data available.");
+            return;
+        }
+
+        categories.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.appendChild(
+                createElement("td", "primary-cell", item.categoryName)
+            );
+
+            row.appendChild(
+                createElement("td", "", formatNumber(item.orders))
+            );
+
+            row.appendChild(
+                createElement("td", "money-cell", `₹${formatMoney(item.revenue)}`)
+            );
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // TOP CUSTOMERS
+    // =====================================================
+
+    function renderTopCustomers(data) {
+        const tbody = document.getElementById("topCustomersBody");
+
+        tbody.replaceChildren();
+
+        const customers = data.topCustomers || [];
+
+        if (!customers.length) {
+            appendEmptyRow(tbody, 3, "No customer data available.");
+            return;
+        }
+
+        customers.forEach(item => {
+            const row = document.createElement("tr");
+
+            row.appendChild(
+                createElement("td", "primary-cell", item.name)
+            );
+
+            row.appendChild(
+                createElement("td", "", formatNumber(item.orders))
+            );
+
+            row.appendChild(
+                createElement("td", "money-cell", `₹${formatMoney(item.spent)}`)
+            );
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // SALES ORDERS TABLE
+    // =====================================================
+
+    function renderSalesOrders(data) {
+        const tbody = document.getElementById("salesOrdersBody");
+
+        tbody.replaceChildren();
+
+        const orders = data.salesOrders || [];
+
+        setText(
+            "salesOrdersCount",
+            `${formatNumber(data.totalSalesOrders)} Orders`
+        );
+
+        if (!orders.length) {
+            const row = document.createElement("tr");
+            const cell = createElement("td", "no-orders");
+
+            cell.colSpan = 8;
+
+            cell.appendChild(
+                createElement("i", "ri-inbox-line")
+            );
+
+            cell.appendChild(
+                createElement("strong", "", "No sales orders found")
+            );
+
+            cell.appendChild(
+                createElement("span", "", "Try changing your date range or filters.")
+            );
+
+            row.appendChild(cell);
+            tbody.appendChild(row);
+
+            return;
+        }
+
+        orders.forEach(order => {
+            const row = document.createElement("tr");
+
+            row.appendChild(
+                createElement("td", "order-id", order.orderId)
+            );
+
+            const date = order.date
+                ? new Date(order.date).toLocaleDateString("en-IN")
+                : "N/A";
+
+            row.appendChild(createElement("td", "", date));
+
+            row.appendChild(
+                createElement("td", "customer-cell", order.customer)
+            );
+
+            row.appendChild(
+                createElement("td", "", formatNumber(order.items))
+            );
+
+            row.appendChild(
+                createElement("td", "money-cell", `₹${formatMoney(order.amount)}`)
+            );
+
+            row.appendChild(
+                createElement("td", "", order.paymentMethod)
+            );
+
+            const paymentCell = document.createElement("td");
+
+            const paymentBadge = createElement(
+                "span",
+                "status-badge",
+                formatStatus(order.paymentStatus)
+            );
+
+            paymentBadge.dataset.status =
+                String(order.paymentStatus || "").toLowerCase();
+
+            paymentCell.appendChild(paymentBadge);
+            row.appendChild(paymentCell);
+
+            const statusCell = document.createElement("td");
+
+            const statusBadge = createElement(
+                "span",
+                "status-badge",
+                formatStatus(order.orderStatus)
+            );
+
+            statusBadge.dataset.status =
+                String(order.orderStatus || "").toLowerCase();
+
+            statusCell.appendChild(statusBadge);
+            row.appendChild(statusCell);
+
+            tbody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // PAGINATION
+    // =====================================================
+
+    function renderPagination(data) {
+        const pagination = document.getElementById("salesPagination");
+
+        const totalPages = Number(data.totalPages || 1);
+        const page = Number(data.currentPage || 1);
+
+        if (totalPages <= 1) {
+            pagination.hidden = true;
+            return;
+        }
+
+        pagination.hidden = false;
+
+        const info = document.getElementById("paginationInfo");
+
+        info.replaceChildren();
+
+        info.appendChild(document.createTextNode("Showing page "));
+
+        info.appendChild(
+            createElement("strong", "", page)
+        );
+
+        info.appendChild(document.createTextNode(" of "));
+
+        info.appendChild(
+            createElement("strong", "", totalPages)
+        );
+
+        const previousButton = document.getElementById("previousPageBtn");
+        const nextButton = document.getElementById("nextPageBtn");
+
+        previousButton.disabled = page <= 1;
+        nextButton.disabled = page >= totalPages;
+    }
+
+    document.getElementById("previousPageBtn").addEventListener("click", () => {
+        if (currentPage > 1) {
+            loadSalesReport(currentPage - 1);
+        }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+        const totalPages = Number(currentReportData?.totalPages || 1);
+
+        if (currentPage < totalPages) {
+            loadSalesReport(currentPage + 1);
+        }
+    });
+
+    // =====================================================
+    // CHART HELPERS
+    // =====================================================
+
+    function getDateKey(dateString) {
+        return new Date(`${dateString}T00:00:00`);
+    }
+
+    function getWeekStart(date) {
+        const result = new Date(date);
+        const day = result.getDay();
+
+        result.setDate(result.getDate() - day);
+        result.setHours(0, 0, 0, 0);
+
+        return result;
+    }
+
+    function groupChartData(data, period, valueKey) {
+        if (period === "daily") {
+            return data.map(item => ({
+                label: item.date,
+                value: Number(item[valueKey]) || 0
+            }));
+        }
+
+        const grouped = {};
+
+        data.forEach(item => {
+            const date = getDateKey(item.date);
+
+            let key;
+
+            if (period === "weekly") {
+                const weekStart = getWeekStart(date);
+
+                key = [
+                    weekStart.getFullYear(),
+                    String(weekStart.getMonth() + 1).padStart(2, "0"),
+                    String(weekStart.getDate()).padStart(2, "0")
+                ].join("-");
+            } else {
+                key = `${date.getFullYear()}-${String(
+                    date.getMonth() + 1
+                ).padStart(2, "0")}`;
+            }
+
+            grouped[key] =
+                (grouped[key] || 0) + (Number(item[valueKey]) || 0);
+        });
+
+        return Object.entries(grouped)
+            .map(([label, value]) => ({ label, value }))
+            .sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    function formatChartLabel(label, period) {
+        if (period === "monthly") {
+            const [year, month] = label.split("-");
+
+            return new Date(Number(year), Number(month) - 1, 1)
+                .toLocaleDateString("en-IN", {
+                    month: "short",
+                    year: "2-digit"
+                });
+        }
+
+        const date = getDateKey(label);
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short"
+        });
+    }
+
+    function formatCompact(value) {
+        const number = Number(value) || 0;
+
+        if (number >= 10000000) {
+            return `₹${(number / 10000000).toFixed(1)}Cr`;
+        }
+
+        if (number >= 100000) {
+            return `₹${(number / 100000).toFixed(1)}L`;
+        }
+
+        if (number >= 1000) {
+            return `₹${(number / 1000).toFixed(1)}K`;
+        }
+
+        return `₹${number.toFixed(0)}`;
+    }
+
+    // =====================================================
+    // REVENUE LINE CHART
+    // =====================================================
+
+    function renderRevenueChart() {
+        if (!currentReportData) return;
+
+        const data = groupChartData(
+            currentReportData.salesChart || [],
+            revenuePeriod.value,
+            "amount"
+        );
+
+        const line = document.getElementById("revenueLine");
+        const area = document.getElementById("revenueArea");
+        const pointsContainer = document.getElementById("revenuePoints");
+        const xAxis = document.getElementById("revenueXAxis");
+        const yAxis = document.getElementById("revenueYAxis");
+        const empty = document.getElementById("revenueEmpty");
+
+        line.setAttribute("points", "");
+        area.setAttribute("points", "");
+
+        pointsContainer.replaceChildren();
+        xAxis.replaceChildren();
+        yAxis.replaceChildren();
+
+        if (!data.length) {
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        const maxValue = Math.max(...data.map(item => item.value), 1);
+        const roundedMax = Math.ceil(maxValue / 4) * 4 || 4;
+
+        for (let i = 4; i >= 0; i--) {
+            yAxis.appendChild(
+                createElement(
+                    "span",
+                    "",
+                    formatCompact((roundedMax / 4) * i)
+                )
+            );
+        }
+
+        const chartWidth = 600;
+        const chartHeight = 200;
+        const bottomPadding = 15;
+        const usableHeight = chartHeight - 12 - bottomPadding;
+
+        const points = data.map((item, index) => {
+            const x = data.length === 1
+                ? chartWidth / 2
+                : (index / (data.length - 1)) * chartWidth;
+
+            const y = chartHeight - bottomPadding -
+                ((item.value / roundedMax) * usableHeight);
+
+            return { x, y, ...item };
+        });
+
+        const linePoints = points
+            .map(point => `${point.x},${point.y}`)
+            .join(" ");
+
+        line.setAttribute("points", linePoints);
+
+        area.setAttribute(
+            "points",
+            `0,${chartHeight} ${linePoints} ${chartWidth},${chartHeight}`
+        );
+
+        points.forEach(point => {
+            const circle = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "circle"
+            );
+
+            circle.setAttribute("cx", point.x);
+            circle.setAttribute("cy", point.y);
+            circle.setAttribute("r", "4");
+            circle.setAttribute("class", "chart-point");
+            circle.setAttribute("data-value", point.value);
+            circle.setAttribute("data-label", point.label);
+
+            pointsContainer.appendChild(circle);
+        });
+
+        const labelStep = Math.max(1, Math.ceil(data.length / 6));
+
+        points.forEach((point, index) => {
+            if (index % labelStep !== 0 && index !== points.length - 1) {
+                return;
+            }
+
+            xAxis.appendChild(
+                createElement(
+                    "span",
+                    "",
+                    formatChartLabel(point.label, revenuePeriod.value)
+                )
+            );
+        });
+    }
+
+    revenuePeriod.addEventListener("change", renderRevenueChart);
+
+    // =====================================================
+    // ORDERS BAR CHART
+    // =====================================================
+
+    function renderOrdersChart() {
+        if (!currentReportData) return;
+
+        const data = groupChartData(
+            currentReportData.ordersChart || [],
+            ordersPeriod.value,
+            "count"
+        );
+
+        const bars = document.getElementById("ordersBars");
+        const yAxis = document.getElementById("ordersYAxis");
+        const empty = document.getElementById("ordersEmpty");
+
+        bars.replaceChildren();
+        yAxis.replaceChildren();
+
+        if (!data.length) {
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        const maxValue = Math.max(...data.map(item => item.value), 1);
+        const axisMax = Math.max(4, Math.ceil(maxValue / 4) * 4);
+
+        for (let i = 4; i >= 0; i--) {
+            yAxis.appendChild(
+                createElement(
+                    "span",
+                    "",
+                    Math.round((axisMax / 4) * i)
+                )
+            );
+        }
+
+        data.forEach(item => {
+            const wrapper = createElement("div", "bar-item");
+            const bar = createElement("div", "order-bar");
+
+            bar.style.height = `${(item.value / axisMax) * 100}%`;
+
+            bar.title =
+                `${formatChartLabel(item.label, ordersPeriod.value)}: ${item.value} orders`;
+
+            const label = createElement(
+                "span",
+                "bar-label",
+                formatChartLabel(item.label, ordersPeriod.value)
+            );
+
+            wrapper.appendChild(bar);
+            wrapper.appendChild(label);
+
+            bars.appendChild(wrapper);
+        });
+    }
+
+    ordersPeriod.addEventListener("change", renderOrdersChart);
+
+    // =====================================================
+    // RENDER COMPLETE REPORT
+    // =====================================================
+
+    function renderSalesReport(data) {
+        renderSummary(data);
+        renderStatusBreakdown(data);
+        renderRefundAnalysis(data);
+
+        renderTopProducts(data);
+        renderTopCategories(data);
+        renderTopCustomers(data);
+
+        renderSalesOrders(data);
+        renderPagination(data);
+
+        renderRevenueChart();
+        renderOrdersChart();
+    }
+
+    // =====================================================
+    // FILTER EVENTS
+    // =====================================================
 
     reportPeriod.addEventListener("change", () => {
         if (reportPeriod.value === "custom") {
@@ -986,7 +1856,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         customDateContainer.classList.remove("show");
-        navigateWithFilters();
+
+        loadSalesReport(1);
     });
 
     document.getElementById("applyDateRange").addEventListener("click", () => {
@@ -1003,290 +1874,99 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        navigateWithFilters();
+        loadSalesReport(1);
     });
 
-    document.getElementById("applyFilters").addEventListener("click", navigateWithFilters);
-
-    document.getElementById("statusFilter").addEventListener("change", navigateWithFilters);
-    document.getElementById("paymentFilter").addEventListener("change", navigateWithFilters);
-    document.getElementById("categoryFilter").addEventListener("change", navigateWithFilters);
-
-    document.getElementById("productSearch").addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            navigateWithFilters();
-        }
+    document.getElementById("applyFilters").addEventListener("click", () => {
+        loadSalesReport(1);
     });
 
     document.getElementById("resetFilters").addEventListener("click", () => {
-        window.location.href = window.location.pathname;
+        reportPeriod.value = "30";
+
+        startDateInput.value = "";
+        endDateInput.value = "";
+
+        statusFilter.value = "";
+        paymentFilter.value = "";
+        categoryFilter.value = "";
+        productSearch.value = "";
+
+        customDateContainer.classList.remove("show");
+
+        loadSalesReport(1);
+    });
+
+    productSearch.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            loadSalesReport(1);
+        }
     });
 
     // =====================================================
-    // PAGINATION
+    // BROWSER BACK / FORWARD
     // =====================================================
 
-    window.changeSalesPage = function(page) {
-        const params = new URLSearchParams(window.location.search);
-        params.set("page", page);
+    window.addEventListener("popstate", () => {
+        updateFiltersFromURL();
 
-        window.location.href =
-            `${window.location.pathname}?${params.toString()}`;
-    };
+        const page = Number(
+            new URLSearchParams(window.location.search).get("page") || 1
+        );
+
+        loadSalesReport(page, false);
+    });
 
     // =====================================================
-    // CHART DATA
+    // INITIAL CHART DATA
     // =====================================================
 
-    const salesChart = JSON.parse(
+    const initialSalesChart = JSON.parse(
         document.getElementById("salesChartData").textContent || "[]"
     );
 
-    const ordersChart = JSON.parse(
+    const initialOrdersChart = JSON.parse(
         document.getElementById("ordersChartData").textContent || "[]"
     );
 
-    // =====================================================
-    // CHART GROUPING
-    // =====================================================
-
-    function getDateKey(dateString) {
-        const date = new Date(`${dateString}T00:00:00`);
-        return date;
-    }
-
-    function getWeekStart(date) {
-        const result = new Date(date);
-        const day = result.getDay();
-        result.setDate(result.getDate() - day);
-        result.setHours(0, 0, 0, 0);
-        return result;
-    }
-
-    function groupChartData(data, period, valueKey) {
-        if (period === "daily") {
-            return data.map(item => ({
-                label: item.date,
-                value: Number(item[valueKey]) || 0
-            }));
-        }
-
-        const grouped = {};
-
-        data.forEach(item => {
-            const date = getDateKey(item.date);
-            let key;
-
-            if (period === "weekly") {
-                const weekStart = getWeekStart(date);
-                key = weekStart.toISOString().split("T")[0];
-            } else {
-                key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-            }
-
-            grouped[key] = (grouped[key] || 0) + (Number(item[valueKey]) || 0);
-        });
-
-        return Object.entries(grouped)
-            .map(([label, value]) => ({ label, value }))
-            .sort((a, b) => a.label.localeCompare(b.label));
-    }
-
-    function formatChartLabel(label, period) {
-        if (period === "monthly") {
-            const [year, month] = label.split("-");
-            return new Date(Number(year), Number(month) - 1, 1)
-                .toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
-        }
-
-        const date = new Date(`${label}T00:00:00`);
-
-        return date.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short"
-        });
-    }
-
-    function formatCompact(value) {
-        const number = Number(value) || 0;
-
-        if (number >= 10000000) return `₹${(number / 10000000).toFixed(1)}Cr`;
-        if (number >= 100000) return `₹${(number / 100000).toFixed(1)}L`;
-        if (number >= 1000) return `₹${(number / 1000).toFixed(1)}K`;
-
-        return `₹${number.toFixed(0)}`;
-    }
-
-    // =====================================================
-    // REVENUE LINE CHART
-    // =====================================================
-
-    const revenuePeriod = document.getElementById("revenuePeriod");
-    const revenueLine = document.getElementById("revenueLine");
-    const revenueArea = document.getElementById("revenueArea");
-    const revenuePoints = document.getElementById("revenuePoints");
-    const revenueXAxis = document.getElementById("revenueXAxis");
-    const revenueYAxis = document.getElementById("revenueYAxis");
-    const revenueEmpty = document.getElementById("revenueEmpty");
-
-    function renderRevenueChart() {
-        const period = revenuePeriod.value;
-        const data = groupChartData(salesChart, period, "amount");
-
-        revenueLine.setAttribute("points", "");
-        revenueArea.setAttribute("points", "");
-        revenuePoints.innerHTML = "";
-        revenueXAxis.innerHTML = "";
-        revenueYAxis.innerHTML = "";
-
-        if (!data.length) {
-            revenueEmpty.hidden = false;
-            return;
-        }
-
-        revenueEmpty.hidden = true;
-
-        const maxValue = Math.max(...data.map(item => item.value), 1);
-        const roundedMax = Math.ceil(maxValue / 4) * 4 || 4;
-
-        for (let i = 4; i >= 0; i--) {
-            const label = document.createElement("span");
-            label.textContent = formatCompact((roundedMax / 4) * i);
-            revenueYAxis.appendChild(label);
-        }
-
-        const chartWidth = 600;
-        const chartHeight = 200;
-        const topPadding = 12;
-        const bottomPadding = 15;
-        const usableHeight = chartHeight - topPadding - bottomPadding;
-
-        const points = data.map((item, index) => {
-            const x = data.length === 1
-                ? chartWidth / 2
-                : (index / (data.length - 1)) * chartWidth;
-
-            const y = chartHeight - bottomPadding -
-                ((item.value / roundedMax) * usableHeight);
-
-            return { x, y, ...item };
-        });
-
-        const linePoints = points.map(point => `${point.x},${point.y}`).join(" ");
-        revenueLine.setAttribute("points", linePoints);
-
-        const areaPoints =
-            `0,${chartHeight} ${linePoints} ${chartWidth},${chartHeight}`;
-
-        revenueArea.setAttribute("points", areaPoints);
-
-        points.forEach(point => {
-            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            circle.setAttribute("cx", point.x);
-            circle.setAttribute("cy", point.y);
-            circle.setAttribute("r", "4");
-            circle.setAttribute("class", "chart-point");
-            circle.setAttribute("data-value", point.value);
-            circle.setAttribute("data-label", point.label);
-            revenuePoints.appendChild(circle);
-        });
-
-        const labelStep = Math.max(1, Math.ceil(data.length / 6));
-
-        points.forEach((point, index) => {
-            if (index % labelStep !== 0 && index !== points.length - 1) return;
-
-            const label = document.createElement("span");
-            label.textContent = formatChartLabel(point.label, period);
-            revenueXAxis.appendChild(label);
-        });
-    }
-
-    revenuePeriod.addEventListener("change", renderRevenueChart);
-    renderRevenueChart();
-
-    // =====================================================
-    // ORDERS BAR CHART
-    // =====================================================
-
-    const ordersPeriod = document.getElementById("ordersPeriod");
-    const ordersBars = document.getElementById("ordersBars");
-    const ordersYAxis = document.getElementById("ordersYAxis");
-    const ordersEmpty = document.getElementById("ordersEmpty");
-
-    function renderOrdersChart() {
-        const period = ordersPeriod.value;
-        const data = groupChartData(ordersChart, period, "count");
-
-        ordersBars.innerHTML = "";
-        ordersYAxis.innerHTML = "";
-
-        if (!data.length) {
-            ordersEmpty.hidden = false;
-            return;
-        }
-
-        ordersEmpty.hidden = true;
-
-        const maxValue = Math.max(...data.map(item => item.value), 1);
-        const axisMax = Math.max(4, Math.ceil(maxValue / 4) * 4);
-
-        for (let i = 4; i >= 0; i--) {
-            const label = document.createElement("span");
-            label.textContent = Math.round((axisMax / 4) * i);
-            ordersYAxis.appendChild(label);
-        }
-
-        data.forEach(item => {
-            const wrapper = document.createElement("div");
-            wrapper.className = "bar-item";
-
-            const bar = document.createElement("div");
-            bar.className = "order-bar";
-
-            const height = (item.value / axisMax) * 100;
-            bar.style.height = `${height}%`;
-            bar.title = `${formatChartLabel(item.label, period)}: ${item.value} orders`;
-
-            const label = document.createElement("span");
-            label.className = "bar-label";
-            label.textContent = formatChartLabel(item.label, period);
-
-            wrapper.appendChild(bar);
-            wrapper.appendChild(label);
-            ordersBars.appendChild(wrapper);
-        });
-    }
-
-    ordersPeriod.addEventListener("change", renderOrdersChart);
-    renderOrdersChart();
-
-});
-
-// =========================================================
-// EXPORT
-// =========================================================
-
-function exportReport(type) {
-    const params = new URLSearchParams(window.location.search);
-    params.delete("page");
-
-    const exportRoutes = {
-        csv: "/admin/sales-report/export/csv",
-        excel: "/admin/sales-report/export/excel",
-        pdf: "/admin/sales-report/export/pdf"
+    currentReportData = {
+        salesChart: initialSalesChart,
+        ordersChart: initialOrdersChart,
+        totalPages: Number("<%= totalPages || 1 %>")
     };
 
-    const url = exportRoutes[type];
+    renderRevenueChart();
+    renderOrdersChart();
 
-    if (!url) return;
+    // =====================================================
+    // EXPORT
+    // =====================================================
 
-    const query = params.toString();
+    window.exportReport = function(type) {
+        const params = buildFilterParams(currentPage);
 
-    window.location.href = query
-        ? `${url}?${query}`
-        : url;
-}
+        params.delete("page");
+
+        const exportRoutes = {
+            csv: "/admin/sales-report/export/csv",
+            excel: "/admin/sales-report/export/excel",
+            pdf: "/admin/sales-report/export/pdf"
+        };
+
+        const url = exportRoutes[type];
+
+        if (!url) return;
+
+        window.location.href = `${url}?${params.toString()}`;
+    };
+
+    // =====================================================
+    // INITIAL FILTER STATE
+    // =====================================================
+
+    updateFiltersFromURL();
+
+});
 </script>
 
 </body>

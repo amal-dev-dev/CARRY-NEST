@@ -35,11 +35,12 @@
                         <a href="/user/wishlist" class="wishlist-link">
                             <i class="fa-regular fa-heart"></i>
 
-                            <% if (wishlistCount > 0) { %>
-                                <span class="wishlist-badge">
-                                    <%= wishlistCount %>
-                                </span>
-                            <% } %>
+                            <span
+                                class="wishlist-badge"
+                                style="<%= Number(wishlistCount || 0) > 0 ? '' : 'display: none;' %>"
+                            >
+                                <%= Number(wishlistCount || 0) %>
+                            </span>
                         </a>
 
                         <a href="/user/profile" style="color:black;">
@@ -290,6 +291,14 @@
 
                 <div class="product-card">
 
+                    <!-- OFFER BADGE -->
+                    <% if (product.offerPercentage > 0) { %>
+                        <span class="offer-badge">
+                            <%= product.offerPercentage %>% OFF
+                        </span>
+                    <% } %>
+
+                    <!-- WISHLIST BUTTON -->
                     <button
                         type="button"
                         class="wishlist-btn <%= wishlistProductIds && wishlistProductIds.includes(product._id.toString()) ? 'active' : '' %>"
@@ -313,7 +322,21 @@
                         <h4><%= product.productName %></h4>
 
                         <p>
-                            ₹<%= product.variants[0]?.salePrice %>
+                            <% if (product.offerPercentage > 0) { %>
+
+                                <span class="original-price">
+                                    ₹<%= product.variants[0]?.salePrice %>
+                                </span>
+
+                                <span class="offer-price">
+                                    ₹<%= product.offerPrice %>
+                                </span>
+
+                            <% } else { %>
+
+                                ₹<%= product.variants[0]?.salePrice %>
+
+                            <% } %>
                         </p>
                     </a>
 

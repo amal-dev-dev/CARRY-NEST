@@ -11,76 +11,210 @@ const calculateTotalStock = (variants = []) => {
 };
 
 
+
 const getProductsPageData = async ({
     search = "",
     page = 1,
-    limit = 4
+    limit = 4,
+    categoryId = "",
+    stockStatus = "all",
+    visibility = "all"
 }) => {
 
-    const currentPage = Math.max(1, Number.parseInt(page, 10) || 1);
-    const skip = (currentPage - 1) * limit;
+    // =========================================
+    // 1. BUILD SEARCH QUERY
+    // =========================================
 
-    const searchQuery = {
-        productName: {
-            $regex: search,
+    const searchQuery = {};
+
+    if (search.trim()) {
+        searchQuery.productName = {
+            $regex: search.trim(),
             $options: "i"
+        };
+    }
+
+
+    // =========================================
+    // 2. CATEGORY FILTER
+    // =========================================
+
+    if (categoryId) {
+        searchQuery.category = categoryId;
+    }
+
+
+    // =========================================
+    // 3. VISIBILITY FILTER
+    // =========================================
+
+    if (visibility === "visible") {
+        searchQuery.isBlocked = false;
+    } else if (visibility === "hidden") {
+        searchQuery.isBlocked = true;
+    }
+
+
+    // =========================================
+    // 4. TOTAL STOCK EXPRESSION
+    // =========================================
+
+    const totalStockExpression = {
+        $reduce: {
+            input: { $ifNull: ["$variants", []] },
+            initialValue: 0,
+            in: {
+                $add: [
+                    "$$value",
+                    { $ifNull: ["$$this.stock", 0] }
+                ]
+            }
         }
     };
 
-    // Fetch product data and counts
+
+    // =========================================
+    // 5. STOCK FILTER
+    // =========================================
+
+    if (stockStatus === "in-stock") {
+        searchQuery.$expr = {
+            $gt: [totalStockExpression, 0]
+        };
+    } else if (stockStatus === "low-stock") {
+        searchQuery.$expr = {
+            $and: [
+                { $gt: [totalStockExpression, 0] },
+                { $lt: [totalStockExpression, 10] }
+            ]
+        };
+    } else if (stockStatus === "out-of-stock") {
+        searchQuery.$expr = {
+            $eq: [totalStockExpression, 0]
+        };
+    }
+
+
+    // =========================================
+    // 6. FETCH FILTERED PRODUCT COUNT
+    // =========================================
+
     const [
-        products,
-        totalProductsCount,
         totalProducts,
-        allProducts
+        totalProductsCount,
+        allProducts,
+        categories
     ] = await Promise.all([
-
-        Product.find(searchQuery)
-            .populate("category")
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit),
-
-        Product.countDocuments(),
 
         Product.countDocuments(searchQuery),
 
-        Product.find({}, { variants: 1 })
+        Product.countDocuments(),
+
+        Product.find({}, { variants: 1 }).lean(),
+
+        Category.find()
+            .select("name")
+            .sort({ name: 1 })
+            .lean()
+
     ]);
 
-    // Calculate stock for displayed products
-    const productsWithStock = products.map(product => ({
-        ...product.toObject(),
-        totalStock: calculateTotalStock(product.variants)
-    }));
 
-    // Calculate stock statistics
+    // =========================================
+    // 7. CALCULATE PAGINATION
+    // =========================================
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalProducts / limit)
+    );
+
+    const currentPage = Math.min(
+        Math.max(1, parseInt(page) || 1),
+        totalPages
+    );
+
+    const skip = (currentPage - 1) * limit;
+
+
+    // =========================================
+    // 8. FETCH CURRENT PAGE PRODUCTS
+    // =========================================
+
+    const productsData = await Product.find(searchQuery)
+        .populate("category")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+
+    // =========================================
+    // 9. CALCULATE PRODUCT STOCK
+    // =========================================
+
+    const products = productsData.map(product => {
+
+        const productObject = product.toObject();
+
+        productObject.totalStock = calculateTotalStock(
+            product.variants
+        );
+
+        return productObject;
+
+    });
+
+
+    // =========================================
+    // 10. GLOBAL STOCK STATISTICS
+    // =========================================
+
     let lowStockCount = 0;
+
     let outOfStockCount = 0;
 
     allProducts.forEach(product => {
 
-        const totalStock = calculateTotalStock(product.variants);
+        const stock = calculateTotalStock(
+            product.variants
+        );
 
-        if (totalStock === 0) {
-            outOfStockCount++;
-        } else if (totalStock < 10) {
+        if (stock > 0 && stock < 10) {
             lowStockCount++;
+        }
+
+        if (stock === 0) {
+            outOfStockCount++;
         }
 
     });
 
-    const totalPages = Math.ceil(totalProducts / limit);
+
+    // =========================================
+    // 11. RETURN DATA
+    // =========================================
 
     return {
-        products: productsWithStock,
+        products,
+        categories,
+
         currentPage,
         totalPages,
+
+        totalProducts,
         totalProductsCount,
+
         lowStockCount,
-        outOfStockCount
+        outOfStockCount,
+
+        search,
+        categoryId,
+        stockStatus,
+        visibility
     };
+
 };
+
 
 
 

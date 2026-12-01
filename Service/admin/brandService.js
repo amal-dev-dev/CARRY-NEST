@@ -1,18 +1,55 @@
-
 import Brand from "../../Model/brandModel.js";
 import Product from "../../Model/productModel.js";
-
 
 const escapeRegex = (value) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 
-const getAllBrands = async () => {
+// GET BRANDS WITH SEARCH AND PAGINATION
+const getBrandsPageData = async ({
+    search = "",
+    page = 1,
+    limit = 5
+}) => {
 
-    const brands = await Brand.find()
+    const trimmedSearch =
+        typeof search === "string" ? search.trim() : "";
+
+    const currentSearch = escapeRegex(trimmedSearch);
+
+    const query = currentSearch
+        ? {
+            name: {
+                $regex: currentSearch,
+                $options: "i"
+            }
+        }
+        : {};
+
+    // Get total matching brands
+    const totalBrands = await Brand.countDocuments(query);
+
+    // Calculate pagination
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalBrands / limit)
+    );
+
+    const currentPage = Math.min(
+        Math.max(Number(page) || 1, 1),
+        totalPages
+    );
+
+    const skip = (currentPage - 1) * limit;
+
+    // Get brands for current page
+    const brands = await Brand.find(query)
         .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
         .lean();
 
+    // Get product count for each brand
     const brandsWithCount = await Promise.all(
         brands.map(async (brand) => {
 
@@ -27,10 +64,17 @@ const getAllBrands = async () => {
         })
     );
 
-    return brandsWithCount;
+    return {
+        brands: brandsWithCount,
+        search: trimmedSearch,
+        currentPage,
+        totalPages,
+        totalBrands
+    };
 };
 
 
+// ADD BRAND
 const addBrand = async (name, logo) => {
 
     if (
@@ -78,6 +122,7 @@ const addBrand = async (name, logo) => {
 };
 
 
+// UPDATE BRAND
 const updateBrand = async (brandId, name, logo) => {
 
     if (
@@ -135,6 +180,7 @@ const updateBrand = async (brandId, name, logo) => {
 };
 
 
+// CHANGE BRAND STATUS
 const toggleBrandStatus = async (brandId) => {
 
     const brand = await Brand.findById(brandId);
@@ -160,7 +206,7 @@ const toggleBrandStatus = async (brandId) => {
 
 
 export default {
-    getAllBrands,
+    getBrandsPageData,
     addBrand,
     updateBrand,
     toggleBrandStatus

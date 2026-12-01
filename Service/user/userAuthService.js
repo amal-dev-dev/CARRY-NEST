@@ -37,10 +37,12 @@ const generateReferralCode = (name) => {
 
 // Generate unique referral code.
 const createUniqueReferralCode = async (name) => {
-    let referralCode;
 
-    do {
-        referralCode = generateReferralCode(name);
+    const MAX_ATTEMPTS = 10;
+
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+
+        const referralCode = generateReferralCode(name);
 
         const existingUser = await Users.findOne({
             referralCode
@@ -49,7 +51,12 @@ const createUniqueReferralCode = async (name) => {
         if (!existingUser) {
             return referralCode;
         }
-    } while (true);
+    }
+
+    throw createError(
+        "Unable to generate a unique referral code. Please try again.",
+        500
+    );
 };
 
 

@@ -1,25 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-    content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Products - Carry Nest</title>
 
-    <link rel="stylesheet"
-    href="/Styles/admin/products.css">
-
-    <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="/Styles/admin/products.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 </head>
 
 <body>
@@ -27,329 +19,190 @@
 <div class="dashboard-container">
 
     <!-- SIDEBAR -->
-
     <aside class="sidebar">
 
         <div>
-
-            <!-- LOGO -->
-
             <div class="logo-section">
-
-                <div class="logo-box">
-                    C
-                </div>
-
+                <div class="logo-box">C</div>
                 <h2>CARRY NEST</h2>
-
             </div>
-
-            <!-- MENU -->
 
             <div class="menu-wrapper">
 
-                <a href="/admin/dashboard"
-                class="menu-item">
-
+                <a href="/admin/dashboard" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-dashboard-line"></i>
-
                         Dashboard
-
                     </span>
-
                 </a>
 
                 <!-- PRODUCTS -->
-
                 <div class="menu-dropdown">
 
                     <div class="menu-item active dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-bag-line"></i>
-
                             Products
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu show">
-
-                        <a href="#" class="active-submenu">
-                            All Products
-                        </a>
-
-                        <a href="/admin/add-product">
-                            Add Product
-                        </a>
-
-                        <a href="/admin/category">
-                            Categories
-                        </a>
-
-                        <a href="/admin/brands">
-                            Brands
-                        </a>
-
+                        <a href="#" class="active-submenu">All Products</a>
+                        <a href="/admin/add-product">Add Product</a>
+                        <a href="/admin/category">Categories</a>
+                        <a href="/admin/brands">Brands</a>
                     </div>
 
                 </div>
 
                 <!-- ORDERS -->
-
                 <div class="menu-dropdown">
-
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-cart-line"></i>
-
                             Orders
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
                         <a href="/admin/orders">All Orders</a>
                         <a href="/admin/orders?status=pending">Pending</a>
                         <a href="/admin/orders?status=shipped">Shipped</a>
                         <a href="/admin/orders?status=delivered">Delivered</a>
-
                     </div>
-
                 </div>
 
                 <!-- RETURNS -->
-
                 <div class="menu-dropdown">
-
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-arrow-go-back-line"></i>
-
                             Returns
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
                         <a href="/admin/return-requests">Requests</a>
-
-
                     </div>
-
                 </div>
 
-                <a href="/admin/customers"
-                class="menu-item">
-
+                <a href="/admin/customers" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-group-line"></i>
-
                         Customers
-
                     </span>
-
                 </a>
 
-                <a href="/admin/wallet"
-                class="menu-item">
-
+                <a href="/admin/wallet" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-wallet-3-line"></i>
-
                         Wallet & Payments
-
                     </span>
-
                 </a>
 
-                <a href="/admin/coupons"
-                class="menu-item">
-
+                <a href="/admin/coupons" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-price-tag-3-line"></i>
-
                         Promotions
-
                     </span>
-
                 </a>
 
-                <a href="/admin/sales-report"
-                class="menu-item">
-
+                <a href="/admin/sales-report" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-bar-chart-box-line"></i>
-
                         Reports
-
                     </span>
-
                 </a>
 
             </div>
-
         </div>
 
         <!-- LOGOUT -->
-
         <div class="logout-section">
-
-            <a href="/admin/logout"
-            class="logout-btn">
-
+            <a href="/admin/logout" class="logout-btn">
                 <i class="ri-logout-box-r-line"></i>
-
                 Logout
-
             </a>
-
         </div>
 
     </aside>
 
     <!-- MAIN CONTENT -->
-
     <main class="main-content">
 
         <!-- TOPBAR -->
-
         <header class="topbar">
 
             <div class="top-left">
-
-                <p class="breadcrumb">
-
-                    Admin / Products
-
-                </p>
-
+                <p class="breadcrumb">Admin / Products</p>
             </div>
 
             <div class="top-right">
 
                 <span class="notification">
-
                     <i class="ri-notification-3-line"></i>
-
                 </span>
 
                 <div class="admin-profile">
-
-                    <div class="admin-avatar">
-                        AD
-                    </div>
+                    <div class="admin-avatar">AD</div>
 
                     <div>
-
                         <h4>Admin User</h4>
-
                         <span>Super Admin</span>
-
                     </div>
-
                 </div>
 
             </div>
-
         </header>
 
         <!-- PAGE HEADER -->
-
         <section class="page-header">
 
             <div>
-
                 <h1>Products</h1>
-
-                <p>
-
-                    Manage your product catalog and inventory.
-
-                </p>
-
+                <p>Manage your product catalog and inventory.</p>
             </div>
 
             <div class="header-actions">
 
-                <button class="import-btn">
-
+                <button type="button" class="import-btn">
                     <i class="ri-upload-line"></i>
-
                     Import
-
                 </button>
 
-                <button class="add-product-btn">
-
-                    <a href="/admin/add-product" style="text-decoration: none; color:white;"><i class="ri-add-line"></i>
-
+                <a href="/admin/add-product" class="add-product-btn">
+                    <i class="ri-add-line"></i>
                     Add Product
-
-                    </a>
-                </button>
+                </a>
 
             </div>
-
         </section>
 
-        <!-- STATS -->
-
+        <!-- STATISTICS -->
         <section class="stats-grid">
 
             <div class="stats-card">
-
                 <p>Total Products</p>
-
-                <h2><%= totalProductsCount %></h2>
-
+                <h2 id="totalProductsCount"><%= totalProductsCount %></h2>
             </div>
 
             <div class="stats-card">
-
                 <p>Low Stock</p>
-
-                <h2 class="orange-text"><%= lowStockCount %></h2>
-
+                <h2 class="orange-text" id="lowStockCount"><%= lowStockCount %></h2>
             </div>
 
             <div class="stats-card">
-
                 <p>Out of Stock</p>
-
-                <h2 class="red-text"><%= outOfStockCount %></h2>
-
+                <h2 class="red-text" id="outOfStockCount"><%= outOfStockCount %></h2>
             </div>
 
         </section>
 
-        <!-- TABLE CARD -->
-
+        <!-- PRODUCT TABLE -->
         <section class="table-card">
-
-            <!-- TABLE TOP -->
 
             <div class="table-top">
 
@@ -357,14 +210,17 @@
 
                 <div class="table-actions">
 
-                    <form action="/admin/products" method="GET" class="search-form">
+                    <!-- SEARCH -->
+                    <form id="productSearchForm" class="search-form">
 
                         <input
                             type="text"
+                            id="productSearch"
                             name="search"
-                            value="<%= search %>"
+                            value="<%= search || '' %>"
                             placeholder="Search product..."
-                            class="table-search">
+                            class="table-search"
+                        >
 
                         <button type="submit" class="filter-btn">
                             <i class="ri-search-line"></i>
@@ -372,27 +228,90 @@
 
                     </form>
 
-                        <a href="/admin/products"
-                        class="clear-search-btn">
-
-                            Clear
-
-                        </a>
+                    <button
+                        type="button"
+                        id="clearProductSearch"
+                        class="clear-search-btn"
+                    >
+                        Clear
+                    </button>
 
                 </div>
 
             </div>
 
-            <!-- TABLE -->
+            <!-- AJAX FILTERS -->
+            <div class="filter-controls">
 
+                <!-- CATEGORY -->
+                <select id="categoryFilter" class="table-search">
+
+                    <option value="">All Categories</option>
+
+                    <% if (categories && categories.length) { %>
+
+                        <% categories.forEach(category => { %>
+
+                            <option
+                                value="<%= category._id %>"
+                                <%= String(categoryId || '') === String(category._id) ? 'selected' : '' %>
+                            >
+                                <%= category.name %>
+                            </option>
+
+                        <% }) %>
+
+                    <% } %>
+
+                </select>
+
+                <!-- STOCK -->
+                <select id="stockFilter" class="table-search">
+
+                    <option value="all" <%= (stockStatus || 'all') === 'all' ? 'selected' : '' %>>
+                        All Stock
+                    </option>
+
+                    <option value="in-stock" <%= stockStatus === 'in-stock' ? 'selected' : '' %>>
+                        In Stock
+                    </option>
+
+                    <option value="low-stock" <%= stockStatus === 'low-stock' ? 'selected' : '' %>>
+                        Low Stock
+                    </option>
+
+                    <option value="out-of-stock" <%= stockStatus === 'out-of-stock' ? 'selected' : '' %>>
+                        Out of Stock
+                    </option>
+
+                </select>
+
+                <!-- VISIBILITY -->
+                <select id="visibilityFilter" class="table-search">
+
+                    <option value="all" <%= (visibility || 'all') === 'all' ? 'selected' : '' %>>
+                        All Visibility
+                    </option>
+
+                    <option value="visible" <%= visibility === 'visible' ? 'selected' : '' %>>
+                        Visible
+                    </option>
+
+                    <option value="hidden" <%= visibility === 'hidden' ? 'selected' : '' %>>
+                        Hidden
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- TABLE -->
             <div class="table-responsive">
 
                 <table>
 
                     <thead>
-
                         <tr>
-
                             <th>Product Name</th>
                             <th>Category</th>
                             <th>Price</th>
@@ -400,153 +319,115 @@
                             <th>Status</th>
                             <th>Visibility</th>
                             <th>Actions</th>
-
                         </tr>
-
                     </thead>
 
-                        <tbody>
+                    <tbody id="productsTableBody">
 
-                            <% products.forEach((product)=>{ %>
+                        <% if (products && products.length) { %>
 
-                            <tr>
+                            <% products.forEach(product => { %>
 
-                                <td>
+                                <% const totalStock = product.totalStock || 0; %>
 
-                                    <div class="product-info">
-
-                                        <div class="product-image">
-
-                                            <img
-                                                src="<%= product.productImage[0] %>"
-                                                alt="<%= product.productName %>"
-                                            >
-
-                                        </div>
-
-                                        <div>
-
-                                            <h4><%= product.productName %></h4>
-
-                                            <span><%= product.brand %></span>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                                <td>
-                                    <%= product.category?.name %>
-                                </td>
-
-                                <td>
-                                    ₹<%= product.variants[0]?.salePrice || 0 %>
-                                </td>
-
-                                <td>
-                                    <%= product.totalStock %>
-                                </td>
-
-                                <td>
-
-                                    <% const totalStock = product.variants.reduce(
-                                        (total, variant) => total + variant.stock,
-                                        0
-                                    );
-                                    %>
-
-                                    <% if(totalStock > 0){ %>
-
-                                        <span class="status active">
-                                            Active
-                                        </span>
-
-                                    <% } else { %>
-
-                                        <span class="status out">
-                                            Out of Stock
-                                        </span>
-
-                                    <% } %>
-
-                                </td>
-
-                                <!-- Visibility -->
+                                <tr data-product-id="<%= product._id %>">
 
                                     <td>
+                                        <div class="product-info">
 
-                                        <% if(product.isBlocked){ %>
+                                            <div class="product-image">
+                                                <img
+                                                    src="<%= product.productImage?.[0] || '' %>"
+                                                    alt="<%= product.productName %>"
+                                                >
+                                            </div>
 
-                                            <span class="status out">
-                                                Hidden
-                                            </span>
+                                            <div>
+                                                <h4><%= product.productName %></h4>
+                                                <span><%= product.brand || '' %></span>
+                                            </div>
 
-                                        <% } else { %>
-
-                                            <span class="status active">
-                                                Visible
-                                            </span>
-
-                                        <% } %>
-
+                                        </div>
                                     </td>
 
-                                    <!-- Actions -->
+                                    <td>
+                                        <%= product.category?.name || 'N/A' %>
+                                    </td>
+
+                                    <td>
+                                        ₹<%= product.variants?.[0]?.salePrice || 0 %>
+                                    </td>
+
+                                    <td>
+                                        <%= totalStock %>
+                                    </td>
+
+                                    <td>
+                                        <% if (totalStock > 0) { %>
+                                            <span class="status active">Active</span>
+                                        <% } else { %>
+                                            <span class="status out">Out of Stock</span>
+                                        <% } %>
+                                    </td>
+
+                                    <td>
+                                        <% if (product.isBlocked) { %>
+                                            <span class="status out">Hidden</span>
+                                        <% } else { %>
+                                            <span class="status active">Visible</span>
+                                        <% } %>
+                                    </td>
 
                                     <td class="action-buttons">
 
-                                        <a href="/admin/edit-product/<%= product._id %>" class="edit-btn">
+                                        <a
+                                            href="/admin/edit-product/<%= product._id %>"
+                                            class="edit-btn"
+                                        >
                                             <i class="ri-pencil-line"></i>
                                         </a>
 
-                                        <% if(product.isBlocked){ %>
+                                        <% if (product.isBlocked) { %>
 
-                                            <!-- Product is blocked -> Show Unblock -->
-
-                                            <form id="unblockForm-<%= product._id %>"
-                                                action="/admin/products/<%= product._id %>/unblock?_method=PATCH"
-                                                method="POST"
-                                                style="display:inline;">
-
-                                                <button
-                                                    type="button"
-                                                    onclick="confirmUnblock('<%= product._id %>', '<%= product.productName %>')"
-                                                    style="border:none;background:none;cursor:pointer;">
-
-                                                    <i class="ri-eye-line"></i>
-
-                                                </button>
-
-                                            </form>
+                                            <button
+                                                type="button"
+                                                class="visibility-btn unblock-btn"
+                                                data-id="<%= product._id %>"
+                                                data-name="<%= product.productName %>"
+                                                title="Unblock product"
+                                            >
+                                                <i class="ri-eye-line"></i>
+                                            </button>
 
                                         <% } else { %>
 
-                                            <!-- Product is visible -> Show Block -->
-
-                                            <form id="blockForm-<%= product._id %>"
-                                                action="/admin/products/<%= product._id %>/block?_method=PATCH"
-                                                method="POST"
-                                                style="display:inline;">
-
-                                                <button
-                                                    type="button"
-                                                    onclick="confirmBlock('<%= product._id %>', '<%= product.productName %>')"
-                                                    style="border:none;background:none;cursor:pointer;">
-
-                                                    <i class="ri-eye-off-line"></i>
-
-                                                </button>
-
-                                            </form>
+                                            <button
+                                                type="button"
+                                                class="visibility-btn block-btn"
+                                                data-id="<%= product._id %>"
+                                                data-name="<%= product.productName %>"
+                                                title="Block product"
+                                            >
+                                                <i class="ri-eye-off-line"></i>
+                                            </button>
 
                                         <% } %>
 
                                     </td>
-                                    
-                            </tr>
+
+                                </tr>
 
                             <% }) %>
+
+                        <% } else { %>
+
+                            <tr>
+                                <td colspan="7" style="text-align:center;">
+                                    No products found.
+                                </td>
+                            </tr>
+
+                        <% } %>
 
                     </tbody>
 
@@ -555,42 +436,59 @@
             </div>
 
             <!-- PAGINATION -->
+            <div class="pagination" id="productPagination">
 
-    <div class="pagination">
+                <span id="paginationInfo">
+                    Page <%= currentPage %> of <%= Math.max(1, totalPages) %>
+                </span>
 
-        <span>
-            Page <%= currentPage %> of <%= totalPages %>
-        </span>
+                <div class="pagination-actions" id="paginationActions">
 
-        <div class="pagination-actions">
+                    <% if (currentPage > 1) { %>
 
-            <% if(currentPage > 1){ %>
-                <a href="/admin/products?page=<%= currentPage - 1 %>&search=<%= search %>">
-                    <button>
-                        <i class="ri-arrow-left-s-line"></i>
-                    </button>
-                </a>
-            <% } %>
+                        <a
+                            href="/admin/products?page=<%= currentPage - 1 %>"
+                            data-page="<%= currentPage - 1 %>"
+                        >
+                            <button type="button">
+                                <i class="ri-arrow-left-s-line"></i>
+                            </button>
+                        </a>
 
-            <% for(let i = 1; i <= totalPages; i++){ %>
-                <a href="/admin/products?page=<%= i %>&search=<%= search %>">
-                    <button class="<%= currentPage === i ? 'active' : '' %>">
-                        <%= i %>
-                    </button>
-                </a>
-            <% } %>
+                    <% } %>
 
-            <% if(currentPage < totalPages){ %>
-                <a href="/admin/products?page=<%= currentPage + 1 %>&search=<%= search %>">
-                    <button>
-                        <i class="ri-arrow-right-s-line"></i>
-                    </button>
-                </a>
-            <% } %>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
 
-        </div>
+                        <a
+                            href="/admin/products?page=<%= i %>"
+                            data-page="<%= i %>"
+                        >
+                            <button
+                                type="button"
+                                class="<%= Number(currentPage) === i ? 'active' : '' %>"
+                            >
+                                <%= i %>
+                            </button>
+                        </a>
 
-    </div>
+                    <% } %>
+
+                    <% if (currentPage < totalPages) { %>
+
+                        <a
+                            href="/admin/products?page=<%= currentPage + 1 %>"
+                            data-page="<%= currentPage + 1 %>"
+                        >
+                            <button type="button">
+                                <i class="ri-arrow-right-s-line"></i>
+                            </button>
+                        </a>
+
+                    <% } %>
+
+                </div>
+
+            </div>
 
         </section>
 
@@ -598,16 +496,18 @@
 
 </div>
 
+
 <script>
 
-const dropdowns = document.querySelectorAll(".dropdown-toggle");
+// =========================================
+// SIDEBAR DROPDOWNS
+// =========================================
 
-dropdowns.forEach((dropdown)=>{
+document.querySelectorAll(".dropdown-toggle").forEach(dropdown => {
 
-    dropdown.addEventListener("click",()=>{
+    dropdown.addEventListener("click", () => {
 
-        const submenu =
-        dropdown.nextElementSibling;
+        const submenu = dropdown.nextElementSibling;
 
         submenu.classList.toggle("show");
 
@@ -615,46 +515,738 @@ dropdowns.forEach((dropdown)=>{
 
 });
 
-function confirmBlock(id, productName) {
 
-    Swal.fire({
-        title: "Block Product?",
-        text: `Are you sure you want to block "${productName}"?`,
+// =========================================
+// ELEMENT REFERENCES
+// =========================================
+
+const productSearchForm = document.getElementById("productSearchForm");
+
+const productSearch = document.getElementById("productSearch");
+
+const clearProductSearch = document.getElementById("clearProductSearch");
+
+const categoryFilter = document.getElementById("categoryFilter");
+
+const stockFilter = document.getElementById("stockFilter");
+
+const visibilityFilter = document.getElementById("visibilityFilter");
+
+const productsTableBody = document.getElementById("productsTableBody");
+
+const paginationInfo = document.getElementById("paginationInfo");
+
+const paginationActions = document.getElementById("paginationActions");
+
+const totalProductsCountElement = document.getElementById("totalProductsCount");
+
+const lowStockCountElement = document.getElementById("lowStockCount");
+
+const outOfStockCountElement = document.getElementById("outOfStockCount");
+
+
+// =========================================
+// INITIAL STATE
+// =========================================
+
+let currentPage = <%= Number(currentPage) || 1 %>;
+
+let currentSearch = <%- JSON.stringify(search || "").replace(/</g, "\\u003c") %>;
+
+let currentCategoryId = <%- JSON.stringify(categoryId || "") %>;
+
+let currentStockStatus = <%- JSON.stringify(stockStatus || "all") %>;
+
+let currentVisibility = <%- JSON.stringify(visibility || "all") %>;
+
+let isLoadingProducts = false;
+
+
+// =========================================
+// HTML ESCAPING
+// =========================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+// =========================================
+// LOAD PRODUCTS USING AJAX
+// =========================================
+
+async function loadProducts(
+    page = 1,
+    search = currentSearch,
+    categoryId = currentCategoryId,
+    stockStatus = currentStockStatus,
+    visibility = currentVisibility
+) {
+
+    if (isLoadingProducts) return;
+
+    isLoadingProducts = true;
+
+    try {
+
+        const params = new URLSearchParams();
+
+        params.set("page", page);
+        params.set("search", search);
+        params.set("categoryId", categoryId);
+        params.set("stockStatus", stockStatus);
+        params.set("visibility", visibility);
+
+
+        const response = await fetch(
+            `/admin/products?${params.toString()}`,
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+
+        const contentType = response.headers.get("content-type");
+
+        if (!contentType || !contentType.includes("application/json")) {
+
+            throw new Error(
+                "Server returned HTML instead of JSON. Check your product controller or admin authentication."
+            );
+
+        }
+
+
+        const result = await response.json();
+
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Unable to load products."
+            );
+
+        }
+
+
+        // Update state
+        currentPage = result.currentPage;
+
+        currentSearch = result.search || "";
+
+        currentCategoryId = result.categoryId || "";
+
+        currentStockStatus = result.stockStatus || "all";
+
+        currentVisibility = result.visibility || "all";
+
+
+        // Update input values
+        productSearch.value = currentSearch;
+
+        categoryFilter.value = currentCategoryId;
+
+        stockFilter.value = currentStockStatus;
+
+        visibilityFilter.value = currentVisibility;
+
+
+        // Update global statistics
+        totalProductsCountElement.textContent =
+            Number(result.totalProductsCount || 0).toLocaleString("en-IN");
+
+        lowStockCountElement.textContent =
+            Number(result.lowStockCount || 0).toLocaleString("en-IN");
+
+        outOfStockCountElement.textContent =
+            Number(result.outOfStockCount || 0).toLocaleString("en-IN");
+
+
+        // Update product table
+        renderProducts(result.products || []);
+
+
+        // Update pagination
+        renderPagination(
+            result.currentPage,
+            result.totalPages,
+            currentSearch,
+            currentCategoryId,
+            currentStockStatus,
+            currentVisibility
+        );
+
+
+        // Update URL without reloading
+        const newUrl = new URL(window.location.href);
+
+        const urlFilters = {
+            page: currentPage,
+            search: currentSearch,
+            categoryId: currentCategoryId,
+            stockStatus: currentStockStatus,
+            visibility: currentVisibility
+        };
+
+        Object.entries(urlFilters).forEach(([key, value]) => {
+
+            if (
+                value &&
+                value !== "all"
+            ) {
+                newUrl.searchParams.set(key, value);
+            } else {
+                newUrl.searchParams.delete(key);
+            }
+
+        });
+
+        window.history.replaceState({}, "", newUrl);
+
+
+    } catch (error) {
+
+        console.error("PRODUCT AJAX ERROR:", error);
+
+        Swal.fire({
+            icon: "error",
+            title: "Unable to load products",
+            text: error.message
+        });
+
+    } finally {
+
+        isLoadingProducts = false;
+
+    }
+
+}
+
+
+// =========================================
+// RENDER PRODUCTS
+// =========================================
+
+function renderProducts(products) {
+
+    productsTableBody.innerHTML = "";
+
+
+    if (!products.length) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+
+        cell.style.textAlign = "center";
+
+        cell.textContent = "No products found.";
+
+        row.appendChild(cell);
+
+        productsTableBody.appendChild(row);
+
+        return;
+
+    }
+
+
+    products.forEach(product => {
+
+        const id = escapeHTML(product._id);
+
+        const name = escapeHTML(product.productName);
+
+        const brand = escapeHTML(product.brand || "");
+
+        const category = escapeHTML(
+            product.category?.name || "N/A"
+        );
+
+        const image = escapeHTML(
+            product.productImage?.[0] || ""
+        );
+
+        const price = Number(
+            product.variants?.[0]?.salePrice || 0
+        );
+
+        const stock = Number(product.totalStock || 0);
+
+        const isBlocked = Boolean(product.isBlocked);
+
+
+        const statusHTML = stock > 0
+            ? `<span class="status active">Active</span>`
+            : `<span class="status out">Out of Stock</span>`;
+
+
+        const visibilityHTML = isBlocked
+            ? `<span class="status out">Hidden</span>`
+            : `<span class="status active">Visible</span>`;
+
+
+        const actionHTML = isBlocked
+            ? `
+                <button
+                    type="button"
+                    class="visibility-btn unblock-btn"
+                    data-id="${id}"
+                    data-name="${name}"
+                    title="Unblock product"
+                >
+                    <i class="ri-eye-line"></i>
+                </button>
+            `
+            : `
+                <button
+                    type="button"
+                    class="visibility-btn block-btn"
+                    data-id="${id}"
+                    data-name="${name}"
+                    title="Block product"
+                >
+                    <i class="ri-eye-off-line"></i>
+                </button>
+            `;
+
+
+        const row = document.createElement("tr");
+
+        row.dataset.productId = id;
+
+
+        row.innerHTML = `
+
+            <td>
+                <div class="product-info">
+
+                    <div class="product-image">
+                        <img
+                            src="${image}"
+                            alt="${name}"
+                        >
+                    </div>
+
+                    <div>
+                        <h4>${name}</h4>
+                        <span>${brand}</span>
+                    </div>
+
+                </div>
+            </td>
+
+            <td>${category}</td>
+
+            <td>₹${price.toLocaleString("en-IN")}</td>
+
+            <td>${stock}</td>
+
+            <td>${statusHTML}</td>
+
+            <td>${visibilityHTML}</td>
+
+            <td class="action-buttons">
+
+                <a
+                    href="/admin/edit-product/${id}"
+                    class="edit-btn"
+                >
+                    <i class="ri-pencil-line"></i>
+                </a>
+
+                ${actionHTML}
+
+            </td>
+
+        `;
+
+
+        productsTableBody.appendChild(row);
+
+    });
+
+}
+
+
+// =========================================
+// RENDER PAGINATION
+// =========================================
+
+function renderPagination(
+    page,
+    totalPages,
+    search,
+    categoryId,
+    stockStatus,
+    visibility
+) {
+
+    const safeTotalPages = Math.max(
+        1,
+        Number(totalPages) || 1
+    );
+
+    paginationInfo.textContent =
+        `Page ${page} of ${safeTotalPages}`;
+
+    paginationActions.innerHTML = "";
+
+
+    function createPageLink(pageNumber, icon = null) {
+
+        const link = document.createElement("a");
+
+        const params = new URLSearchParams();
+
+        params.set("page", pageNumber);
+        params.set("search", search);
+        params.set("categoryId", categoryId);
+        params.set("stockStatus", stockStatus);
+        params.set("visibility", visibility);
+
+        link.href = `/admin/products?${params.toString()}`;
+
+        link.dataset.page = pageNumber;
+
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+
+        if (Number(pageNumber) === Number(page)) {
+            button.className = "active";
+        }
+
+
+        if (icon) {
+
+            const iconElement = document.createElement("i");
+
+            iconElement.className = icon;
+
+            button.appendChild(iconElement);
+
+        } else {
+
+            button.textContent = pageNumber;
+
+        }
+
+
+        link.appendChild(button);
+
+        paginationActions.appendChild(link);
+
+    }
+
+
+    if (page > 1) {
+
+        createPageLink(
+            Number(page) - 1,
+            "ri-arrow-left-s-line"
+        );
+
+    }
+
+
+    for (let i = 1; i <= safeTotalPages; i++) {
+
+        createPageLink(i);
+
+    }
+
+
+    if (page < safeTotalPages) {
+
+        createPageLink(
+            Number(page) + 1,
+            "ri-arrow-right-s-line"
+        );
+
+    }
+
+}
+
+
+// =========================================
+// SEARCH
+// =========================================
+
+productSearchForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    loadProducts(
+        1,
+        productSearch.value.trim(),
+        currentCategoryId,
+        currentStockStatus,
+        currentVisibility
+    );
+
+});
+
+
+// =========================================
+// CLEAR SEARCH
+// =========================================
+
+clearProductSearch.addEventListener("click", () => {
+
+    productSearch.value = "";
+
+    loadProducts(
+        1,
+        "",
+        currentCategoryId,
+        currentStockStatus,
+        currentVisibility
+    );
+
+});
+
+
+// =========================================
+// CATEGORY FILTER
+// =========================================
+
+categoryFilter.addEventListener("change", () => {
+
+    loadProducts(
+        1,
+        currentSearch,
+        categoryFilter.value,
+        currentStockStatus,
+        currentVisibility
+    );
+
+});
+
+
+// =========================================
+// STOCK FILTER
+// =========================================
+
+stockFilter.addEventListener("change", () => {
+
+    loadProducts(
+        1,
+        currentSearch,
+        currentCategoryId,
+        stockFilter.value,
+        currentVisibility
+    );
+
+});
+
+
+// =========================================
+// VISIBILITY FILTER
+// =========================================
+
+visibilityFilter.addEventListener("change", () => {
+
+    loadProducts(
+        1,
+        currentSearch,
+        currentCategoryId,
+        currentStockStatus,
+        visibilityFilter.value
+    );
+
+});
+
+
+// =========================================
+// PAGINATION CLICK
+// =========================================
+
+paginationActions.addEventListener("click", event => {
+
+    const link = event.target.closest("a[data-page]");
+
+    if (!link) return;
+
+    event.preventDefault();
+
+    const page = Number(link.dataset.page);
+
+    if (!page || isLoadingProducts) return;
+
+
+    loadProducts(
+        page,
+        currentSearch,
+        currentCategoryId,
+        currentStockStatus,
+        currentVisibility
+    );
+
+});
+
+
+// =========================================
+// BLOCK / UNBLOCK PRODUCT
+// =========================================
+
+productsTableBody.addEventListener("click", async event => {
+
+    const blockButton = event.target.closest(".block-btn");
+
+    const unblockButton = event.target.closest(".unblock-btn");
+
+    const button = blockButton || unblockButton;
+
+    if (!button) return;
+
+
+    const id = button.dataset.id;
+
+    const productName = button.dataset.name;
+
+    const isBlocking = Boolean(blockButton);
+
+
+    const confirmation = await Swal.fire({
+
+        title: isBlocking
+            ? "Block Product?"
+            : "Unblock Product?",
+
+        text: isBlocking
+            ? `Are you sure you want to block "${productName}"?`
+            : `Are you sure you want to unblock "${productName}"?`,
+
         icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes, Block",
-        cancelButtonText: "Cancel"
-    }).then((result) => {
 
-        if (result.isConfirmed) {
-            document.getElementById(`blockForm-${id}`).submit();
-        }
+        showCancelButton: true,
+
+        confirmButtonText: isBlocking
+            ? "Yes, Block"
+            : "Yes, Unblock",
+
+        cancelButtonText: "Cancel"
 
     });
 
-}
 
-function confirmUnblock(id, productName) {
+    if (!confirmation.isConfirmed) return;
 
-    Swal.fire({
-        title: "Unblock Product?",
-        text: `Are you sure you want to unblock "${productName}"?`,
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, Unblock",
-        cancelButtonText: "Cancel"
-    }).then((result) => {
 
-        if (result.isConfirmed) {
-            document.getElementById(`unblockForm-${id}`).submit();
+    try {
+
+        button.disabled = true;
+
+
+        const endpoint = isBlocking
+            ? `/admin/products/${id}/block`
+            : `/admin/products/${id}/unblock`;
+
+
+        const response = await fetch(endpoint, {
+
+            method: "PATCH",
+
+            headers: {
+                "Accept": "application/json"
+            }
+
+        });
+
+
+        const contentType = response.headers.get("content-type");
+
+        if (!contentType || !contentType.includes("application/json")) {
+
+            throw new Error(
+                "Server returned an unexpected response."
+            );
+
         }
 
-    });
 
-}
+        const result = await response.json();
+
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || "Unable to update product."
+            );
+
+        }
+
+
+        await Swal.fire({
+
+            icon: "success",
+
+            title: "Success",
+
+            text: result.message,
+
+            timer: 1500,
+
+            showConfirmButton: false
+
+        });
+
+
+        // Refresh current filtered page
+        await loadProducts(
+            currentPage,
+            currentSearch,
+            currentCategoryId,
+            currentStockStatus,
+            currentVisibility
+        );
+
+
+    } catch (error) {
+
+        console.error("PRODUCT VISIBILITY ERROR:", error);
+
+        Swal.fire({
+
+            icon: "error",
+
+            title: "Update Failed",
+
+            text: error.message
+
+        });
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+});
 
 </script>
-
 
 </body>
 </html>

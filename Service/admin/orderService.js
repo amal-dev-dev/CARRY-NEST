@@ -5,33 +5,39 @@ import refundService from "./refundService.js";
 import referralService from "./referralService.js";
 
 
-    // Get all admin orders with search, filter and pagination
+    // GET ADMIN ORDERS WITH SEARCH, FILTER AND PAGINATION
     const getAdminOrders = async (
         search,
         page,
         status,
         refundFilter
     ) => {
+
         const limit = 6;
-        const skip = (page - 1) * limit;
 
         const query = {};
 
-        // Search by order ID
+        // SEARCH BY ORDER ID
         if (search) {
+            const escapedSearch = search.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
             query.orderId = {
-                $regex: search,
+                $regex: escapedSearch,
                 $options: "i"
             };
         }
 
-        // Filter by order status
+        // FILTER BY ORDER STATUS
         if (status && status !== "all") {
             query.orderStatus = status;
         }
 
-        // Filter paid cancellation refunds pending
+        // FILTER PAID CANCELLATION REFUNDS PENDING
         if (refundFilter === "cancellation") {
+
             query.paymentStatus = "completed";
 
             query.products = {
@@ -42,22 +48,36 @@ import referralService from "./referralService.js";
             };
         }
 
+        // COUNT MATCHING ORDERS
         const totalOrders = await Order.countDocuments(query);
 
+        // CALCULATE PAGINATION
+        const totalPages = Math.max(
+            1,
+            Math.ceil(totalOrders / limit)
+        );
+
+        const currentPage = Math.min(
+            Math.max(Number(page) || 1, 1),
+            totalPages
+        );
+
+        const skip = (currentPage - 1) * limit;
+
+        // FETCH CURRENT PAGE ORDERS
         const orders = await Order.find(query)
             .populate("userId")
             .populate("products.productId")
             .sort({ createdAt: -1 })
             .skip(skip)
-            .limit(limit);
-
-        const totalPages = Math.ceil(totalOrders / limit);
+            .limit(limit)
+            .lean();
 
         return {
             orders,
             totalOrders,
             totalPages,
-            currentPage: page
+            currentPage
         };
     };
 

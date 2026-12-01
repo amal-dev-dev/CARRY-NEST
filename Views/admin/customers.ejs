@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
+
 <body>
 
 <div class="dashboard-container">
@@ -19,67 +21,35 @@
 
         <div>
 
-            <!-- LOGO -->
             <div class="logo-section">
-
-                <div class="logo-box">
-                    C
-                </div>
-
+                <div class="logo-box">C</div>
                 <h2>CARRY NEST</h2>
-
             </div>
 
-            <!-- MENU -->
             <div class="menu-wrapper">
 
-                <a href="/admin/dashboard"
-                class="menu-item">
-
+                <a href="/admin/dashboard" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-dashboard-line"></i>
-
                         Dashboard
-
                     </span>
-
                 </a>
 
                 <div class="menu-dropdown">
 
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-bag-line"></i>
-
                             Products
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
-                        <a href="/admin/products">
-                            All Products
-                        </a>
-
-                        <a href="/admin/add-product">
-                            Add Product
-                        </a>
-
-                        <a href="/admin/category">
-                            Categories
-                        </a>
-
-                        <a href="/admin/brands">
-                            Brands
-                        </a>
-
+                        <a href="/admin/products">All Products</a>
+                        <a href="/admin/add-product">Add Product</a>
+                        <a href="/admin/category">Categories</a>
+                        <a href="/admin/brands">Brands</a>
                     </div>
 
                 </div>
@@ -87,27 +57,18 @@
                 <div class="menu-dropdown">
 
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-cart-line"></i>
-
                             Orders
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
                         <a href="/admin/orders">All Orders</a>
                         <a href="/admin/orders?status=pending">Pending</a>
                         <a href="/admin/orders?status=shipped">Shipped</a>
                         <a href="/admin/orders?status=delivered">Delivered</a>
-
-
                     </div>
 
                 </div>
@@ -115,103 +76,70 @@
                 <div class="menu-dropdown">
 
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-arrow-go-back-line"></i>
-
                             Returns
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
                         <a href="/admin/return-requests">Requests</a>
-
                     </div>
 
                 </div>
 
-               <a href="/admin/customers"
-                class="menu-item active">
-
+                <a href="/admin/customers" class="menu-item active">
                     <span class="menu-left">
-
                         <i class="ri-group-line"></i>
-
                         Customers
-
                     </span>
-
                 </a>
 
                 <a href="/admin/wallet" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-wallet-3-line"></i>
-
+                        <i class="ri-wallet-3-line"></i>
                         Wallet & Payments
-
                     </span>
-
                 </a>
 
                 <a href="/admin/coupons" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-price-tag-3-line"></i>
-
+                        <i class="ri-price-tag-3-line"></i>
                         Promotions
-
                     </span>
-
                 </a>
 
                 <a href="/admin/sales-report" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-bar-chart-box-line"></i>
-
+                        <i class="ri-bar-chart-box-line"></i>
                         Reports
-
                     </span>
-
                 </a>
 
             </div>
 
         </div>
 
-        <!-- LOGOUT -->
         <div class="logout-section">
-
             <a href="/admin/logout" class="logout-btn">
                 Logout
             </a>
-
         </div>
 
     </aside>
 
-    <!-- MAIN -->
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <!-- TOPBAR -->
         <header class="topbar">
 
             <div class="top-left">
-
                 <p class="breadcrumb">
-                    Admin / Dashboard
+                    Admin / Customers
                 </p>
-
             </div>
 
             <div class="top-right">
@@ -222,16 +150,11 @@
 
                 <div class="admin-profile">
 
-                    <div class="admin-avatar">
-                        AD
-                    </div>
+                    <div class="admin-avatar">AD</div>
 
                     <div>
-
                         <h4>Admin User</h4>
-
                         <span>Super Admin</span>
-
                     </div>
 
                 </div>
@@ -239,6 +162,7 @@
             </div>
 
         </header>
+
 
         <!-- PAGE HEADER -->
         <section class="page-header">
@@ -251,40 +175,53 @@
 
         </section>
 
+
         <!-- CUSTOMER SUMMARY CARDS -->
         <section class="customer-summary">
 
             <div class="summary-card">
+
                 <div class="summary-icon total-icon">
                     <i class="ri-group-line"></i>
                 </div>
+
                 <div>
                     <p>Total Customers</p>
-                    <h2><%= totalUsers %></h2>
+                    <h2 id="totalCustomersCount"><%= totalUsers %></h2>
                 </div>
+
             </div>
 
+
             <div class="summary-card">
+
                 <div class="summary-icon active-icon">
                     <i class="ri-user-follow-line"></i>
                 </div>
+
                 <div>
                     <p>Active Customers</p>
-                    <h2><%= activeCustomers %></h2>
+                    <h2 id="activeCustomersCount"><%= activeCustomers %></h2>
                 </div>
+
             </div>
 
+
             <div class="summary-card">
+
                 <div class="summary-icon blocked-icon">
                     <i class="ri-user-forbid-line"></i>
                 </div>
+
                 <div>
                     <p>Blocked Customers</p>
-                    <h2><%= blockedCustomers %></h2>
+                    <h2 id="blockedCustomersCount"><%= blockedCustomers %></h2>
                 </div>
+
             </div>
 
         </section>
+
 
         <!-- CUSTOMER TABLE -->
         <section class="table-card">
@@ -294,69 +231,58 @@
 
                 <h3>All Customers</h3>
 
-
-               <div class="table-actions">
+                <div class="table-actions">
 
                     <!-- SEARCH -->
-
                     <form action="/admin/customers"
-                        method="GET"
-                        class="search-form">
+                          method="GET"
+                          class="search-form"
+                          id="customerSearchForm">
 
                         <input
                             type="text"
                             name="search"
-                            value="<%= search %>"
+                            id="customerSearchInput"
+                            value="<%= search || '' %>"
                             placeholder="Search users..."
                             class="table-search"
+                            autocomplete="off"
                         >
 
-                        <button type="submit"
-                                class="search-btn">
-
+                        <button type="submit" class="search-btn">
                             Search
-
                         </button>
 
                         <a href="/admin/customers"
-                        class="clear-btn">
-
+                           class="clear-btn"
+                           id="clearSearch">
                             Clear
-
                         </a>
 
                     </form>
 
+
                     <!-- SORT -->
+                    <select name="sort"
+                            id="customerSort"
+                            class="sort-select">
 
-                    <form action="/admin/customers"
-                        method="GET">
+                        <option value="latest"
+                            <%= sort === "latest" ? "selected" : "" %>>
+                            Latest
+                        </option>
 
-                        <select name="sort"
-                                class="sort-select"
-                                onchange="this.form.submit()">
+                        <option value="oldest"
+                            <%= sort === "oldest" ? "selected" : "" %>>
+                            Oldest
+                        </option>
 
-                            <option value="latest"
-                                <%= sort === "latest" ? "selected" : "" %>>
-
-                                Latest
-
-                            </option>
-
-                            <option value="oldest"
-                                <%= sort === "oldest" ? "selected" : "" %>>
-
-                                Oldest
-
-                            </option>
-
-                        </select>
-
-                    </form>
+                    </select>
 
                 </div>
 
             </div>
+
 
             <!-- TABLE -->
             <div class="table-responsive">
@@ -364,109 +290,117 @@
                 <table>
 
                     <thead>
-
-                    <tr>
-
-                        <th>Customer</th>
-                        <th>Contact</th>
-                        <th>Orders</th>
-                        <th>Total Spent</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-
-                    </tr>
-
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="customersTableBody">
 
-                        <% users.forEach((user)=> { %>
+                        <% if (users && users.length > 0) { %>
 
-                        <tr>
+                            <% users.forEach((user) => { %>
 
-                            <td>
+                                <tr>
 
-                                <div class="customer-info">
+                                    <td>
 
-                                    <div class="customer-avatar">
-                                        <%= user.name.charAt(0).toUpperCase() %>
-                                    </div>
+                                        <div class="customer-info">
 
-                                    <div>
+                                            <div class="customer-avatar">
+                                                <%= user.name ? user.name.charAt(0).toUpperCase() : "U" %>
+                                            </div>
 
-                                        <h4><%= user.name %></h4>
+                                            <div>
+                                                <h4><%= user.name || "Unknown Customer" %></h4>
+                                            </div>
 
-                                    </div>
+                                        </div>
 
-                                </div>
+                                    </td>
 
-                            </td>
+                                    <td>
 
-                            <td>
+                                        <div class="contact-info">
+                                            <p><%= user.email || "No email" %></p>
+                                            <p><%= user.phone || "No phone" %></p>
+                                        </div>
 
-                                <div class="contact-info">
+                                    </td>
 
-                                    <p> <%= user.email %></p>
+                                    <td>
+                                        <%= user.orderCount || 0 %>
+                                    </td>
 
-                                    <p> <%= user.phone || "No phone" %></p>
+                                    <td>
+                                        ₹<%= Number(user.totalSpent || 0).toLocaleString("en-IN", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        }) %>
+                                    </td>
 
-                                </div>
+                                    <td>
 
-                            </td>
+                                        <% if (user.isBlocked) { %>
 
-                            <td><%= user.orderCount %></td>
+                                            <span class="status blocked-status">
+                                                Blocked
+                                            </span>
 
-                            <td>
-                                ₹<%= Number(user.totalSpent || 0).toLocaleString("en-IN", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                }) %>
-                            </td>
+                                        <% } else { %>
 
+                                            <span class="status active-status">
+                                                Active
+                                            </span>
 
-                            <td>
+                                        <% } %>
 
-                                <% if(user.isBlocked){ %>
+                                    </td>
 
-                                    <span class="status blocked-status">
-                                        Blocked
-                                    </span>
+                                    <td>
 
-                                <% } else { %>
+                                        <% if (user.isBlocked) { %>
 
-                                    <span class="status active-status">
-                                        Active
-                                    </span>
+                                            <button
+                                                type="button"
+                                                class="action-btn unblock-btn customer-action-btn"
+                                                data-url="/admin/unblock-user/<%= user._id %>"
+                                                data-action="Unblock">
+                                                Unblock
+                                            </button>
 
-                                <% } %>
+                                        <% } else { %>
 
-                            </td>
+                                            <button
+                                                type="button"
+                                                class="action-btn block-btn customer-action-btn"
+                                                data-url="/admin/block-user/<%= user._id %>"
+                                                data-action="Block">
+                                                Block
+                                            </button>
 
-                            <td>
+                                        <% } %>
 
-                                <% if(user.isBlocked){ %>
+                                    </td>
 
-                                    <a href="/admin/unblock-user/<%= user._id %>"
-                                    class="action-btn unblock-btn"
-                                    onclick="confirmAction(event, this.href, 'Unblock')">
-                                        Unblock
-                                    </a>
+                                </tr>
 
-                                <% } else { %>
+                            <% }) %>
 
-                                    <a href="/admin/block-user/<%= user._id %>"
-                                    class="action-btn block-btn"
-                                    onclick="confirmAction(event, this.href, 'Block')">
-                                        Block
-                                    </a>
+                        <% } else { %>
 
-                                <% } %>
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:20px;">
+                                    No customers found
+                                </td>
+                            </tr>
 
-                            </td>
-
-                        </tr>
-
-                        <% }) %>
+                        <% } %>
 
                     </tbody>
 
@@ -474,40 +408,38 @@
 
             </div>
 
+
             <!-- PAGINATION -->
-            <div class="pagination-section">
+            <div class="pagination-section" id="customerPagination">
 
-            <p>
+                <p>
+                    Page <%= currentPage %> of <%= totalPages %>
+                </p>
 
-                Page <%= currentPage %> of <%= totalPages %>
+                <div class="pagination-btns">
 
-            </p>
+                    <% if (currentPage > 1) { %>
 
-            <div class="pagination-btns">
+                        <a href="/admin/customers?page=<%= currentPage - 1 %>&search=<%= encodeURIComponent(search || '') %>&sort=<%= sort %>"
+                           data-page="<%= currentPage - 1 %>">
+                            ‹
+                        </a>
 
-                <% if(currentPage > 1){ %>
+                    <% } %>
 
-                    <a href="/admin/customers?page=<%= currentPage - 1 %>&search=<%= search %>&sort=<%= sort %>">
 
-                        ‹
+                    <% if (currentPage < totalPages) { %>
 
-                    </a>
+                        <a href="/admin/customers?page=<%= currentPage + 1 %>&search=<%= encodeURIComponent(search || '') %>&sort=<%= sort %>"
+                           data-page="<%= currentPage + 1 %>">
+                            ›
+                        </a>
 
-                <% } %>
+                    <% } %>
 
-                <% if(currentPage < totalPages){ %>
-
-                    <a href="/admin/customers?page=<%= currentPage + 1 %>&search=<%= search %>&sort=<%= sort %>">
-
-                        ›
-
-                    </a>
-
-                <% } %>
+                </div>
 
             </div>
-
-        </div>
 
         </section>
 
@@ -515,13 +447,18 @@
 
 </div>
 
+
 <script>
+
+// ==========================================
+// 1. SIDEBAR DROPDOWNS
+// ==========================================
 
 const dropdowns = document.querySelectorAll(".dropdown-toggle");
 
-dropdowns.forEach((dropdown)=>{
+dropdowns.forEach((dropdown) => {
 
-    dropdown.addEventListener("click",()=>{
+    dropdown.addEventListener("click", () => {
 
         const submenu = dropdown.nextElementSibling;
 
@@ -531,24 +468,533 @@ dropdowns.forEach((dropdown)=>{
 
 });
 
-function confirmAction(event, url, action) {
+
+// ==========================================
+// 2. ELEMENT REFERENCES
+// ==========================================
+
+const searchForm = document.getElementById("customerSearchForm");
+
+const searchInput = document.getElementById("customerSearchInput");
+
+const clearSearch = document.getElementById("clearSearch");
+
+const sortSelect = document.getElementById("customerSort");
+
+const tableBody = document.getElementById("customersTableBody");
+
+const pagination = document.getElementById("customerPagination");
+
+const totalCustomersCount = document.getElementById("totalCustomersCount");
+
+const activeCustomersCount = document.getElementById("activeCustomersCount");
+
+const blockedCustomersCount = document.getElementById("blockedCustomersCount");
+
+
+// ==========================================
+// 3. CURRENT FILTER VALUES
+// ==========================================
+
+let currentPage = Number(<%= Number(currentPage) || 1 %>);
+
+let currentSearch = searchInput.value.trim();
+
+let currentSort = sortSelect.value;
+
+let searchTimeout;
+
+
+// ==========================================
+// 4. HTML ESCAPE FUNCTION
+// ==========================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, (character) => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+// ==========================================
+// 5. UPDATE URL WITHOUT RELOADING
+// ==========================================
+
+function updateBrowserURL() {
+
+    const params = new URLSearchParams();
+
+    params.set("page", currentPage);
+    params.set("sort", currentSort);
+
+    if (currentSearch) {
+        params.set("search", currentSearch);
+    }
+
+    const newURL = `/admin/customers?${params.toString()}`;
+
+    window.history.replaceState({}, "", newURL);
+
+}
+
+
+// ==========================================
+// 6. RENDER CUSTOMER SUMMARY
+// ==========================================
+
+function renderCustomerSummary(data) {
+
+    totalCustomersCount.textContent = data.totalUsers ?? 0;
+
+    activeCustomersCount.textContent = data.activeCustomers ?? 0;
+
+    blockedCustomersCount.textContent = data.blockedCustomers ?? 0;
+
+}
+
+
+// ==========================================
+// 7. FORMAT CURRENCY
+// ==========================================
+
+function formatCurrency(amount) {
+
+    return Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+// ==========================================
+// 8. RENDER CUSTOMER TABLE
+// ==========================================
+
+function renderCustomers(users) {
+
+    if (!users || users.length === 0) {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align:center; padding:20px;">
+                    No customers found
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tableBody.innerHTML = users.map((user) => {
+
+        const id = escapeHTML(user._id);
+
+        const name = escapeHTML(user.name || "Unknown Customer");
+
+        const email = escapeHTML(user.email || "No email");
+
+        const phone = escapeHTML(user.phone || "No phone");
+
+        const firstLetter = escapeHTML(
+            (user.name || "U").charAt(0).toUpperCase()
+        );
+
+        const orderCount = Number(user.orderCount || 0);
+
+        const totalSpent = formatCurrency(user.totalSpent);
+
+        const isBlocked = user.isBlocked === true;
+
+        const statusHTML = isBlocked
+            ? `<span class="status blocked-status">Blocked</span>`
+            : `<span class="status active-status">Active</span>`;
+
+        const action = isBlocked ? "Unblock" : "Block";
+
+        const actionClass = isBlocked ? "unblock-btn" : "block-btn";
+
+        const actionURL = isBlocked
+            ? `/admin/unblock-user/${encodeURIComponent(id)}`
+            : `/admin/block-user/${encodeURIComponent(id)}`;
+
+        return `
+            <tr>
+
+                <td>
+
+                    <div class="customer-info">
+
+                        <div class="customer-avatar">
+                            ${firstLetter}
+                        </div>
+
+                        <div>
+                            <h4>${name}</h4>
+                        </div>
+
+                    </div>
+
+                </td>
+
+                <td>
+
+                    <div class="contact-info">
+                        <p>${email}</p>
+                        <p>${phone}</p>
+                    </div>
+
+                </td>
+
+                <td>
+                    ${orderCount}
+                </td>
+
+                <td>
+                    ₹${totalSpent}
+                </td>
+
+                <td>
+                    ${statusHTML}
+                </td>
+
+                <td>
+
+                    <button
+                        type="button"
+                        class="action-btn ${actionClass} customer-action-btn"
+                        data-url="${actionURL}"
+                        data-action="${action}">
+                        ${action}
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+// ==========================================
+// 9. RENDER PAGINATION
+// ==========================================
+
+function renderPagination(page, totalPages) {
+
+    let paginationHTML = `
+        <p>Page ${page} of ${totalPages}</p>
+        <div class="pagination-btns">
+    `;
+
+    if (page > 1) {
+
+        paginationHTML += `
+            <a href="#" data-page="${page - 1}">
+                ‹
+            </a>
+        `;
+
+    }
+
+    if (page < totalPages) {
+
+        paginationHTML += `
+            <a href="#" data-page="${page + 1}">
+                ›
+            </a>
+        `;
+
+    }
+
+    paginationHTML += `</div>`;
+
+    pagination.innerHTML = paginationHTML;
+
+}
+
+
+// ==========================================
+// 10. FETCH CUSTOMERS USING AJAX
+// ==========================================
+
+async function loadCustomers() {
+
+    try {
+
+        const params = new URLSearchParams();
+
+        params.set("page", currentPage);
+        params.set("sort", currentSort);
+
+        if (currentSearch) {
+            params.set("search", currentSearch);
+        }
+
+        const response = await fetch(
+            `/admin/customers?${params.toString()}`,
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load customers");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Unable to load customers");
+        }
+
+        currentPage = data.currentPage;
+        currentSearch = data.search || "";
+        currentSort = data.sort || "latest";
+
+        searchInput.value = currentSearch;
+        sortSelect.value = currentSort;
+
+        renderCustomers(data.users);
+
+        renderCustomerSummary(data);
+
+        renderPagination(
+            data.currentPage,
+            data.totalPages
+        );
+
+        updateBrowserURL();
+
+    } catch (error) {
+
+        console.error("CUSTOMERS AJAX ERROR:", error);
+
+        Swal.fire({
+            icon: "error",
+            title: "Unable to load customers",
+            text: "Please try again."
+        });
+
+    }
+
+}
+
+
+// ==========================================
+// 11. SEARCH FORM SUBMIT
+// ==========================================
+
+searchForm.addEventListener("submit", (event) => {
+
     event.preventDefault();
 
-    Swal.fire({
+    clearTimeout(searchTimeout);
+
+    currentSearch = searchInput.value.trim();
+
+    currentPage = 1;
+
+    loadCustomers();
+
+});
+
+
+// ==========================================
+// 12. LIVE SEARCH WITH DEBOUNCE
+// ==========================================
+
+searchInput.addEventListener("input", () => {
+
+    clearTimeout(searchTimeout);
+
+    searchTimeout = setTimeout(() => {
+
+        currentSearch = searchInput.value.trim();
+
+        currentPage = 1;
+
+        loadCustomers();
+
+    }, 400);
+
+});
+
+
+// ==========================================
+// 13. CLEAR SEARCH
+// ==========================================
+
+clearSearch.addEventListener("click", (event) => {
+
+    event.preventDefault();
+
+    clearTimeout(searchTimeout);
+
+    searchInput.value = "";
+
+    currentSearch = "";
+
+    currentPage = 1;
+
+    loadCustomers();
+
+});
+
+
+// ==========================================
+// 14. SORT CUSTOMERS
+// ==========================================
+
+sortSelect.addEventListener("change", () => {
+
+    currentSort = sortSelect.value;
+
+    currentPage = 1;
+
+    loadCustomers();
+
+});
+
+
+// ==========================================
+// 15. PAGINATION
+// ==========================================
+
+pagination.addEventListener("click", (event) => {
+
+    const pageLink = event.target.closest("[data-page]");
+
+    if (!pageLink) return;
+
+    event.preventDefault();
+
+    currentPage = Number(pageLink.dataset.page);
+
+    loadCustomers();
+
+});
+
+
+// ==========================================
+// 16. BLOCK / UNBLOCK CUSTOMER
+// ==========================================
+
+tableBody.addEventListener("click", async (event) => {
+
+    const actionButton = event.target.closest(".customer-action-btn");
+
+    if (!actionButton) return;
+
+    const action = actionButton.dataset.action;
+
+    const url = actionButton.dataset.url;
+
+    const result = await Swal.fire({
+
         title: `${action} Customer?`,
+
         text: `Are you sure you want to ${action.toLowerCase()} this customer?`,
+
         icon: "warning",
+
         showCancelButton: true,
+
         confirmButtonColor: action === "Block" ? "#d33" : "#198754",
+
         cancelButtonColor: "#6c757d",
+
         confirmButtonText: `Yes, ${action}`,
+
         cancelButtonText: "Cancel"
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = url;
-        }
+
     });
-}
+
+    if (!result.isConfirmed) return;
+
+    try {
+
+        actionButton.disabled = true;
+
+        const response = await fetch(url, {
+
+            method: "GET",
+
+            headers: {
+                "Accept": "application/json"
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(data.message || `Unable to ${action.toLowerCase()} customer`);
+
+        }
+
+        await Swal.fire({
+
+            icon: "success",
+
+            title: "Success",
+
+            text: data.message,
+
+            timer: 1200,
+
+            showConfirmButton: false
+
+        });
+
+        // Refresh table and summary without page reload
+        await loadCustomers();
+
+    } catch (error) {
+
+        console.error("CUSTOMER STATUS UPDATE ERROR:", error);
+
+        actionButton.disabled = false;
+
+        Swal.fire({
+
+            icon: "error",
+
+            title: "Operation Failed",
+
+            text: error.message || "Something went wrong. Please try again."
+
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// 17. INITIAL URL STATE
+// ==========================================
+
+updateBrowserURL();
 
 </script>
 

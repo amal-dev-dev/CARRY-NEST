@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,83 +7,57 @@
     <title>Admin Orders - Carry Nest</title>
 
     <link rel="stylesheet" href="/Styles/admin/orders.css">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
+
+<%
+    const currentSearch = search || "";
+    const currentStatus = status || "all";
+    const currentRefundFilter = refundFilter || "";
+    const pageNumber = currentPage || 1;
+    const pagesCount = totalPages || 1;
+%>
 
 <div class="admin-layout">
 
-    <!-- =========================
-            SIDEBAR
-    ========================== -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div>
 
-            <!-- LOGO -->
             <div class="logo-section">
-
-                <div class="logo-box">
-                    C
-                </div>
-
+                <div class="logo-box">C</div>
                 <h2>CARRY NEST</h2>
-
             </div>
 
-            <!-- MENU -->
             <div class="menu-wrapper">
 
-                <a href="/admin/dashboard"
-                class="menu-item">
-
+                <a href="/admin/dashboard" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-dashboard-line"></i>
-
                         Dashboard
-
                     </span>
-
                 </a>
 
                 <div class="menu-dropdown">
 
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-bag-line"></i>
-
                             Products
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
-                        <a href="/admin/products">
-                            All Products
-                        </a>
-
-                        <a href="/admin/add-product">
-                            Add Product
-                        </a>
-
-                        <a href="/admin/category">
-                            Categories
-                        </a>
-
-                        <a href="/admin/brands">
-                            Brands
-                        </a>
-
+                        <a href="/admin/products">All Products</a>
+                        <a href="/admin/add-product">Add Product</a>
+                        <a href="/admin/category">Categories</a>
+                        <a href="/admin/brands">Brands</a>
                     </div>
 
                 </div>
@@ -90,38 +65,32 @@
                 <div class="menu-dropdown">
 
                     <div class="menu-item active dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-shopping-cart-line"></i>
-
                             Orders
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu show">
 
-                        <a href="/admin/orders">
+                        <a href="/admin/orders" data-status="all">
                             All Orders
                         </a>
 
-                        <a href="/admin/orders?status=pending&search=<%= search || '' %>">
+                        <a href="/admin/orders?status=pending" data-status="pending">
                             Pending
                         </a>
 
-                        <a href="/admin/orders?status=shipped&search=<%= search || '' %>">
+                        <a href="/admin/orders?status=shipped" data-status="shipped">
                             Shipped
                         </a>
 
-                        <a href="/admin/orders?status=out_for_delivery&search=<%= search || '' %>">
+                        <a href="/admin/orders?status=out_for_delivery" data-status="out_for_delivery">
                             Out for Delivery
                         </a>
 
-                        <a href="/admin/orders?status=delivered&search=<%= search || '' %>">
+                        <a href="/admin/orders?status=delivered" data-status="delivered">
                             Delivered
                         </a>
 
@@ -132,138 +101,104 @@
                 <div class="menu-dropdown">
 
                     <div class="menu-item dropdown-toggle">
-
                         <span class="menu-left">
-
                             <i class="ri-arrow-go-back-line"></i>
-
                             Returns
-
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-icon"></i>
-
                     </div>
 
                     <div class="submenu">
-
                         <a href="/admin/return-requests">Requests</a>
-
-
                     </div>
 
                 </div>
 
-               <a href="/admin/customers"
-                class="menu-item">
-
+                <a href="/admin/customers" class="menu-item">
                     <span class="menu-left">
-
                         <i class="ri-group-line"></i>
-
                         Customers
-
                     </span>
-
                 </a>
 
                 <a href="/admin/wallet" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-wallet-3-line"></i>
-
+                        <i class="ri-wallet-3-line"></i>
                         Wallet & Payments
-
                     </span>
-
                 </a>
 
                 <a href="/admin/coupons" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-price-tag-3-line"></i>
-
+                        <i class="ri-price-tag-3-line"></i>
                         Promotions
-
                     </span>
-
                 </a>
 
                 <a href="/admin/sales-report" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-bar-chart-box-line"></i>
-
+                        <i class="ri-bar-chart-box-line"></i>
                         Reports
-
                     </span>
-
                 </a>
 
                 <a href="#" class="menu-item">
-
                     <span class="menu-left">
-
-                       <i class="ri-settings-3-line"></i>
-
+                        <i class="ri-settings-3-line"></i>
                         Settings
-
                     </span>
-
                 </a>
 
             </div>
 
         </div>
 
-        <!-- LOGOUT -->
         <div class="logout-section">
-
-            <a href="/admin/logout" class="logout-btn">
-                Logout
-            </a>
-
+            <a href="/admin/logout" class="logout-btn">Logout</a>
         </div>
 
     </aside>
 
-    <!-- =========================
-            MAIN
-    ========================== -->
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <!-- TOPBAR -->
         <header class="topbar">
 
             <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">
+
+                <button class="menu-toggle" id="menuToggle" type="button">
                     <i class="fa-solid fa-bars"></i>
                 </button>
 
                 <p class="breadcrumb">
-                    Admin <span>/</span> Dashboard
+                    Admin <span>/</span> Orders
                 </p>
+
             </div>
 
             <div class="topbar-right">
 
-                <button class="icon-btn">
+                <button class="icon-btn" type="button">
                     <i class="fa-regular fa-bell"></i>
                 </button>
 
                 <div class="admin-profile">
+
                     <div class="avatar">AD</div>
+
                     <div class="admin-info">
                         <h4>Admin User</h4>
                         <p>Super Admin</p>
                     </div>
+
                 </div>
 
             </div>
+
         </header>
+
 
         <!-- PAGE HEADER -->
         <section class="page-header">
@@ -275,55 +210,96 @@
 
         </section>
 
+
         <!-- STATUS FILTER TABS -->
-        <div class="order-filter-tabs">
+        <div class="order-filter-tabs" id="orderFilterTabs">
 
-        <a href="/admin/orders?status=all&search=<%= search || '' %>">All</a>
+            <a href="/admin/orders?status=all"
+               data-status="all"
+               class="<%= currentStatus === 'all' ? 'active' : '' %>">
+                All
+            </a>
 
-        <a href="/admin/orders?status=pending&search=<%= search || '' %>">Pending</a>
+            <a href="/admin/orders?status=pending"
+               data-status="pending"
+               class="<%= currentStatus === 'pending' ? 'active' : '' %>">
+                Pending
+            </a>
 
-        <a href="/admin/orders?status=shipped&search=<%= search || '' %>">Shipped</a>
+            <a href="/admin/orders?status=shipped"
+               data-status="shipped"
+               class="<%= currentStatus === 'shipped' ? 'active' : '' %>">
+                Shipped
+            </a>
 
-        <a href="/admin/orders?status=out_for_delivery&search=<%= search || '' %>">Out For Delivery</a>
+            <a href="/admin/orders?status=out_for_delivery"
+               data-status="out_for_delivery"
+               class="<%= currentStatus === 'out_for_delivery' ? 'active' : '' %>">
+                Out For Delivery
+            </a>
 
-        <a href="/admin/orders?status=delivered&search=<%= search || '' %>">Delivered</a>
+            <a href="/admin/orders?status=delivered"
+               data-status="delivered"
+               class="<%= currentStatus === 'delivered' ? 'active' : '' %>">
+                Delivered
+            </a>
 
-        <a href="/admin/orders?status=cancelled&search=<%= search || '' %>">Cancelled</a>
+            <a href="/admin/orders?status=cancelled"
+               data-status="cancelled"
+               class="<%= currentStatus === 'cancelled' ? 'active' : '' %>">
+                Cancelled
+            </a>
 
         </div>
+
 
         <!-- ORDERS CARD -->
         <section class="orders-card">
 
             <div class="card-top">
+
                 <h2>Recent Orders</h2>
 
                 <div class="card-actions">
-                    <form action="/admin/orders" method="GET" class="search-form">
+
+                    <form action="/admin/orders"
+                          method="GET"
+                          class="search-form"
+                          id="orderSearchForm">
+
                         <div class="table-search">
-                            <input 
-                                type="text" 
-                                name="search" 
+
+                            <input
+                                type="text"
+                                name="search"
+                                id="orderSearchInput"
                                 placeholder="Search by Order ID"
-                                value="<%= search || '' %>"
+                                value="<%= currentSearch %>"
+                                autocomplete="off"
                             >
+
                         </div>
 
                         <button type="submit" class="search-btn">
                             Search
                         </button>
 
-                        <a href="/admin/orders" class="clear-btn">
+                        <a href="/admin/orders" class="clear-btn" id="clearSearch">
                             Clear
                         </a>
+
                     </form>
+
                 </div>
 
             </div>
 
+
             <!-- TABLE -->
             <div class="table-wrapper">
+
                 <table class="orders-table">
+
                     <thead>
                         <tr>
                             <th>Order ID</th>
@@ -336,11 +312,15 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="ordersTableBody">
+
                         <% if (orders && orders.length > 0) { %>
+
                             <% orders.forEach((order) => { %>
+
                                 <tr>
-                                    <td data-label="Order ID"> 
+
+                                    <td data-label="Order ID">
                                         <%= order.orderId %>
                                     </td>
 
@@ -353,7 +333,7 @@
                                     </td>
 
                                     <td data-label="Items">
-                                        <%= order.products.length %>
+                                        <%= (order.products || []).length %>
                                     </td>
 
                                     <td data-label="Total Amount">
@@ -361,74 +341,96 @@
                                     </td>
 
                                     <td data-label="Status">
+
                                         <span class="status-badge <%= order.orderStatus %>">
-                                            <%= order.orderStatus.replaceAll("_", " ") %>
+                                            <%= (order.orderStatus || "").replaceAll("_", " ") %>
                                         </span>
+
                                     </td>
 
                                     <td data-label="Actions">
-                                        <a href="/admin/order-details/<%= order._id %>" class="view-btn">
+
+                                        <a href="/admin/order-details/<%= order._id %>"
+                                           class="view-btn">
                                             <i class="fa-regular fa-eye"></i>
                                         </a>
+
                                     </td>
+
                                 </tr>
+
                             <% }) %>
+
                         <% } else { %>
+
                             <tr>
                                 <td colspan="7" style="text-align:center; padding:20px;">
                                     No orders found
                                 </td>
                             </tr>
+
                         <% } %>
+
                     </tbody>
 
                 </table>
+
             </div>
 
-            <!-- CARD FOOTER -->
-            <% if (totalPages > 1) { %>
-                <div class="pagination">
+
+            <!-- PAGINATION -->
+            <div class="pagination" id="ordersPagination">
+
+                <% if (totalPages > 1) { %>
 
                     <% if (currentPage > 1) { %>
-                        <a
-                            href="/admin/orders?page=<%= currentPage - 1 %><%= search ? `&search=${encodeURIComponent(search)}` : '' %><%= status ? `&status=${status}` : '' %>"
-                            class="page-btn">
+                        <a href="/admin/orders?page=<%= currentPage - 1 %>"
+                        class="page-btn"
+                        data-page="<%= currentPage - 1 %>">
                             Prev
                         </a>
                     <% } %>
 
-                    <% for(let i = 1; i <= totalPages; i++) { %>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
 
-                        <a
-                            href="/admin/orders?page=<%= i %><%= search ? `&search=${encodeURIComponent(search)}` : '' %><%= status ? `&status=${status}` : '' %>"
-                            class="page-btn <%= currentPage === i ? 'active' : '' %>">
+                        <a href="/admin/orders?page=<%= i %>"
+                        class="page-btn <%= currentPage === i ? 'active' : '' %>"
+                        data-page="<%= i %>">
                             <%= i %>
                         </a>
 
                     <% } %>
 
                     <% if (currentPage < totalPages) { %>
-                        <a
-                            href="/admin/orders?page=<%= currentPage + 1 %><%= search ? `&search=${encodeURIComponent(search)}` : '' %><%= status ? `&status=${status}` : '' %>"
-                            class="page-btn">
+                        <a href="/admin/orders?page=<%= currentPage + 1 %>"
+                        class="page-btn"
+                        data-page="<%= currentPage + 1 %>">
                             Next
                         </a>
                     <% } %>
 
-                </div>
-            <% } %>
+                <% } %>
+
+            </div>
 
         </section>
 
     </main>
+
 </div>
 
+
 <script>
+
+// ==========================================
+// 1. SIDEBAR DROPDOWN
+// ==========================================
+
 const dropdowns = document.querySelectorAll(".dropdown-toggle");
 
-dropdowns.forEach((dropdown)=>{
+dropdowns.forEach((dropdown) => {
 
-    dropdown.addEventListener("click",()=>{
+    dropdown.addEventListener("click", () => {
 
         const submenu = dropdown.nextElementSibling;
 
@@ -437,6 +439,461 @@ dropdowns.forEach((dropdown)=>{
     });
 
 });
+
+
+// ==========================================
+// 2. ELEMENT REFERENCES
+// ==========================================
+
+const searchForm = document.getElementById("orderSearchForm");
+const searchInput = document.getElementById("orderSearchInput");
+const clearSearch = document.getElementById("clearSearch");
+
+const tableBody = document.getElementById("ordersTableBody");
+const pagination = document.getElementById("ordersPagination");
+const filterTabs = document.getElementById("orderFilterTabs");
+
+
+// ==========================================
+// 3. CURRENT FILTER VALUES
+// ==========================================
+
+let currentPage = <%= Number(pageNumber) %>;
+let currentStatus = <%- JSON.stringify(currentStatus) %>;
+let currentSearch = <%- JSON.stringify(currentSearch) %>;
+let currentRefundFilter = <%- JSON.stringify(currentRefundFilter) %>;
+
+let searchTimeout;
+
+
+// ==========================================
+// 4. HTML ESCAPE FUNCTION
+// ==========================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, (character) => {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
+
+    });
+
+}
+
+
+// ==========================================
+// 5. UPDATE URL WITHOUT PAGE RELOAD
+// ==========================================
+
+function updateBrowserURL() {
+
+    const params = new URLSearchParams();
+
+    params.set("page", currentPage);
+    params.set("status", currentStatus);
+
+    if (currentSearch) {
+        params.set("search", currentSearch);
+    }
+
+    if (currentRefundFilter) {
+        params.set("refundFilter", currentRefundFilter);
+    }
+
+    const newURL = `/admin/orders?${params.toString()}`;
+
+    window.history.replaceState({}, "", newURL);
+
+}
+
+
+// ==========================================
+// 6. UPDATE ACTIVE STATUS TAB
+// ==========================================
+
+function updateActiveTab() {
+
+    const tabs = filterTabs.querySelectorAll("[data-status]");
+
+    tabs.forEach((tab) => {
+
+        const isActive = tab.dataset.status === currentStatus;
+
+        tab.classList.toggle("active", isActive);
+
+    });
+
+}
+
+
+// ==========================================
+// 7. RENDER ORDERS TABLE
+// ==========================================
+
+function renderOrders(orders) {
+
+    if (!orders || orders.length === 0) {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px;">
+                    No orders found
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tableBody.innerHTML = orders.map((order) => {
+
+        const orderId = escapeHTML(order.orderId || "N/A");
+
+        const customerName = escapeHTML(
+            order.userId?.name || "User not found"
+        );
+
+        const orderDate = order.createdAt
+            ? new Date(order.createdAt).toLocaleDateString("en-IN")
+            : "N/A";
+
+        const itemCount = (order.products || []).length;
+
+        const totalAmount = Number(order.totalAmount || 0).toFixed(2);
+
+        const status = String(order.orderStatus || "unknown");
+
+        const statusClass = status.replace(/[^a-zA-Z0-9_-]/g, "");
+
+        const formattedStatus = escapeHTML(
+            status.replaceAll("_", " ")
+        );
+
+        const detailsURL =
+            `/admin/order-details/${encodeURIComponent(order._id)}`;
+
+        return `
+            <tr>
+
+                <td data-label="Order ID">
+                    ${orderId}
+                </td>
+
+                <td data-label="Customer">
+                    ${customerName}
+                </td>
+
+                <td data-label="Date">
+                    ${escapeHTML(orderDate)}
+                </td>
+
+                <td data-label="Items">
+                    ${itemCount}
+                </td>
+
+                <td data-label="Total Amount">
+                    ₹${totalAmount}
+                </td>
+
+                <td data-label="Status">
+                    <span class="status-badge ${statusClass}">
+                        ${formattedStatus}
+                    </span>
+                </td>
+
+                <td data-label="Actions">
+
+                    <a href="${detailsURL}" class="view-btn">
+                        <i class="fa-regular fa-eye"></i>
+                    </a>
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+// ==========================================
+// 8. RENDER PAGINATION
+// ==========================================
+
+function renderPagination(currentPage, totalPages) {
+
+    if (totalPages <= 1) {
+
+        pagination.innerHTML = "";
+        return;
+
+    }
+
+    let paginationHTML = "";
+
+    if (currentPage > 1) {
+
+        paginationHTML += `
+            <a href="#" class="page-btn" data-page="${currentPage - 1}">
+                Prev
+            </a>
+        `;
+
+    }
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        paginationHTML += `
+            <a href="#"
+               class="page-btn ${currentPage === i ? "active" : ""}"
+               data-page="${i}">
+                ${i}
+            </a>
+        `;
+
+    }
+
+    if (currentPage < totalPages) {
+
+        paginationHTML += `
+            <a href="#" class="page-btn" data-page="${currentPage + 1}">
+                Next
+            </a>
+        `;
+
+    }
+
+    pagination.innerHTML = paginationHTML;
+
+}
+
+
+// ==========================================
+// 9. FETCH ORDERS USING AJAX
+// ==========================================
+
+async function loadOrders() {
+
+    try {
+
+        const params = new URLSearchParams();
+
+        params.set("page", currentPage);
+        params.set("status", currentStatus);
+
+        if (currentSearch) {
+            params.set("search", currentSearch);
+        }
+
+        if (currentRefundFilter) {
+            params.set("refundFilter", currentRefundFilter);
+        }
+
+        const response = await fetch(
+            `/admin/orders?${params.toString()}`,
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load orders");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Unable to load orders");
+        }
+
+        currentPage = data.currentPage;
+        currentStatus = data.status || "all";
+
+        renderOrders(data.orders);
+
+        renderPagination(
+            data.currentPage,
+            data.totalPages
+        );
+
+        updateActiveTab();
+
+        updateBrowserURL();
+
+    } catch (error) {
+
+        console.error("LOAD ORDERS AJAX ERROR:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:20px;">
+                    Unable to load orders. Please try again.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// ==========================================
+// 10. SEARCH FORM SUBMIT
+// ==========================================
+
+searchForm.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    currentSearch = searchInput.value.trim();
+
+    currentPage = 1;
+
+    loadOrders();
+
+});
+
+
+// ==========================================
+// 11. LIVE SEARCH WITH DEBOUNCE
+// ==========================================
+
+searchInput.addEventListener("input", () => {
+
+    clearTimeout(searchTimeout);
+
+    searchTimeout = setTimeout(() => {
+
+        currentSearch = searchInput.value.trim();
+
+        currentPage = 1;
+
+        loadOrders();
+
+    }, 400);
+
+});
+
+
+// ==========================================
+// 12. CLEAR SEARCH
+// ==========================================
+
+clearSearch.addEventListener("click", (event) => {
+
+    event.preventDefault();
+
+    clearTimeout(searchTimeout);
+
+    searchInput.value = "";
+
+    currentSearch = "";
+
+    currentPage = 1;
+
+    loadOrders();
+
+});
+
+
+// ==========================================
+// 13. STATUS FILTER AJAX
+// ==========================================
+
+filterTabs.addEventListener("click", (event) => {
+
+    const tab = event.target.closest("[data-status]");
+
+    if (!tab) return;
+
+    event.preventDefault();
+
+    currentStatus = tab.dataset.status;
+
+    currentPage = 1;
+
+    loadOrders();
+
+});
+
+
+// ==========================================
+// 14. SIDEBAR ORDER FILTER AJAX
+// ==========================================
+
+document.querySelectorAll(".submenu a[data-status]").forEach((link) => {
+
+    link.addEventListener("click", (event) => {
+
+        event.preventDefault();
+
+        currentStatus = link.dataset.status;
+
+        currentPage = 1;
+
+        loadOrders();
+
+    });
+
+});
+
+
+// ==========================================
+// 15. PAGINATION AJAX
+// ==========================================
+
+pagination.addEventListener("click", (event) => {
+
+    const pageLink = event.target.closest("[data-page]");
+
+    if (!pageLink) return;
+
+    event.preventDefault();
+
+    currentPage = Number(pageLink.dataset.page);
+
+    loadOrders();
+
+});
+
+
+// ==========================================
+// 16. INITIAL ACTIVE TAB
+// ==========================================
+
+updateActiveTab();
+
+
+// ==========================================
+// 17. MOBILE SIDEBAR TOGGLE
+// ==========================================
+
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.querySelector(".sidebar");
+
+if (menuToggle && sidebar) {
+
+    menuToggle.addEventListener("click", () => {
+
+        sidebar.classList.toggle("show");
+
+    });
+
+}
+
 </script>
 
 </body>

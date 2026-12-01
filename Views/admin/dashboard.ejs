@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="/Styles/admin/dashboard.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -19,11 +19,9 @@
 <div class="dashboard-container">
 
     <!-- SIDEBAR -->
-
     <aside class="sidebar">
 
         <div>
-
             <div class="logo-section">
                 <div class="logo-box">C</div>
                 <h2>CARRY NEST</h2>
@@ -39,15 +37,13 @@
                 </a>
 
                 <!-- PRODUCTS -->
-
                 <div class="dropdown-wrapper">
 
-                    <button class="dropdown-btn">
+                    <button type="button" class="dropdown-btn">
                         <span class="menu-left">
                             <i class="ri-shopping-bag-line"></i>
                             Products
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-arrow"></i>
                     </button>
 
@@ -61,15 +57,13 @@
                 </div>
 
                 <!-- ORDERS -->
-
                 <div class="dropdown-wrapper">
 
-                    <button class="dropdown-btn">
+                    <button type="button" class="dropdown-btn">
                         <span class="menu-left">
                             <i class="ri-shopping-cart-line"></i>
                             Orders
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-arrow"></i>
                     </button>
 
@@ -83,15 +77,13 @@
                 </div>
 
                 <!-- RETURNS -->
-
                 <div class="dropdown-wrapper">
 
-                    <button class="dropdown-btn">
+                    <button type="button" class="dropdown-btn">
                         <span class="menu-left">
                             <i class="ri-arrow-go-back-line"></i>
                             Returns
                         </span>
-
                         <i class="ri-arrow-down-s-line dropdown-arrow"></i>
                     </button>
 
@@ -130,7 +122,6 @@
                 </a>
 
             </div>
-
         </div>
 
         <div class="logout-section">
@@ -143,11 +134,9 @@
     </aside>
 
     <!-- MAIN CONTENT -->
-
     <main class="main-content">
 
         <!-- TOPBAR -->
-
         <header class="topbar">
 
             <div>
@@ -155,22 +144,21 @@
             </div>
 
             <div class="top-right">
-
                 <div class="admin-profile">
+
                     <div class="admin-avatar">AD</div>
 
                     <div>
                         <h4>Admin User</h4>
                         <span>Super Admin</span>
                     </div>
-                </div>
 
+                </div>
             </div>
 
         </header>
 
         <!-- DASHBOARD HEADER -->
-
         <section class="dashboard-header">
 
             <div>
@@ -183,12 +171,12 @@
 
             <div class="dashboard-actions">
 
-                <button class="light-btn"
+                <button type="button" class="light-btn"
                     onclick="window.location.href='/admin/sales-report'">
                     View Sales Report
                 </button>
 
-                <button class="dark-btn"
+                <button type="button" class="dark-btn"
                     onclick="window.location.href='/admin/add-product'">
                     + Add Product
                 </button>
@@ -198,7 +186,6 @@
         </section>
 
         <!-- STATISTICS -->
-
         <section class="stats-grid">
 
             <div class="stats-card">
@@ -212,9 +199,7 @@
                     ₹<%= Number(totalRevenue || 0).toLocaleString("en-IN") %>
                 </h2>
 
-                <p class="growth">
-                    Overall revenue
-                </p>
+                <p class="growth">Overall revenue</p>
 
             </div>
 
@@ -225,11 +210,11 @@
                     <i class="ri-shopping-bag-line"></i>
                 </div>
 
-                <h2><%= Number(totalOrders || 0).toLocaleString("en-IN") %></h2>
+                <h2>
+                    <%= Number(totalOrders || 0).toLocaleString("en-IN") %>
+                </h2>
 
-                <p class="growth">
-                    All orders
-                </p>
+                <p class="growth">All orders</p>
 
             </div>
 
@@ -244,9 +229,7 @@
                     <%= Number(activeCustomers || 0).toLocaleString("en-IN") %>
                 </h2>
 
-                <p class="growth">
-                    Registered customers
-                </p>
+                <p class="growth">Registered customers</p>
 
             </div>
 
@@ -263,30 +246,23 @@
                         : "0" %>
                 </h2>
 
-                <p class="growth">
-                    Products in inventory
-                </p>
+                <p class="growth">Products in inventory</p>
 
             </div>
 
         </section>
 
         <!-- SALES AND ORDER ANALYTICS -->
-
         <section class="analytics-grid">
 
             <!-- REVENUE CHART -->
-
             <div class="analytics-card">
 
                 <div class="analytics-header">
 
                     <h3>Sales Overview</h3>
 
-                    <form action="/admin/dashboard"
-                        method="GET"
-                        id="dashboardFilterForm"
-                        style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <form id="dashboardFilterForm">
 
                         <select name="period" id="dashboardPeriod">
 
@@ -312,47 +288,55 @@
 
                         </select>
 
-                        <input
-                            type="date"
-                            name="startDate"
-                            id="dashboardStartDate"
-                            value="<%= startDateInput || '' %>"
-                            style="display:none;"
-                        >
+                        <div id="customDateWrapper" class="custom-date-wrapper">
 
-                        <input
-                            type="date"
-                            name="endDate"
-                            id="dashboardEndDate"
-                            value="<%= endDateInput || '' %>"
-                            style="display:none;"
-                        >
+                            <input
+                                type="date"
+                                id="dashboardStartDate"
+                                name="startDate"
+                                value="<%= startDateInput || '' %>"
+                            >
 
-                        <button type="submit"
-                                id="applyDashboardFilter"
-                                style="display:none;">
-                            Apply
-                        </button>
+                            <input
+                                type="date"
+                                id="dashboardEndDate"
+                                name="endDate"
+                                value="<%= endDateInput || '' %>"
+                            >
+
+                            <button type="submit" id="applyDashboardFilter">
+                                Apply
+                            </button>
+
+                        </div>
 
                     </form>
 
                 </div>
 
-                <div class="chart-container">
+                <div id="dashboardLoading"
+                    class="dashboard-loading"
+                    style="display:none;">
 
-                    <canvas id="revenueChart"></canvas>
+                    Updating dashboard...
 
                 </div>
 
-                <div id="revenueEmpty" class="empty-analytics"
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+
+                <div id="revenueEmpty"
+                    class="empty-analytics"
                     style="display:none;">
+
                     No sales data available.
+
                 </div>
 
             </div>
 
             <!-- ORDER STATUS -->
-
             <div class="analytics-card">
 
                 <div class="analytics-header">
@@ -363,9 +347,12 @@
                     <canvas id="statusChart"></canvas>
                 </div>
 
-                <div id="statusEmpty" class="empty-analytics"
+                <div id="statusEmpty"
+                    class="empty-analytics"
                     style="display:none;">
+
                     No order status data available.
+
                 </div>
 
                 <div id="statusLegend" class="status-legend"></div>
@@ -375,7 +362,6 @@
         </section>
 
         <!-- BEST SELLING PRODUCTS -->
-
         <section class="products-card">
 
             <div class="products-header">
@@ -402,7 +388,7 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="topProductsTableBody">
 
                         <% if (typeof topProducts !== "undefined" &&
                             topProducts && topProducts.length) { %>
@@ -457,11 +443,9 @@
         </section>
 
         <!-- ACTION REQUIRED AND RETURNS -->
-
         <section class="middle-grid dashboard-section">
 
             <!-- ACTION REQUIRED -->
-
             <div class="action-card">
 
                 <h3>Action Required</h3>
@@ -520,6 +504,7 @@
                     </div>
 
                     <div class="action-right">
+
                         <span>
                             <%= lowStockProducts
                                 ? lowStockProducts.length
@@ -527,6 +512,7 @@
                         </span>
 
                         <i class="ri-arrow-right-line"></i>
+
                     </div>
 
                 </a>
@@ -534,47 +520,54 @@
             </div>
 
             <!-- RETURN SNAPSHOT -->
-
             <div class="returns-card">
 
                 <h3>Returns Snapshot</h3>
 
                 <div class="returns-grid">
 
-                    <!-- Return requests awaiting approval -->
                     <div class="mini-card">
                         <span>Pending Requests</span>
                         <h2><%= returnRequests || 0 %></h2>
                     </div>
 
-                    <!-- All eligible pending refunds -->
                     <div class="mini-card">
+
                         <span>Refunds Pending</span>
 
                         <% if (pendingRefundOrderId) { %>
+
                             <a href="/admin/order-details/<%= pendingRefundOrderId %>">
                                 <h2><%= refundPending || 0 %></h2>
                             </a>
+
                         <% } else { %>
+
                             <h2><%= refundPending || 0 %></h2>
+
                         <% } %>
+
                     </div>
 
-                    <!-- Eligible cancellation refunds only -->
                     <div class="mini-card">
+
                         <span>Cancellation Refunds Pending</span>
+
                         <a href="/admin/orders?refundFilter=cancellation">
                             <h2><%= cancellationRefundPending || 0 %></h2>
                         </a>
+
                     </div>
 
                 </div>
 
-                <a href="/admin/return-requests">
-                    <button class="process-btn">
+                <a href="/admin/return-requests" class="process-btn-link">
+
+                    <button type="button" class="process-btn">
                         <i class="ri-refresh-line"></i>
                         Process Returns
                     </button>
+
                 </a>
 
             </div>
@@ -582,11 +575,9 @@
         </section>
 
         <!-- RECENT ORDERS AND STOCK ALERTS -->
-
         <section class="bottom-grid">
 
             <!-- RECENT ORDERS -->
-
             <div class="recent-orders">
 
                 <div class="section-top">
@@ -624,8 +615,7 @@
                                         </td>
 
                                         <td>
-                                            <%= order.userId?.name ||
-                                                "Unknown Customer" %>
+                                            <%= order.userId?.name || "Unknown Customer" %>
                                         </td>
 
                                         <td>
@@ -672,7 +662,6 @@
             </div>
 
             <!-- STOCK ALERTS -->
-
             <div class="stock-alerts">
 
                 <h3>Stock Alerts</h3>
@@ -716,9 +705,12 @@
 
                 <% } %>
 
-                <button class="view-products-btn"
+                <button type="button"
+                    class="view-products-btn"
                     onclick="window.location.href='/admin/products'">
+
                     View Products
+
                 </button>
 
             </div>
@@ -726,7 +718,6 @@
         </section>
 
         <!-- REPORT LINK -->
-
         <section class="dashboard-section">
 
             <div class="products-card">
@@ -735,15 +726,19 @@
 
                     <div>
                         <h3>Detailed Sales Reports</h3>
+
                         <p>
                             View detailed revenue, payments, returns,
                             products and customer analytics.
                         </p>
                     </div>
 
-                    <button class="dark-btn"
+                    <button type="button"
+                        class="dark-btn"
                         onclick="window.location.href='/admin/sales-report'">
+
                         View Full Report
+
                     </button>
 
                 </div>
@@ -757,7 +752,9 @@
 </div>
 
 
-<!-- SIDEBAR DROPDOWNS -->
+<!-- =========================================
+     SIDEBAR DROPDOWNS
+========================================= -->
 
 <script>
 
@@ -768,11 +765,9 @@
         btn.addEventListener("click", () => {
 
             const wrapper = btn.parentElement;
-
             const menu = wrapper.querySelector(".dropdown-menu");
 
             wrapper.classList.toggle("active");
-
             menu.classList.toggle("show");
 
         });
@@ -781,47 +776,200 @@
 
 </script>
 
+
+<!-- =========================================
+     DASHBOARD AJAX FILTER
+========================================= -->
+
 <script>
+
     const dashboardPeriod = document.getElementById("dashboardPeriod");
-
     const dashboardStartDate = document.getElementById("dashboardStartDate");
-
     const dashboardEndDate = document.getElementById("dashboardEndDate");
 
-    const applyDashboardFilter = document.getElementById("applyDashboardFilter");
-
     const dashboardFilterForm = document.getElementById("dashboardFilterForm");
+    const customDateWrapper = document.getElementById("customDateWrapper");
 
+    const dashboardLoading = document.getElementById("dashboardLoading");
 
     function updateDashboardDateInputs() {
 
         const isCustom = dashboardPeriod.value === "custom";
 
-        dashboardStartDate.style.display = isCustom ? "block" : "none";
-
-        dashboardEndDate.style.display = isCustom ? "block" : "none";
-
-        applyDashboardFilter.style.display = isCustom ? "block" : "none";
+        customDateWrapper.style.display = isCustom ? "flex" : "none";
 
         dashboardStartDate.required = isCustom;
-
         dashboardEndDate.required = isCustom;
+
     }
 
 
-    dashboardPeriod.addEventListener("change", function () {
+    // PRESET PERIOD CHANGE
+    dashboardPeriod.addEventListener("change", async function () {
 
         updateDashboardDateInputs();
 
         if (this.value !== "custom") {
-            dashboardFilterForm.submit();
+            await loadDashboardAnalytics();
         }
 
     });
 
 
+    // CUSTOM DATE SUBMISSION
+    dashboardFilterForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (dashboardPeriod.value !== "custom") {
+            return;
+        }
+
+        if (!dashboardStartDate.value || !dashboardEndDate.value) {
+
+            alert("Please select both dates.");
+            return;
+
+        }
+
+        if (dashboardStartDate.value > dashboardEndDate.value) {
+
+            alert("Start date cannot be after end date.");
+            return;
+
+        }
+
+        await loadDashboardAnalytics();
+
+    });
+
+
+    // AJAX REQUEST
+    async function loadDashboardAnalytics() {
+
+        const period = dashboardPeriod.value;
+
+        const params = new URLSearchParams();
+
+        params.set("period", period);
+
+        if (period === "custom") {
+
+            params.set("startDate", dashboardStartDate.value);
+            params.set("endDate", dashboardEndDate.value);
+
+        }
+
+        dashboardLoading.style.display = "block";
+
+        dashboardFilterForm.classList.add("filter-loading");
+
+        try {
+
+            // Use the existing dashboard route
+            const response = await fetch(
+                `/admin/dashboard?${params.toString()}`,
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+
+            // Check response type before parsing JSON
+            const contentType = response.headers.get("content-type");
+
+            if (!contentType || !contentType.includes("application/json")) {
+
+                const responseText = await response.text();
+
+                console.error(
+                    "Expected JSON but received:",
+                    responseText
+                );
+
+                throw new Error(
+                    "Server returned HTML instead of JSON. Check dashboard controller and admin authentication."
+                );
+
+            }
+
+
+            const result = await response.json();
+
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "Unable to update dashboard."
+                );
+
+            }
+
+
+            // UPDATE REVENUE CHART DATA
+            salesData = result.salesChart || [];
+
+            // UPDATE ORDER STATUS DATA
+            statusOrders = result.statusOrders || [];
+
+
+            // RE-RENDER CHARTS
+            renderRevenueChart();
+
+            renderStatusChart();
+
+
+            // UPDATE BEST-SELLING PRODUCTS
+            updateTopProductsTable(result.topProducts || []);
+
+
+            // UPDATE CUSTOM DATE VALUES
+            if (result.startDateInput !== undefined) {
+
+                dashboardStartDate.value =
+                    result.startDateInput || "";
+
+            }
+
+            if (result.endDateInput !== undefined) {
+
+                dashboardEndDate.value =
+                    result.endDateInput || "";
+
+            }
+
+        } catch (error) {
+
+            console.error("Dashboard AJAX error:", error);
+
+            alert(
+                error.message ||
+                "Something went wrong while updating the dashboard."
+            );
+
+        } finally {
+
+            dashboardLoading.style.display = "none";
+
+            dashboardFilterForm.classList.remove("filter-loading");
+
+        }
+
+    }
+
+
     updateDashboardDateInputs();
+
 </script>
+
+
+<!-- =========================================
+     INITIAL DASHBOARD CHART DATA
+========================================= -->
 
 <script id="dashboardChartData" type="application/json">
 <%- JSON.stringify({
@@ -832,25 +980,23 @@
 </script>
 
 
+<!-- =========================================
+     CHART.JS
+========================================= -->
+
 <script>
 
-    // =========================================
-    // 1. GET BACKEND DATA
-    // =========================================
-
+    // GET BACKEND DATA
     const chartData = JSON.parse(
         document.getElementById("dashboardChartData").textContent
     );
 
-    const salesData = chartData.salesChart || [];
+    let salesData = chartData.salesChart || [];
 
-    const statusOrders = chartData.statusOrders || [];
+    let statusOrders = chartData.statusOrders || [];
 
 
-    // =========================================
-    // 2. CHART VARIABLES
-    // =========================================
-
+    // CHART VARIABLES
     let revenueChartInstance = null;
 
     let statusChartInstance = null;
@@ -866,10 +1012,7 @@
     const statusLegend = document.getElementById("statusLegend");
 
 
-    // =========================================
-    // 3. STATUS COLORS
-    // =========================================
-
+    // STATUS COLORS
     const statusColors = {
 
         pending: "#f59e0b",
@@ -890,13 +1033,17 @@
 
 
     // =========================================
-    // 4. REVENUE CHART
+    // REVENUE CHART
     // =========================================
 
     function renderRevenueChart() {
 
         if (revenueChartInstance) {
+
             revenueChartInstance.destroy();
+
+            revenueChartInstance = null;
+
         }
 
 
@@ -1014,19 +1161,24 @@
 
 
     // =========================================
-    // 5. ORDER STATUS CHART
+    // ORDER STATUS CHART
     // =========================================
 
     function renderStatusChart() {
 
         if (statusChartInstance) {
+
             statusChartInstance.destroy();
+
+            statusChartInstance = null;
+
         }
+
 
         statusLegend.innerHTML = "";
 
 
-        // Orders are already filtered by the backend
+        // Orders are filtered by the backend
         const statusCounts = {};
 
 
@@ -1173,7 +1325,92 @@
 
 
     // =========================================
-    // 6. INITIAL CHART RENDERING
+    // UPDATE BEST-SELLING PRODUCTS TABLE
+    // =========================================
+
+    function updateTopProductsTable(products) {
+
+        const tbody = document.getElementById("topProductsTableBody");
+
+        tbody.innerHTML = "";
+
+
+        if (!products || products.length === 0) {
+
+            const row = document.createElement("tr");
+
+            const cell = document.createElement("td");
+
+            cell.colSpan = 5;
+
+            cell.className = "empty-analytics";
+
+            cell.textContent =
+                "No best-selling product data available.";
+
+            row.appendChild(cell);
+
+            tbody.appendChild(row);
+
+            return;
+
+        }
+
+
+        products.slice(0, 5).forEach((product, index) => {
+
+            const row = document.createElement("tr");
+
+
+            const rankCell = document.createElement("td");
+
+            rankCell.className = "product-rank";
+
+            rankCell.textContent = `#${index + 1}`;
+
+
+            const nameCell = document.createElement("td");
+
+            nameCell.textContent =
+                product.productName || "Unknown Product";
+
+
+            const ordersCell = document.createElement("td");
+
+            ordersCell.textContent =
+                Number(product.orders || 0).toLocaleString("en-IN");
+
+
+            const unitsCell = document.createElement("td");
+
+            unitsCell.textContent =
+                Number(product.units || 0).toLocaleString("en-IN");
+
+
+            const revenueCell = document.createElement("td");
+
+            revenueCell.textContent =
+                `₹${Number(product.revenue || 0).toLocaleString("en-IN")}`;
+
+
+            row.append(
+                rankCell,
+                nameCell,
+                ordersCell,
+                unitsCell,
+                revenueCell
+            );
+
+
+            tbody.appendChild(row);
+
+        });
+
+    }
+
+
+    // =========================================
+    // INITIAL CHART RENDERING
     // =========================================
 
     renderRevenueChart();
@@ -1181,7 +1418,6 @@
     renderStatusChart();
 
 </script>
-
 
 </body>
 </html>

@@ -231,7 +231,7 @@
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="couponsTableBody">
 
                             <% if (coupons && coupons.length > 0) { %>
 
@@ -382,7 +382,7 @@
                 <!-- COUPON PAGINATION -->
                 <% if (couponTotalPages > 1) { %>
 
-                    <div class="pagination-footer">
+                    <div class="pagination-footer" id="couponPagination">
 
                         <span class="pagination-info">
                             Coupon page <strong><%= couponPage %></strong> of <strong><%= couponTotalPages %></strong>
@@ -476,7 +476,7 @@
                             </tr>
                         </thead>
 
-                        <tbody>
+                        <tbody id="offersTableBody">
 
                             <% if (offers && offers.length > 0) { %>
 
@@ -614,7 +614,7 @@
                 <!-- OFFER PAGINATION -->
                 <% if (offerTotalPages > 1) { %>
 
-                    <div class="pagination-footer">
+                    <div class="pagination-footer" id="offerPagination">
 
                         <span class="pagination-info">
                             Offer page <strong><%= offerPage %></strong> of <strong><%= offerTotalPages %></strong>
@@ -668,111 +668,314 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    // SIDEBAR DROPDOWNS
-    document.querySelectorAll(".dropdown-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            const wrapper = button.closest(".dropdown-wrapper");
-
-            document.querySelectorAll(".dropdown-wrapper").forEach(item => {
-                if (item !== wrapper) {
-                    item.classList.remove("active");
-                    item.querySelector(".dropdown-menu")?.classList.remove("show");
-                }
-            });
-
-            wrapper.classList.toggle("active");
-            wrapper.querySelector(".dropdown-menu")?.classList.toggle("show");
+// =========================================
+// SIDEBAR DROPDOWNS
+// =========================================
+document.querySelectorAll(".dropdown-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        const wrapper = button.closest(".dropdown-wrapper");
+        document.querySelectorAll(".dropdown-wrapper").forEach(item => {
+            if (item !== wrapper) {
+                item.classList.remove("active");
+                item.querySelector(".dropdown-menu")?.classList.remove("show");
+            }
         });
+        wrapper?.classList.toggle("active");
+        wrapper?.querySelector(".dropdown-menu")?.classList.toggle("show");
     });
+});
 
-    // MOBILE SIDEBAR
-    const sidebar = document.getElementById("sidebar");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-    const sidebarClose = document.getElementById("sidebarClose");
+// =========================================
+// MOBILE SIDEBAR
+// =========================================
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+const sidebarClose = document.getElementById("sidebarClose");
+function openSidebar() {
+    sidebar?.classList.add("sidebar-open");
+    sidebarOverlay?.classList.add("show");
+    document.body.classList.add("sidebar-visible");
+}
+function closeSidebar() {
+    sidebar?.classList.remove("sidebar-open");
+    sidebarOverlay?.classList.remove("show");
+    document.body.classList.remove("sidebar-visible");
+}
+mobileMenuBtn?.addEventListener("click", openSidebar);
+sidebarClose?.addEventListener("click", closeSidebar);
+sidebarOverlay?.addEventListener("click", closeSidebar);
 
-    function openSidebar() {
-        sidebar.classList.add("sidebar-open");
-        sidebarOverlay.classList.add("show");
-        document.body.classList.add("sidebar-visible");
+// =========================================
+// AJAX PROMOTIONS
+// =========================================
+const couponsTableBody = document.getElementById("couponsTableBody");
+const offersTableBody = document.getElementById("offersTableBody");
+let couponPagination = document.getElementById("couponPagination");
+let offerPagination = document.getElementById("offerPagination");
+let currentCouponPage = <%= couponPage %>;
+let currentOfferPage = <%= offerPage %>;
+let couponTotalPages = <%= couponTotalPages %>;
+let offerTotalPages = <%= offerTotalPages %>;
+let requestSequence = 0;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+}
+function formatDate(value) {
+    if (!value) return "-";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "-" : date.toLocaleDateString("en-IN");
+}
+function formatCurrency(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
+function updateURL() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("couponPage", currentCouponPage);
+    url.searchParams.set("offerPage", currentOfferPage);
+    window.history.pushState({}, "", url);
+}
+
+async function loadPromotions() {
+    const thisRequest = ++requestSequence;
+    const params = new URLSearchParams({ couponPage: currentCouponPage, offerPage: currentOfferPage });
+    try {
+        const response = await fetch(`/admin/coupons?${params.toString()}`, {
+            method: "GET",
+            headers: { Accept: "application/json" }
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Unable to load promotions");
+        // Ignore an older response if a newer pagination request was made.
+        if (thisRequest !== requestSequence) return;
+        currentCouponPage = Number(data.couponPage) || 1;
+        currentOfferPage = Number(data.offerPage) || 1;
+        couponTotalPages = Number(data.couponTotalPages) || 0;
+        offerTotalPages = Number(data.offerTotalPages) || 0;
+        renderCoupons(data.coupons || []);
+        renderOffers(data.offers || []);
+        renderCouponPagination();
+        renderOfferPagination();
+        updateURL();
+    } catch (error) {
+        console.error("LOAD PROMOTIONS AJAX ERROR:", error);
+        Swal.fire({ icon: "error", title: "Unable to load promotions", text: error.message });
     }
+}
 
-    function closeSidebar() {
-        sidebar.classList.remove("sidebar-open");
-        sidebarOverlay.classList.remove("show");
-        document.body.classList.remove("sidebar-visible");
+// =========================================
+// RENDER COUPON ROWS
+// =========================================
+function renderCoupons(coupons) {
+    if (!coupons.length) {
+        couponsTableBody.innerHTML = `<tr><td colspan="9" class="empty-row"><div class="empty-state"><div class="empty-icon"><i class="ri-coupon-3-line"></i></div><strong>No coupons available</strong><p>Create your first coupon to start offering discounts.</p><a href="/admin/coupons/add" class="empty-action"><i class="ri-add-line"></i>Create Coupon</a></div></td></tr>`;
+        return;
     }
+    couponsTableBody.innerHTML = coupons.map((coupon, index) => {
+        const active = Boolean(coupon.isActive);
+        const number = (currentCouponPage - 1) * 5 + index + 1;
+        const discount = coupon.discountType === "percentage" ? `${escapeHTML(coupon.discountValue)}%` : `₹${formatCurrency(coupon.discountValue)}`;
+        const type = coupon.discountType === "percentage" ? "Percentage" : "Fixed Amount";
+        const applies = coupon.applyTo === "cart_total" ? "Cart Total" : "Each Product";
+        return `<tr>
+            <td class="row-number">${number}</td>
+            <td><div class="coupon-details"><strong>${escapeHTML(coupon.description)}</strong><span>Coupon promotion</span></div></td>
+            <td><span class="coupon-code">${escapeHTML(coupon.discountCode)}</span></td>
+            <td><span class="type-badge">${type}</span></td>
+            <td><span class="target-text">${applies}</span></td>
+            <td><span class="discount-value">${discount}</span></td>
+            <td><div class="date-range"><span>${formatDate(coupon.validFrom)}</span><i class="ri-arrow-right-line"></i><span>${formatDate(coupon.validTo)}</span></div></td>
+            <td><div class="status-cell">
+                <form action="/admin/coupons/toggle/${encodeURIComponent(coupon._id)}?_method=PATCH" method="POST" class="coupon-toggle-form">
+                    <button type="submit" class="status-toggle ${active ? "active" : ""}" aria-label="Toggle coupon status" title="Toggle coupon status"><span class="toggle-circle"></span></button>
+                </form>
+                <span class="status-text ${active ? "active-text" : "inactive-text"}">${active ? "Active" : "Inactive"}</span>
+            </div></td>
+            <td><div class="action-buttons">
+                <a href="/admin/coupons/edit/${encodeURIComponent(coupon._id)}" class="action-btn edit-action" title="Edit coupon" aria-label="Edit coupon"><i class="ri-pencil-line"></i></a>
+                <form action="/admin/coupons/delete/${encodeURIComponent(coupon._id)}?_method=DELETE" method="POST" class="delete-coupon-form"><button type="submit" class="action-btn delete-action" title="Delete coupon" aria-label="Delete coupon"><i class="ri-delete-bin-line"></i></button></form>
+            </div></td>
+        </tr>`;
+    }).join("");
+}
 
-    mobileMenuBtn?.addEventListener("click", openSidebar);
-    sidebarClose?.addEventListener("click", closeSidebar);
-    sidebarOverlay?.addEventListener("click", closeSidebar);
 
-    // COUPON DELETE CONFIRMATION
-    document.querySelectorAll(".delete-coupon-form").forEach(form => {
-        form.addEventListener("submit", function(event) {
+// =========================================
+// RENDER OFFER ROWS
+// =========================================
+function renderOffers(offers) {
+    if (!offers.length) {
+        offersTableBody.innerHTML = `<tr><td colspan="7" class="empty-row"><div class="empty-state"><div class="empty-icon"><i class="ri-percent-line"></i></div><strong>No offers available</strong><p>Create your first product or category offer.</p><a href="/admin/add-offer" class="empty-action"><i class="ri-add-line"></i>Create Offer</a></div></td></tr>`;
+        return;
+    }
+    offersTableBody.innerHTML = offers.map(offer => {
+        const active = Boolean(offer.isActive);
+        const offerType = offer.offerType === "product" ? "Product" : "Category";
+        const target = offer.offerType === "product"
+            ? `<i class="ri-shopping-bag-line"></i>${escapeHTML(offer.productId?.productName || "Product unavailable")}`
+            : `<i class="ri-folder-line"></i>${escapeHTML(offer.categoryId?.name || "Category unavailable")}`;
+        return `<tr>
+            <td><div class="offer-details"><strong>${escapeHTML(offer.title)}</strong><span>ID: ${String(offer._id).slice(-6).toUpperCase()}</span></div></td>
+            <td><span class="offer-type-badge">${offerType}</span></td>
+            <td><div class="offer-target">${target}</div></td>
+            <td><span class="offer-discount">${escapeHTML(offer.discountPercentage)}% OFF</span></td>
+            <td><div class="offer-date-range"><span>${formatDate(offer.validFrom)}</span><span class="date-separator">to</span><span>${formatDate(offer.validTo)}</span></div></td>
+            <td><span class="offer-status ${active ? "active" : "inactive"}"><span class="status-dot"></span>${active ? "Active" : "Inactive"}</span></td>
+            <td><div class="offer-actions">
+                <a href="/admin/edit-offer/${encodeURIComponent(offer._id)}" class="action-btn edit-action" title="Edit offer" aria-label="Edit offer"><i class="ri-pencil-line"></i></a>
+                <form action="/admin/offers/toggle/${encodeURIComponent(offer._id)}?_method=PATCH" method="POST" class="toggle-offer-form"><button type="submit" class="action-btn toggle-action" title="Toggle offer" aria-label="Toggle offer status"><i class="ri-refresh-line"></i></button></form>
+                <form action="/admin/offers/delete/${encodeURIComponent(offer._id)}?_method=DELETE" method="POST" class="delete-offer-form"><button type="submit" class="action-btn delete-action" title="Delete offer" aria-label="Delete offer"><i class="ri-delete-bin-line"></i></button></form>
+            </div></td>
+        </tr>`;
+    }).join("");
+}
+
+// =========================================
+// PAGINATION RENDERERS
+// =========================================
+function renderCouponPagination() {
+    const container = document.querySelector("#couponPagination") || createPaginationContainer("couponPagination", couponsTableBody);
+    couponPagination = container;
+    if (couponTotalPages <= 1) { container.innerHTML = ""; return; }
+    let buttons = "";
+    if (currentCouponPage > 1) buttons += `<button type="button" class="page-btn" data-coupon-page="${currentCouponPage - 1}"><i class="ri-arrow-left-line"></i>Previous</button>`;
+    for (let page = 1; page <= couponTotalPages; page++) buttons += `<button type="button" class="page-btn ${currentCouponPage === page ? "active" : ""}" data-coupon-page="${page}">${page}</button>`;
+    if (currentCouponPage < couponTotalPages) buttons += `<button type="button" class="page-btn" data-coupon-page="${currentCouponPage + 1}">Next<i class="ri-arrow-right-line"></i></button>`;
+    container.innerHTML = `<span class="pagination-info">Coupon page <strong>${currentCouponPage}</strong> of <strong>${couponTotalPages}</strong></span><div class="pagination">${buttons}</div>`;
+}
+function renderOfferPagination() {
+    const container = document.querySelector("#offerPagination") || createPaginationContainer("offerPagination", offersTableBody);
+    offerPagination = container;
+    if (offerTotalPages <= 1) { container.innerHTML = ""; return; }
+    let buttons = "";
+    if (currentOfferPage > 1) buttons += `<button type="button" class="page-btn" data-offer-page="${currentOfferPage - 1}"><i class="ri-arrow-left-line"></i>Previous</button>`;
+    for (let page = 1; page <= offerTotalPages; page++) buttons += `<button type="button" class="page-btn ${currentOfferPage === page ? "active" : ""}" data-offer-page="${page}">${page}</button>`;
+    if (currentOfferPage < offerTotalPages) buttons += `<button type="button" class="page-btn" data-offer-page="${currentOfferPage + 1}">Next<i class="ri-arrow-right-line"></i></button>`;
+    container.innerHTML = `<span class="pagination-info">Offer page <strong>${currentOfferPage}</strong> of <strong>${offerTotalPages}</strong></span><div class="pagination">${buttons}</div>`;
+}
+function createPaginationContainer(id, tableBody) {
+    const footer = document.createElement("div");
+    footer.className = "pagination-footer";
+    footer.id = id;
+    const card = tableBody.closest(".table-card");
+    card?.appendChild(footer);
+    return footer;
+}
+
+// Intercept both original EJS anchor links and the buttons rendered after AJAX.
+document.addEventListener("click", event => {
+    const couponContainer = event.target.closest("#couponPagination");
+    if (couponContainer) {
+        const button = event.target.closest("[data-coupon-page]");
+        const link = event.target.closest("a.page-btn");
+        if (button) {
             event.preventDefault();
-
-            Swal.fire({
-                title: "Delete this coupon?",
-                text: "This coupon will be permanently deleted.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#dc2626",
-                cancelButtonColor: "#64748b",
-                confirmButtonText: "Delete Coupon",
-                cancelButtonText: "Cancel"
-            }).then(result => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
-        });
-    });
-
-    // OFFER STATUS CONFIRMATION
-    document.querySelectorAll(".toggle-offer-form").forEach(form => {
-        form.addEventListener("submit", function(event) {
+            const page = Number(button.dataset.couponPage);
+            if (page && page !== currentCouponPage) { currentCouponPage = page; loadPromotions(); }
+            return;
+        }
+        if (link) {
             event.preventDefault();
-
-            Swal.fire({
-                title: "Change offer status?",
-                text: "Do you want to activate or deactivate this offer?",
-                icon: "question",
-                showCancelButton: true,
-                confirmButtonColor: "#2563eb",
-                cancelButtonColor: "#64748b",
-                confirmButtonText: "Yes, change",
-                cancelButtonText: "Cancel"
-            }).then(result => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
-        });
-    });
-
-    // OFFER DELETE CONFIRMATION
-    document.querySelectorAll(".delete-offer-form").forEach(form => {
-        form.addEventListener("submit", function(event) {
+            const linkUrl = new URL(link.href, window.location.href);
+            const page = Number(linkUrl.searchParams.get("couponPage"));
+            if (page && page !== currentCouponPage) { currentCouponPage = page; loadPromotions(); }
+            return;
+        }
+    }
+    const offerContainer = event.target.closest("#offerPagination");
+    if (offerContainer) {
+        const button = event.target.closest("[data-offer-page]");
+        const link = event.target.closest("a.page-btn");
+        if (button) {
             event.preventDefault();
+            const page = Number(button.dataset.offerPage);
+            if (page && page !== currentOfferPage) { currentOfferPage = page; loadPromotions(); }
+            return;
+        }
+        if (link) {
+            event.preventDefault();
+            const linkUrl = new URL(link.href, window.location.href);
+            const page = Number(linkUrl.searchParams.get("offerPage"));
+            if (page && page !== currentOfferPage) { currentOfferPage = page; loadPromotions(); }
+        }
+    }
+});
 
-            Swal.fire({
-                title: "Delete this offer?",
-                text: "This action cannot be undone.",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#dc2626",
-                cancelButtonColor: "#64748b",
-                confirmButtonText: "Delete Offer",
-                cancelButtonText: "Cancel"
-            }).then(result => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
-        });
+// =========================================
+// AJAX FORM ACTIONS - COUPONS
+// =========================================
+couponsTableBody.addEventListener("submit", async event => {
+    const form = event.target.closest("form[action*='/coupons/toggle/'], form[action*='/coupons/delete/']");
+    if (!form) return;
+    event.preventDefault();
+    const isDelete = form.action.includes("/coupons/delete/");
+    if (isDelete) {
+        const confirmation = await Swal.fire({ title: "Delete this coupon?", text: "This coupon will be permanently deleted.", icon: "warning", showCancelButton: true, confirmButtonColor: "#dc2626", cancelButtonColor: "#64748b", confirmButtonText: "Delete Coupon", cancelButtonText: "Cancel" });
+        if (!confirmation.isConfirmed) return;
+    }
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+    try {
+        const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || (isDelete ? "Unable to delete coupon" : "Unable to update coupon"));
+        if (isDelete && currentCouponPage > 1 && couponsTableBody.querySelectorAll("tr").length <= 1) currentCouponPage--;
+        await loadPromotions();
+        Swal.fire({ icon: "success", title: isDelete ? "Deleted" : "Updated", text: data.message || (isDelete ? "Coupon deleted" : "Coupon status updated"), timer: 1300, showConfirmButton: false });
+    } catch (error) {
+        console.error("COUPON AJAX ACTION ERROR:", error);
+        Swal.fire({ icon: "error", title: "Error", text: error.message });
+        if (button) button.disabled = false;
+    }
+});
+
+// =========================================
+// AJAX FORM ACTIONS - OFFERS
+// =========================================
+offersTableBody.addEventListener("submit", async event => {
+    const form = event.target.closest("form[action*='/offers/toggle/'], form[action*='/offers/delete/']");
+    if (!form) return;
+    event.preventDefault();
+    const isDelete = form.action.includes("/offers/delete/");
+    const confirmation = await Swal.fire({
+        title: isDelete ? "Delete this offer?" : "Change offer status?",
+        text: isDelete ? "This action cannot be undone." : "Do you want to activate or deactivate this offer?",
+        icon: isDelete ? "warning" : "question",
+        showCancelButton: true,
+        confirmButtonColor: isDelete ? "#dc2626" : "#2563eb",
+        cancelButtonColor: "#64748b",
+        confirmButtonText: isDelete ? "Delete Offer" : "Yes, change",
+        cancelButtonText: "Cancel"
     });
+    if (!confirmation.isConfirmed) return;
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+    try {
+        const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || (isDelete ? "Unable to delete offer" : "Unable to update offer"));
+        if (isDelete && currentOfferPage > 1 && offersTableBody.querySelectorAll("tr").length <= 1) currentOfferPage--;
+        await loadPromotions();
+        Swal.fire({ icon: "success", title: isDelete ? "Deleted" : "Updated", text: data.message || (isDelete ? "Offer deleted" : "Offer status updated"), timer: 1300, showConfirmButton: false });
+    } catch (error) {
+        console.error("OFFER AJAX ACTION ERROR:", error);
+        Swal.fire({ icon: "error", title: "Error", text: error.message });
+        if (button) button.disabled = false;
+    }
+});
+
+// Support browser Back/Forward for the AJAX pagination state.
+window.addEventListener("popstate", () => {
+    const url = new URL(window.location.href);
+    currentCouponPage = Math.max(1, Number(url.searchParams.get("couponPage")) || 1);
+    currentOfferPage = Math.max(1, Number(url.searchParams.get("offerPage")) || 1);
+    loadPromotions();
+});
 </script>
+
 
 </body>
 </html>

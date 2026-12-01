@@ -54,23 +54,30 @@ const loadAddAddress = async (req, res) => {
             return res.redirect("/user/login");
         }
 
-        res.render("user/add-address", {
+        // Retrieve validation errors and previously entered data
+        const errors = req.session.addressErrors || {};
+        const formData = req.session.addressFormData || {};
 
+        // Clear session data after retrieving it
+        delete req.session.addressErrors;
+        delete req.session.addressFormData;
+
+        return res.render("user/add-address", {
             user,
-            errors: {},
-            formData: {}
-
+            errors,
+            formData
         });
 
     } catch (error) {
 
         console.log("LOAD ADD ADDRESS ERROR:", error);
 
-        res.redirect("/user/address");
+        return res.redirect("/user/address");
 
     }
 
 };
+
 
 
 // ADD ADDRESS
@@ -101,7 +108,7 @@ const addAddress = async (req, res) => {
                 req.session.addressErrors = errors;
                 req.session.addressFormData = req.body;
 
-                return res.redirect("/user/add-address");
+                return res.redirect("/user/address/add");
             }
 
             // Checkout page
@@ -164,7 +171,7 @@ const addAddress = async (req, res) => {
                 text: "Unable to add address. Please try again."
             };
 
-            return res.redirect("/user/add-address");
+            return res.redirect("/user/address/add");
         }
 
         return res.status(500).json({

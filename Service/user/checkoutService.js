@@ -333,14 +333,10 @@ const validateAndCalculateCoupon = async ({
             const unitPrice = item.pricing.finalPrice;
             const quantity = Number(item.quantity);
 
-            let itemDiscount = 0;
-
-            if (coupon.discountType === "percentage") {
-                itemDiscount =
-                    unitPrice * coupon.discountValue / 100;
-            } else {
-                itemDiscount = coupon.discountValue;
-            }
+            const itemDiscount =
+                coupon.discountType === "percentage"
+                    ? unitPrice * coupon.discountValue / 100
+                    : coupon.discountValue;
 
             // Apply discount to each unit of the eligible product
             couponDiscount +=

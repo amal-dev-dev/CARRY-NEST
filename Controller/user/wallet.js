@@ -3,7 +3,7 @@ import walletService from "../../Service/user/walletService.js";
 // 1. LOAD WALLET PAGE
 const loadWallet = async (req, res) => {
     try {
-        const userId = req.session.user;
+        const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
             return res.redirect("/user/login");
@@ -30,7 +30,7 @@ const loadWallet = async (req, res) => {
 // 2. CREATE WALLET PAYMENT
 const createWalletPayment = async (req, res) => {
     try {
-        const userId = req.session.user;
+        const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
             return res.status(401).json({
@@ -69,7 +69,7 @@ const createWalletPayment = async (req, res) => {
 // 3. VERIFY WALLET PAYMENT
 const verifyWalletPayment = async (req, res) => {
     try {
-        const userId = req.session.user;
+        const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
             return res.status(401).json({

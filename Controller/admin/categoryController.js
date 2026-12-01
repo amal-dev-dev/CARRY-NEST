@@ -1,11 +1,15 @@
-
 import categoryService from "../../Service/admin/categoryService.js";
+
+
+const isAjaxRequest = (req) =>
+    req.headers.accept?.includes("application/json");
 
 // Load categories page
 const loadCategory = async (req, res) => {
     try {
         const search = (req.query.search || "").trim();
         const sort = req.query.sort === "asc" ? "asc" : "desc";
+
         const page = Math.max(
             1,
             parseInt(req.query.page, 10) || 1
@@ -18,6 +22,17 @@ const loadCategory = async (req, res) => {
             limit: 5
         });
 
+        // AJAX request: return JSON
+        if (isAjaxRequest(req)) {
+            return res.json({
+                success: true,
+                ...data,
+                search,
+                sort
+            });
+        }
+
+        // Normal request: render EJS
         return res.render("admin/category", {
             ...data,
             search,
@@ -26,6 +41,14 @@ const loadCategory = async (req, res) => {
 
     } catch (error) {
         console.error("Error loading categories:", error);
+
+        if (isAjaxRequest(req)) {
+            return res.status(500).json({
+                success: false,
+                message: "Unable to load categories."
+            });
+        }
+
         return res.redirect("/admin/pageerror");
     }
 };
@@ -119,40 +142,64 @@ const editCategory = async (req, res) => {
 // Unlist category
 const unlistCategory = async (req, res) => {
     try {
-        const category = await categoryService.updateCategoryListingStatus(
-            req.params.id,
-            false
-        );
+        const category =
+            await categoryService.updateCategoryListingStatus(
+                req.params.id,
+                false
+            );
 
         if (!category) {
-            return res.redirect("/admin/category");
+            return res.status(404).json({
+                success: false,
+                message: "Category not found."
+            });
         }
 
-        return res.redirect("/admin/category");
+        return res.json({
+            success: true,
+            isListed: category.isListed,
+            message: "Category unlisted successfully."
+        });
 
     } catch (error) {
         console.error("UNLIST CATEGORY ERROR:", error);
-        return res.redirect("/admin/pageerror");
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to unlist category."
+        });
     }
 };
 
 // List category
 const listCategory = async (req, res) => {
     try {
-        const category = await categoryService.updateCategoryListingStatus(
-            req.params.id,
-            true
-        );
+        const category =
+            await categoryService.updateCategoryListingStatus(
+                req.params.id,
+                true
+            );
 
         if (!category) {
-            return res.redirect("/admin/category");
+            return res.status(404).json({
+                success: false,
+                message: "Category not found."
+            });
         }
 
-        return res.redirect("/admin/category");
+        return res.json({
+            success: true,
+            isListed: category.isListed,
+            message: "Category listed successfully."
+        });
 
     } catch (error) {
         console.error("LIST CATEGORY ERROR:", error);
-        return res.redirect("/admin/pageerror");
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to list category."
+        });
     }
 };
 

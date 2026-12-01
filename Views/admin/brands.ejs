@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,11 +11,134 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* BRAND SEARCH */
+        .brands-search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px 14px;
+            width: 250px;
+        }
+
+        .brands-search-box i {
+            color: #888;
+        }
+
+        .brands-search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            min-width: 0;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        /* SEARCH STATUS */
+        .brands-result-info {
+            color: #777;
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        /* PAGINATION */
+        .brands-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 20px 10px;
+        }
+
+        .brands-pagination button {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .brands-pagination button:hover:not(:disabled) {
+            background: #f3f4f6;
+        }
+
+        .brands-pagination button.active {
+            background: #222;
+            color: #fff;
+            border-color: #222;
+        }
+
+        .brands-pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .brands-pagination-info {
+            color: #777;
+            font-size: 12px;
+            margin: 0 8px;
+        }
+
+        .brands-loading {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        .brands-empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #777;
+        }
+
+        .brands-empty-state i {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 650px) {
+            .brands-search-box {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .brands-topbar .topbar-right {
+                flex-wrap: wrap;
+            }
+
+            .brands-pagination {
+                gap: 5px;
+            }
+
+            .brands-pagination button {
+                min-width: 32px;
+                height: 32px;
+                padding: 0 8px;
+            }
+
+            .brands-pagination-info {
+                width: 100%;
+                text-align: center;
+                margin-top: 5px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 <div class="dashboard-container">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
         <div>
             <div class="logo-section">
@@ -114,7 +238,9 @@
         </div>
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="brands-main">
+
         <div class="brands-topbar">
             <div class="breadcrumbs">
                 <span>Admin</span>
@@ -123,14 +249,24 @@
             </div>
 
             <div class="topbar-right">
-                <div class="search-box">
+
+                <!-- AJAX SEARCH -->
+                <div class="brands-search-box">
                     <i class="ri-search-line"></i>
-                    <input type="search" placeholder="Search..." aria-label="Search">
+                    <input
+                        type="search"
+                        id="brandSearchInput"
+                        placeholder="Search brands..."
+                        aria-label="Search brands"
+                        value="<%= search || '' %>"
+                    >
                 </div>
+
                 <button type="button" class="notification-btn" aria-label="Notifications">
                     <i class="ri-notification-3-line"></i>
                     <span></span>
                 </button>
+
                 <div class="admin-profile">
                     <div class="admin-avatar">AD</div>
                     <div>
@@ -142,6 +278,7 @@
         </div>
 
         <section class="brands-page">
+
             <div class="brands-heading">
                 <div>
                     <h1>Brands</h1>
@@ -154,9 +291,15 @@
                 </button>
             </div>
 
+            <p class="brands-result-info" id="brandsResultInfo">
+                Showing <%= brands.length %> of <%= totalBrands %> brands
+            </p>
+
             <div class="brands-table-card">
+
                 <div class="brands-table-wrapper">
                     <table class="brands-table">
+
                         <thead>
                             <tr>
                                 <th>Logo</th>
@@ -168,25 +311,34 @@
                         </thead>
 
                         <tbody id="brandsTableBody">
+
                             <% if (brands && brands.length > 0) { %>
+
                                 <% brands.forEach(brand => { %>
+
                                     <tr data-brand-id="<%= brand._id %>">
+
                                         <td>
                                             <div class="brand-logo-box">
+
                                                 <img
                                                     src="<%= brand.logo %>"
                                                     alt="<%= brand.name %> logo"
                                                     class="brand-logo"
                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                                                 >
+
                                                 <span class="brand-logo-fallback" style="display:none">
                                                     <%= brand.name.charAt(0).toUpperCase() %>
                                                 </span>
+
                                             </div>
                                         </td>
 
                                         <td>
-                                            <span class="brand-name"><%= brand.name %></span>
+                                            <span class="brand-name">
+                                                <%= brand.name %>
+                                            </span>
                                         </td>
 
                                         <td>
@@ -197,6 +349,7 @@
 
                                         <td>
                                             <div class="brand-status">
+
                                                 <label class="status-switch">
                                                     <input
                                                         type="checkbox"
@@ -211,6 +364,7 @@
                                                 <span class="status-text <%= brand.isActive ? 'active' : 'inactive' %>">
                                                     <%= brand.isActive ? "Active" : "Inactive" %>
                                                 </span>
+
                                             </div>
                                         </td>
 
@@ -227,127 +381,306 @@
                                                 <i class="fa-regular fa-pen-to-square"></i>
                                             </button>
                                         </td>
+
                                     </tr>
+
                                 <% }) %>
+
                             <% } else { %>
-                                <tr id="emptyBrandsRow">
+
+                                <tr>
                                     <td colspan="5" class="empty-brands">
                                         <i class="fa-solid fa-tags"></i>
                                         <h3>No brands found</h3>
                                         <p>Click Add Brand to create your first brand.</p>
                                     </td>
                                 </tr>
+
                             <% } %>
+
                         </tbody>
                     </table>
                 </div>
+
+                <!-- AJAX PAGINATION -->
+                <div
+                    class="brands-pagination"
+                    id="brandsPagination"
+                ></div>
+
             </div>
+
         </section>
     </main>
 </div>
 
+
 <!-- ADD BRAND MODAL -->
 <div class="brand-modal-overlay" id="addBrandModal">
+
     <div class="brand-modal" role="dialog" aria-modal="true" aria-labelledby="addBrandTitle">
+
         <div class="brand-modal-header">
             <div>
                 <h2 id="addBrandTitle">Add Brand</h2>
                 <p>Add a new brand to your store</p>
             </div>
-            <button type="button" class="modal-close-btn" data-close-modal="addBrandModal" aria-label="Close">
+
+            <button
+                type="button"
+                class="modal-close-btn"
+                data-close-modal="addBrandModal"
+                aria-label="Close"
+            >
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <form id="addBrandForm">
+
             <div class="brand-form-group">
                 <label for="newBrandName">Brand Name</label>
-                <input type="text" id="newBrandName" name="name" placeholder="Enter brand name" maxlength="50" required>
+
+                <input
+                    type="text"
+                    id="newBrandName"
+                    name="name"
+                    placeholder="Enter brand name"
+                    maxlength="50"
+                    required
+                >
             </div>
 
             <div class="brand-form-group">
                 <label for="newBrandLogo">Brand Logo URL</label>
-                <input type="url" id="newBrandLogo" name="logo" placeholder="https://example.com/logo.png" required>
+
+                <input
+                    type="url"
+                    id="newBrandLogo"
+                    name="logo"
+                    placeholder="https://example.com/logo.png"
+                    required
+                >
+
                 <small>Enter a publicly accessible logo URL.</small>
             </div>
 
             <div class="brand-logo-preview">
                 <img id="newBrandLogoPreview" alt="New brand logo preview">
+
                 <span id="newBrandPreviewPlaceholder">
                     <i class="fa-regular fa-image"></i> Logo preview
                 </span>
             </div>
 
             <div class="brand-modal-actions">
-                <button type="button" class="cancel-brand-btn" data-close-modal="addBrandModal">Cancel</button>
-                <button type="submit" class="save-brand-btn">Add Brand</button>
+                <button
+                    type="button"
+                    class="cancel-brand-btn"
+                    data-close-modal="addBrandModal"
+                >
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-brand-btn">
+                    Add Brand
+                </button>
             </div>
+
         </form>
     </div>
 </div>
 
+
 <!-- EDIT BRAND MODAL -->
 <div class="brand-modal-overlay" id="editBrandModal">
+
     <div class="brand-modal" role="dialog" aria-modal="true" aria-labelledby="editBrandTitle">
+
         <div class="brand-modal-header">
             <div>
                 <h2 id="editBrandTitle">Edit Brand</h2>
                 <p>Update brand information</p>
             </div>
-            <button type="button" class="modal-close-btn" data-close-modal="editBrandModal" aria-label="Close">
+
+            <button
+                type="button"
+                class="modal-close-btn"
+                data-close-modal="editBrandModal"
+                aria-label="Close"
+            >
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <form id="editBrandForm">
+
             <input type="hidden" id="editBrandId">
 
             <div class="brand-form-group">
                 <label for="editBrandName">Brand Name</label>
-                <input type="text" id="editBrandName" name="name" maxlength="50" required>
+
+                <input
+                    type="text"
+                    id="editBrandName"
+                    name="name"
+                    maxlength="50"
+                    required
+                >
             </div>
 
             <div class="brand-form-group">
                 <label for="editBrandLogo">Brand Logo URL</label>
-                <input type="url" id="editBrandLogo" name="logo" placeholder="https://example.com/logo.png" required>
+
+                <input
+                    type="url"
+                    id="editBrandLogo"
+                    name="logo"
+                    placeholder="https://example.com/logo.png"
+                    required
+                >
             </div>
 
             <div class="brand-logo-preview">
                 <img id="editBrandLogoPreview" alt="Updated brand logo preview">
+
                 <span id="editBrandPreviewPlaceholder">
                     <i class="fa-regular fa-image"></i> Logo preview
                 </span>
             </div>
 
             <div class="brand-modal-actions">
-                <button type="button" class="cancel-brand-btn" data-close-modal="editBrandModal">Cancel</button>
-                <button type="submit" class="save-brand-btn">Save Changes</button>
+
+                <button
+                    type="button"
+                    class="cancel-brand-btn"
+                    data-close-modal="editBrandModal"
+                >
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-brand-btn">
+                    Save Changes
+                </button>
+
             </div>
+
         </form>
     </div>
 </div>
 
+
 <script>
 (() => {
+
+    // =====================================
+    // DOM ELEMENTS
+    // =====================================
+
     const addModal = document.getElementById("addBrandModal");
     const editModal = document.getElementById("editBrandModal");
+
     const addForm = document.getElementById("addBrandForm");
     const editForm = document.getElementById("editBrandForm");
 
+    const searchInput = document.getElementById("brandSearchInput");
+
+    const tableBody = document.getElementById("brandsTableBody");
+
+    const paginationContainer =
+        document.getElementById("brandsPagination");
+
+    const resultInfo =
+        document.getElementById("brandsResultInfo");
+
+
+    // =====================================
+    // CURRENT PAGE DATA
+    // =====================================
+
+    let currentPage = <%= Number(currentPage) || 1 %>;
+
+    let totalPages = <%= Number(totalPages) || 1 %>;
+
+    let searchTimeout = null;
+
+    let activeRequest = null;
+
+
+    // =====================================
+    // MESSAGE
+    // =====================================
+
     function showMessage(type, message) {
-        Swal.fire({
+
+        return Swal.fire({
             icon: type,
             title: type === "success" ? "Success" : "Notice",
             text: message
         });
     }
 
+
+    // =====================================
+    // ESCAPE HTML
+    // =====================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            };
+
+            return entities[character];
+        });
+    }
+
+
+    // =====================================
+    // SAFE IMAGE URL
+    // =====================================
+
+    function safeImageURL(value) {
+
+        try {
+
+            const url = new URL(value);
+
+            if (
+                url.protocol === "https:" ||
+                url.protocol === "http:"
+            ) {
+                return url.href;
+            }
+
+            return "";
+
+        } catch {
+            return "";
+        }
+    }
+
+
+    // =====================================
+    // MODAL FUNCTIONS
+    // =====================================
+
     function openModal(modal) {
+
         modal.classList.add("show");
+
         document.body.style.overflow = "hidden";
     }
 
+
     function closeModal(modal) {
+
         modal.classList.remove("show");
 
         if (!document.querySelector(".brand-modal-overlay.show")) {
@@ -355,186 +688,794 @@
         }
     }
 
+
+    // =====================================
+    // IMAGE PREVIEW
+    // =====================================
+
     function resetPreview(imageId, placeholderId) {
+
         const image = document.getElementById(imageId);
+
         image.removeAttribute("src");
+
         image.style.display = "none";
+
         document.getElementById(placeholderId).style.display = "flex";
     }
 
+
     function setupPreview(inputId, imageId, placeholderId) {
+
         const input = document.getElementById(inputId);
+
         const image = document.getElementById(imageId);
+
         const placeholder = document.getElementById(placeholderId);
 
         input.addEventListener("input", () => {
-            const value = input.value.trim();
+
+            const value = safeImageURL(input.value.trim());
+
             image.style.display = "none";
+
             placeholder.style.display = "flex";
 
             if (!value) return;
 
             image.onload = () => {
+
                 image.style.display = "block";
+
                 placeholder.style.display = "none";
             };
 
-            image.onerror = () => resetPreview(imageId, placeholderId);
+            image.onerror = () => {
+
+                resetPreview(imageId, placeholderId);
+            };
+
             image.src = value;
         });
     }
 
+
+    // =====================================
+    // API REQUEST
+    // =====================================
+
     async function sendRequest(url, method, body) {
+
         const options = {
             method,
-            headers: { "Content-Type": "application/json" }
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
         };
 
-        if (body) options.body = JSON.stringify(body);
+        if (body) {
+            options.body = JSON.stringify(body);
+        }
 
         const response = await fetch(url, options);
+
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "Request failed");
+
+            throw new Error(
+                data.message || "Request failed"
+            );
         }
 
         return data;
     }
 
+
+    // =====================================
+    // RENDER BRAND ROW
+    // =====================================
+
+    function renderBrandRow(brand) {
+
+        const id = escapeHTML(brand._id);
+
+        const name = escapeHTML(brand.name);
+
+        const logo = safeImageURL(brand.logo);
+
+        const productCount = Number(brand.productCount) || 0;
+
+        const isActive = Boolean(brand.isActive);
+
+        const firstLetter = escapeHTML(
+            String(brand.name || "B").charAt(0).toUpperCase()
+        );
+
+        return `
+            <tr data-brand-id="${id}">
+
+                <td>
+                    <div class="brand-logo-box">
+
+                        ${
+                            logo
+                                ? `
+                                    <img
+                                        src="${escapeHTML(logo)}"
+                                        alt="${name} logo"
+                                        class="brand-logo"
+                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    >
+                                `
+                                : ""
+                        }
+
+                        <span
+                            class="brand-logo-fallback"
+                            style="display:${logo ? "none" : "flex"}"
+                        >
+                            ${firstLetter}
+                        </span>
+
+                    </div>
+                </td>
+
+                <td>
+                    <span class="brand-name">
+                        ${name}
+                    </span>
+                </td>
+
+                <td>
+                    <strong class="product-count">
+                        ${productCount} products
+                    </strong>
+                </td>
+
+                <td>
+                    <div class="brand-status">
+
+                        <label class="status-switch">
+
+                            <input
+                                type="checkbox"
+                                class="brand-status-toggle"
+                                data-id="${id}"
+                                ${isActive ? "checked" : ""}
+                                aria-label="Toggle ${name} status"
+                            >
+
+                            <span class="status-slider"></span>
+
+                        </label>
+
+                        <span class="status-text ${isActive ? "active" : "inactive"}">
+                            ${isActive ? "Active" : "Inactive"}
+                        </span>
+
+                    </div>
+                </td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="edit-brand-btn"
+                        data-id="${id}"
+                        data-name="${name}"
+                        data-logo="${escapeHTML(brand.logo || "")}"
+                        aria-label="Edit ${name}"
+                        title="Edit brand"
+                    >
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                </td>
+
+            </tr>
+        `;
+    }
+
+
+    // =====================================
+    // RENDER EMPTY ROW
+    // =====================================
+
+    function renderEmptyRow() {
+
+        return `
+            <tr>
+                <td colspan="5" class="empty-brands">
+
+                    <div class="brands-empty-state">
+
+                        <i class="fa-solid fa-tags"></i>
+
+                        <h3>No brands found</h3>
+
+                        <p>
+                            Try another brand name or add a new brand.
+                        </p>
+
+                    </div>
+
+                </td>
+            </tr>
+        `;
+    }
+
+
+    // =====================================
+    // RENDER PAGINATION
+    // =====================================
+
+    function renderPagination() {
+
+        paginationContainer.innerHTML = "";
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        // PREVIOUS BUTTON
+        const previousButton = document.createElement("button");
+
+        previousButton.type = "button";
+
+        previousButton.textContent = "Previous";
+
+        previousButton.disabled = currentPage <= 1;
+
+        previousButton.dataset.page = currentPage - 1;
+
+        paginationContainer.appendChild(previousButton);
+
+
+        // PAGE NUMBERS
+        for (let page = 1; page <= totalPages; page++) {
+
+            const pageButton = document.createElement("button");
+
+            pageButton.type = "button";
+
+            pageButton.textContent = page;
+
+            pageButton.dataset.page = page;
+
+            if (page === currentPage) {
+
+                pageButton.classList.add("active");
+
+                pageButton.setAttribute("aria-current", "page");
+            }
+
+            paginationContainer.appendChild(pageButton);
+        }
+
+
+        // NEXT BUTTON
+        const nextButton = document.createElement("button");
+
+        nextButton.type = "button";
+
+        nextButton.textContent = "Next";
+
+        nextButton.disabled = currentPage >= totalPages;
+
+        nextButton.dataset.page = currentPage + 1;
+
+        paginationContainer.appendChild(nextButton);
+
+
+        const pageInfo = document.createElement("span");
+
+        pageInfo.className = "brands-pagination-info";
+
+        pageInfo.textContent =
+            `Page ${currentPage} of ${totalPages}`;
+
+        paginationContainer.appendChild(pageInfo);
+    }
+
+
+    // =====================================
+    // UPDATE URL
+    // =====================================
+
+    function updateURL() {
+
+        const params = new URLSearchParams();
+
+        if (searchInput.value.trim()) {
+
+            params.set("search", searchInput.value.trim());
+        }
+
+        params.set("page", currentPage);
+
+        const queryString = params.toString();
+
+        const newURL = queryString
+            ? `/admin/brands?${queryString}`
+            : "/admin/brands";
+
+        window.history.replaceState({}, "", newURL);
+    }
+
+
+    // =====================================
+    // LOAD BRANDS USING AJAX
+    // =====================================
+
+    async function loadBrands(page = 1) {
+
+        if (activeRequest) {
+            activeRequest.abort();
+        }
+
+        activeRequest = new AbortController();
+
+        const search = searchInput.value.trim();
+
+        const params = new URLSearchParams();
+
+        params.set("search", search);
+
+        params.set("page", page);
+
+        const url = `/admin/brands?${params.toString()}`;
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    <div class="brands-loading">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        Loading brands...
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        try {
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                signal: activeRequest.signal
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.message || "Unable to load brands"
+                );
+            }
+
+            currentPage = data.currentPage;
+
+            totalPages = data.totalPages;
+
+            // RENDER TABLE
+            if (data.brands.length > 0) {
+
+                tableBody.innerHTML = data.brands
+                    .map(brand => renderBrandRow(brand))
+                    .join("");
+
+            } else {
+
+                tableBody.innerHTML = renderEmptyRow();
+            }
+
+
+            // UPDATE RESULT COUNT
+            resultInfo.textContent =
+                `Showing ${data.brands.length} of ${data.totalBrands} brands`;
+
+
+            // UPDATE PAGINATION
+            renderPagination();
+
+
+            // UPDATE BROWSER URL
+            updateURL();
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error("LOAD BRANDS ERROR:", error);
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty-brands">
+                        Unable to load brands. Please try again.
+                    </td>
+                </tr>
+            `;
+
+            showMessage("error", error.message);
+
+        } finally {
+
+            activeRequest = null;
+        }
+    }
+
+
+    // =====================================
+    // SEARCH BRAND
+    // =====================================
+
+    searchInput.addEventListener("input", () => {
+
+        clearTimeout(searchTimeout);
+
+        searchTimeout = setTimeout(() => {
+
+            loadBrands(1);
+
+        }, 400);
+    });
+
+
+    // =====================================
+    // PAGINATION CLICK
+    // =====================================
+
+    paginationContainer.addEventListener("click", event => {
+
+        const button = event.target.closest("button[data-page]");
+
+        if (!button || button.disabled) {
+            return;
+        }
+
+        const page = Number(button.dataset.page);
+
+        if (
+            !Number.isInteger(page) ||
+            page < 1 ||
+            page > totalPages
+        ) {
+            return;
+        }
+
+        loadBrands(page);
+    });
+
+
+    // =====================================
+    // OPEN ADD BRAND MODAL
+    // =====================================
+
     document.getElementById("openAddBrand").addEventListener("click", () => {
+
         addForm.reset();
-        resetPreview("newBrandLogoPreview", "newBrandPreviewPlaceholder");
+
+        resetPreview(
+            "newBrandLogoPreview",
+            "newBrandPreviewPlaceholder"
+        );
+
         openModal(addModal);
     });
 
+
+    // =====================================
+    // CLOSE MODALS
+    // =====================================
+
     document.querySelectorAll("[data-close-modal]").forEach(button => {
+
         button.addEventListener("click", () => {
-            const modal = document.getElementById(button.dataset.closeModal);
-            if (modal) closeModal(modal);
-        });
-    });
 
-    [addModal, editModal].forEach(modal => {
-        modal.addEventListener("click", event => {
-            if (event.target === modal) closeModal(modal);
-        });
-    });
+            const modal = document.getElementById(
+                button.dataset.closeModal
+            );
 
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            [addModal, editModal].forEach(modal => {
-                if (modal.classList.contains("show")) closeModal(modal);
-            });
-        }
-    });
-
-    setupPreview("newBrandLogo", "newBrandLogoPreview", "newBrandPreviewPlaceholder");
-    setupPreview("editBrandLogo", "editBrandLogoPreview", "editBrandPreviewPlaceholder");
-
-    addForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const button = addForm.querySelector('[type="submit"]');
-        button.disabled = true;
-
-        try {
-            await sendRequest("/admin/brands/add", "POST", {
-                name: document.getElementById("newBrandName").value.trim(),
-                logo: document.getElementById("newBrandLogo").value.trim()
-            });
-
-            closeModal(addModal);
-            await showMessage("success", "Brand added successfully.");
-            window.location.reload();
-        } catch (error) {
-            showMessage("error", error.message);
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-    document.querySelectorAll(".edit-brand-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            document.getElementById("editBrandId").value = button.dataset.id;
-            document.getElementById("editBrandName").value = button.dataset.name;
-            document.getElementById("editBrandLogo").value = button.dataset.logo;
-
-            const image = document.getElementById("editBrandLogoPreview");
-            const placeholder = document.getElementById("editBrandPreviewPlaceholder");
-
-            image.onload = () => {
-                image.style.display = "block";
-                placeholder.style.display = "none";
-            };
-
-            image.onerror = () => resetPreview("editBrandLogoPreview", "editBrandPreviewPlaceholder");
-            image.src = button.dataset.logo;
-
-            openModal(editModal);
-        });
-    });
-
-    editForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const button = editForm.querySelector('[type="submit"]');
-        button.disabled = true;
-
-        try {
-            const id = document.getElementById("editBrandId").value;
-
-            await sendRequest(`/admin/brands/edit/${encodeURIComponent(id)}`, "PATCH", {
-                name: document.getElementById("editBrandName").value.trim(),
-                logo: document.getElementById("editBrandLogo").value.trim()
-            });
-
-            closeModal(editModal);
-            await showMessage("success", "Brand updated successfully.");
-            window.location.reload();
-        } catch (error) {
-            showMessage("error", error.message);
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-    document.querySelectorAll(".brand-status-toggle").forEach(toggle => {
-        toggle.addEventListener("change", async () => {
-            const previousState = !toggle.checked;
-            toggle.disabled = true;
-
-            try {
-                const data = await sendRequest(
-                    `/admin/brands/toggle-status/${encodeURIComponent(toggle.dataset.id)}`,
-                    "PATCH"
-                );
-
-                const row = toggle.closest("tr");
-                const statusText = row.querySelector(".status-text");
-
-                statusText.textContent = data.isActive ? "Active" : "Inactive";
-                statusText.classList.toggle("active", data.isActive);
-                statusText.classList.toggle("inactive", !data.isActive);
-            } catch (error) {
-                toggle.checked = previousState;
-                showMessage("error", error.message);
-            } finally {
-                toggle.disabled = false;
+            if (modal) {
+                closeModal(modal);
             }
         });
     });
 
-    document.querySelectorAll(".dropdown-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            const menu = button.nextElementSibling;
-            if (menu) menu.classList.toggle("show");
+
+    [addModal, editModal].forEach(modal => {
+
+        modal.addEventListener("click", event => {
+
+            if (event.target === modal) {
+                closeModal(modal);
+            }
         });
     });
+
+
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+
+            [addModal, editModal].forEach(modal => {
+
+                if (modal.classList.contains("show")) {
+                    closeModal(modal);
+                }
+            });
+        }
+    });
+
+
+    // =====================================
+    // IMAGE PREVIEW SETUP
+    // =====================================
+
+    setupPreview(
+        "newBrandLogo",
+        "newBrandLogoPreview",
+        "newBrandPreviewPlaceholder"
+    );
+
+    setupPreview(
+        "editBrandLogo",
+        "editBrandLogoPreview",
+        "editBrandPreviewPlaceholder"
+    );
+
+
+    // =====================================
+    // ADD BRAND
+    // =====================================
+
+    addForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const button = addForm.querySelector('[type="submit"]');
+
+        button.disabled = true;
+
+        try {
+
+            await sendRequest(
+                "/admin/brands/add",
+                "POST",
+                {
+                    name: document.getElementById("newBrandName").value.trim(),
+
+                    logo: document.getElementById("newBrandLogo").value.trim()
+                }
+            );
+
+            closeModal(addModal);
+
+            addForm.reset();
+
+            resetPreview(
+                "newBrandLogoPreview",
+                "newBrandPreviewPlaceholder"
+            );
+
+            await showMessage(
+                "success",
+                "Brand added successfully."
+            );
+
+            // SHOW THE NEW BRAND FROM THE FIRST PAGE
+            searchInput.value = "";
+
+            await loadBrands(1);
+
+        } catch (error) {
+
+            showMessage("error", error.message);
+
+        } finally {
+
+            button.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // OPEN EDIT BRAND MODAL
+    // =====================================
+
+    document.addEventListener("click", event => {
+
+        const button = event.target.closest(".edit-brand-btn");
+
+        if (!button) {
+            return;
+        }
+
+        document.getElementById("editBrandId").value =
+            button.dataset.id;
+
+        document.getElementById("editBrandName").value =
+            button.dataset.name;
+
+        document.getElementById("editBrandLogo").value =
+            button.dataset.logo;
+
+        const image = document.getElementById("editBrandLogoPreview");
+
+        const placeholder = document.getElementById(
+            "editBrandPreviewPlaceholder"
+        );
+
+        image.style.display = "none";
+
+        placeholder.style.display = "flex";
+
+        const logoURL = safeImageURL(button.dataset.logo);
+
+        if (logoURL) {
+
+            image.onload = () => {
+
+                image.style.display = "block";
+
+                placeholder.style.display = "none";
+            };
+
+            image.onerror = () => {
+
+                resetPreview(
+                    "editBrandLogoPreview",
+                    "editBrandPreviewPlaceholder"
+                );
+            };
+
+            image.src = logoURL;
+
+        } else {
+
+            resetPreview(
+                "editBrandLogoPreview",
+                "editBrandPreviewPlaceholder"
+            );
+        }
+
+        openModal(editModal);
+    });
+
+
+    // =====================================
+    // EDIT BRAND
+    // =====================================
+
+    editForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const button = editForm.querySelector('[type="submit"]');
+
+        button.disabled = true;
+
+        try {
+
+            const id = document.getElementById("editBrandId").value;
+
+            await sendRequest(
+                `/admin/brands/edit/${encodeURIComponent(id)}`,
+                "PATCH",
+                {
+                    name: document.getElementById("editBrandName").value.trim(),
+
+                    logo: document.getElementById("editBrandLogo").value.trim()
+                }
+            );
+
+            closeModal(editModal);
+
+            await showMessage(
+                "success",
+                "Brand updated successfully."
+            );
+
+            // REFRESH CURRENT SEARCH AND PAGE
+            await loadBrands(currentPage);
+
+        } catch (error) {
+
+            showMessage("error", error.message);
+
+        } finally {
+
+            button.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // TOGGLE BRAND STATUS
+    // =====================================
+
+    tableBody.addEventListener("change", async event => {
+
+        const toggle = event.target.closest(".brand-status-toggle");
+
+        if (!toggle) {
+            return;
+        }
+
+        const previousState = !toggle.checked;
+
+        toggle.disabled = true;
+
+        try {
+
+            const data = await sendRequest(
+                `/admin/brands/toggle-status/${encodeURIComponent(toggle.dataset.id)}`,
+                "PATCH"
+            );
+
+            const row = toggle.closest("tr");
+
+            const statusText = row.querySelector(".status-text");
+
+            statusText.textContent =
+                data.isActive ? "Active" : "Inactive";
+
+            statusText.classList.toggle(
+                "active",
+                data.isActive
+            );
+
+            statusText.classList.toggle(
+                "inactive",
+                !data.isActive
+            );
+
+        } catch (error) {
+
+            toggle.checked = previousState;
+
+            showMessage("error", error.message);
+
+        } finally {
+
+            toggle.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // SIDEBAR DROPDOWN
+    // =====================================
+
+    document.querySelectorAll(".dropdown-btn").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const menu = button.nextElementSibling;
+
+            if (menu) {
+                menu.classList.toggle("show");
+            }
+        });
+    });
+
+
+    // =====================================
+    // INITIAL PAGINATION
+    // =====================================
+
+    renderPagination();
+
 })();
 </script>
 
+
 <% if (typeof message !== "undefined" && message) { %>
+
 <script>
     Swal.fire({
         icon: "error",
@@ -542,6 +1483,7 @@
         text: <%- JSON.stringify(message) %>
     });
 </script>
+
 <% } %>
 
 </body>
