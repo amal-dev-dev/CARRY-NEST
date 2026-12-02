@@ -1,5 +1,5 @@
 import express from 'express';
-import passport from '../../../CARRY_NEST/Config/passport.js';
+import passport from '../../Config/passport.js';
 
 const router = express.Router();
 
