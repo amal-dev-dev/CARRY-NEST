@@ -1,4 +1,5 @@
 import couponService from "../../Service/admin/couponService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // Check whether the request expects JSON
 const wantsJSON = (req) => {
@@ -11,12 +12,37 @@ const loadCoupons = async (req, res) => {
     try {
         const {
             couponPage = 1,
-            offerPage = 1
+            offerPage = 1,
+            couponSearch = "",
+            couponSort = "newest",
+            offerSearch = "",
+            offerSort = "newest"
         } = req.query;
 
         const data = await couponService.getCouponsPageData(
             couponPage,
-            offerPage
+            offerPage,
+            {
+                couponSearch:
+                    typeof couponSearch === "string"
+                        ? couponSearch.trim()
+                        : "",
+
+                couponSort:
+                    typeof couponSort === "string"
+                        ? couponSort
+                        : "newest",
+
+                offerSearch:
+                    typeof offerSearch === "string"
+                        ? offerSearch.trim()
+                        : "",
+
+                offerSort:
+                    typeof offerSort === "string"
+                        ? offerSort
+                        : "newest"
+            }
         );
 
         // AJAX request
@@ -34,7 +60,7 @@ const loadCoupons = async (req, res) => {
         console.error("LOAD COUPONS ERROR:", error);
 
         if (wantsJSON(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load promotions"
             });
@@ -43,6 +69,7 @@ const loadCoupons = async (req, res) => {
         return res.redirect("/admin/pageerror");
     }
 };
+
 
 
 // LOAD ADD COUPON PAGE
@@ -150,13 +177,17 @@ const toggleCouponStatus = async (req, res) => {
 
         const result = await couponService.toggleCouponStatus(id);
 
-        if (!result.success) {
-            if (wantsJSON(req)) {
-                return res.status(result.notFound ? 404 : 400).json({
-                    success: false,
-                    message: result.message
-                });
-            }
+            if (!result.success) {
+                if (wantsJSON(req)) {
+                    return res.status(
+                        result.notFound
+                            ? HTTP_STATUS.NOT_FOUND
+                            : HTTP_STATUS.BAD_REQUEST
+                    ).json({
+                        success: false,
+                        message: result.message
+                    });
+                }
 
             req.session.message = result.message;
             return res.redirect("/admin/coupons");
@@ -181,7 +212,7 @@ const toggleCouponStatus = async (req, res) => {
         console.error("TOGGLE COUPON STATUS ERROR:", error);
 
         if (wantsJSON(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to update coupon status"
             });
@@ -202,7 +233,11 @@ const deleteCoupon = async (req, res) => {
 
         if (!result.success) {
             if (wantsJSON(req)) {
-                return res.status(result.notFound ? 404 : 400).json({
+                return res.status(
+                    result.notFound
+                        ? HTTP_STATUS.NOT_FOUND
+                        : HTTP_STATUS.BAD_REQUEST
+                ).json({
                     success: false,
                     message: result.message
                 });
@@ -226,7 +261,7 @@ const deleteCoupon = async (req, res) => {
         console.error("DELETE COUPON ERROR:", error);
 
         if (wantsJSON(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to delete coupon"
             });

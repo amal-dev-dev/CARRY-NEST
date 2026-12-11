@@ -27,6 +27,11 @@ router.post('/logout', userAuth.logout);
 router.get('/signup', isLoggedIn, userAuth.loadSignup);
 router.post('/signup', userAuth.signup);
 
+// TERMS AND PRIVACY POLICY
+router.get("/terms", userAuth.loadTerms);
+router.get("/privacy-policy", userAuth.loadPrivacyPolicy);
+router.get("/return-policy", userAuth.loadReturnPolicy);
+
 router.get('/home', userAuth.loadHome);
 
 router.get('/signup-otp', userAuth.loadVerifyOTP);
@@ -73,6 +78,8 @@ router.post('/profile/edit', requireAuth, (req, res, next) => {
     },
     profileController.updateProfile
 );
+
+router.get("/profile/image", requireAuth, profileController.loadProfileImage);
 
 // EMAIL UPDATE OTP
 router.get("/change-email", profileController.loadEmailChangePage);
@@ -125,6 +132,9 @@ router.post("/placeOrder", requireAuth, checkoutController.orderPlaced);
 //payment
 router.post("/create-razorpay-order", requireAuth, paymentController.createRazorpayOrder);
 router.post("/verify-razorpay-payment", requireAuth, paymentController.verifyRazorpayPayment);
+router.post("/create-partial-wallet-payment", requireAuth, paymentController.createPartialWalletPayment);
+router.post("/verify-partial-wallet-payment", requireAuth, paymentController.verifyPartialWalletPayment);
+router.post("/fail-partial-wallet-payment", requireAuth, paymentController.failPartialWalletPayment);
 router.get("/payment-failed", requireAuth, paymentController.loadPaymentFailed);
 router.post("/create-failed-payment-order", requireAuth, paymentController.createFailedPaymentOrder);
 router.post("/retry-payment/:orderId", requireAuth, paymentController.retryPayment);
@@ -154,6 +164,8 @@ router.post("/remove-coupon", requireAuth, checkoutController.removeCoupon);
 router.get("/wallet", requireAuth, walletController.loadWallet);
 router.post("/create-wallet-payment", requireAuth, walletController.createWalletPayment);
 router.post("/verify-wallet-payment", requireAuth, walletController.verifyWalletPayment);
+router.post("/failed-wallet-payment", requireAuth, walletController.failedWalletPayment);
+router.post("/retry-wallet-payment", requireAuth, walletController.retryWalletPayment);
 
 //REFERRAL
 router.get("/referral", requireAuth, referralController.loadReferral);

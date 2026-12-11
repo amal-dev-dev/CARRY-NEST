@@ -34,7 +34,9 @@
                 <div class="avatar-wrapper">
 
                     <img
-                        src="<%= user.profileImage || ('https://ui-avatars.com/api/?name=' + user.name) %>"
+                        src="<%= user.profileImage
+                            ? '/user/profile/image'
+                            : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name) %>"
                         alt="Profile"
                         class="profile-img"
                         id="previewImage"

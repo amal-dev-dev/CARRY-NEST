@@ -353,80 +353,97 @@
 
 </section>
 
+
 <section class="reviews-section">
 
     <h2>
-
         Customer Reviews
-
     </h2>
 
-    <% if(reviews.length > 0){ %>
+    <div class="reviews-controls">
+        <label for="reviewsSort">Sort by:</label>
 
-        <% reviews.forEach(review=>{ %>
+        <select id="reviewsSort">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Rating</option>
+            <option value="lowest">Lowest Rating</option>
+        </select>
+    </div>
 
-            <div class="review-card">
+    <% if (reviews.length > 0) { %>
 
-                <h4>
-                    <%= review.userId?.name || "User" %>
-                </h4>
+        <div id="reviewsList">
 
-                <div class="stars">
+            <% reviews.forEach(review => { %>
 
-                    <% for(let i=1;i<=5;i++){ %>
+                <div
+                    class="review-card"
+                    data-rating="<%= review.rating %>"
+                    data-date="<%= new Date(review.createdAt).getTime() %>"
+                >
 
-                        <% if(i <= review.rating){ %>
-                            ★
-                        <% } else { %>
-                            ☆
+                    <h4>
+                        <%= review.userId?.name || "User" %>
+                    </h4>
+
+                    <div class="stars">
+
+                        <% for (let i = 1; i <= 5; i++) { %>
+
+                            <% if (i <= review.rating) { %>
+                                ★
+                            <% } else { %>
+                                ☆
+                            <% } %>
+
                         <% } %>
-
-                    <% } %>
-
-                </div>
-
-                <p>
-                    <%= review.comment %>
-                </p>
-
-                <!-- Review Images -->
-
-                <% if(review.image && review.image.length > 0){ %>
-
-                    <div class="review-images">
-
-                        <% review.image.forEach(img => { %>
-
-                            <img
-                                src="<%= img %>"
-                                alt="Review Image"
-                            >
-
-                        <% }) %>
 
                     </div>
 
-                <% } %>
+                    <p>
+                        <%= review.comment %>
+                    </p>
 
-                <small>
-                    <%= review.createdAt.toDateString() %>
-                </small>
+                    <!-- Review Images -->
 
-            </div>
+                    <% if (review.image && review.image.length > 0) { %>
 
-        <% }) %>
+                        <div class="review-images">
+
+                            <% review.image.forEach(img => { %>
+
+                                <img
+                                    src="<%= img %>"
+                                    alt="Review Image"
+                                >
+
+                            <% }) %>
+
+                        </div>
+
+                    <% } %>
+
+                    <small>
+                        <%= review.createdAt.toDateString() %>
+                    </small>
+
+                </div>
+
+            <% }) %>
+
+        </div>
 
     <% } else { %>
 
         <p>
-
             No reviews yet.
-
         </p>
 
     <% } %>
 
 </section>
+
 
 <!-- FOOTER -->
 
@@ -886,7 +903,58 @@ function updateNavbarCounts({ cartCount, wishlistCount } = {}) {
     }
 }
 
+// =====================================
+// REVIEW SORTING
+// =====================================
 
+const reviewsSort = document.getElementById("reviewsSort");
+const reviewsList = document.getElementById("reviewsList");
+
+if (reviewsSort && reviewsList) {
+
+    reviewsSort.addEventListener("change", function () {
+
+        const reviewCards = Array.from(
+            reviewsList.querySelectorAll(".review-card")
+        );
+
+        const sortType = this.value;
+
+        reviewCards.sort((a, b) => {
+
+            const ratingA = Number(a.dataset.rating);
+            const ratingB = Number(b.dataset.rating);
+
+            const dateA = Number(a.dataset.date);
+            const dateB = Number(b.dataset.date);
+
+            switch (sortType) {
+
+                case "newest":
+                    return dateB - dateA;
+
+                case "oldest":
+                    return dateA - dateB;
+
+                case "highest":
+                    return ratingB - ratingA;
+
+                case "lowest":
+                    return ratingA - ratingB;
+
+                default:
+                    return 0;
+            }
+
+        });
+
+        reviewCards.forEach(card => {
+            reviewsList.appendChild(card);
+        });
+
+    });
+
+}
 
 </script>
 

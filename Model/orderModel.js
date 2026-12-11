@@ -132,6 +132,22 @@
             default: 0
         },
 
+        appliedOffer: {
+            offerType: {
+                type: String,
+                enum: ["product", "category"],
+                default: null
+            },
+            title: {
+                type: String,
+                default: ""
+            },
+            discountPercentage: {
+                type: Number,
+                default: 0
+            }
+        },
+
         deliveryFee: {
             type: Number,
             default: 0
@@ -145,6 +161,17 @@
         totalAmount: {
             type: Number,
             required: true
+        },
+
+        walletAmount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
+        walletRefunded: {
+            type: Boolean,
+            default: false
         },
 
         paymentMethod: {

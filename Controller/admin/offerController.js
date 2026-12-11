@@ -1,5 +1,6 @@
 
 import offerService from "../../Service/admin/offerService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // =========================================
 // 1. LOAD OFFERS
@@ -26,13 +27,13 @@ const loadOffers = async (req, res) => {
         console.error("Load offers error:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load offers"
             });
         }
 
-        return res.status(500).send("Unable to load offers.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load offers.");
     }
 };
 
@@ -54,7 +55,7 @@ const loadAddOffer = async (req, res) => {
     } catch (error) {
         console.error("Load add offer error:", error);
 
-        return res.status(500).send(
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
             "Unable to load the add offer page."
         );
     }
@@ -69,7 +70,7 @@ const addOffer = async (req, res) => {
         const result = await offerService.createOffer(req.body);
 
         if (!result.success) {
-            return res.status(400).render("admin/add-offer", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/add-offer", {
                 products: result.products,
                 categories: result.categories,
                 error: result.message,
@@ -83,14 +84,14 @@ const addOffer = async (req, res) => {
         console.error("Add offer error:", error);
 
         if (error.name === "ValidationError") {
-            return res.status(400).send(
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(
                 Object.values(error.errors)
                     .map(item => item.message)
                     .join(", ")
             );
         }
 
-        return res.status(500).send("Unable to save offer.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to save offer.");
     }
 };
 
@@ -135,7 +136,7 @@ const editOffer = async (req, res) => {
         }
 
         if (!result.success) {
-            return res.status(400).render("admin/edit-offer", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/edit-offer", {
                 offer: result.offer,
                 products: result.products,
                 categories: result.categories,
@@ -150,14 +151,14 @@ const editOffer = async (req, res) => {
         console.error("Error updating offer:", error);
 
         if (error.name === "ValidationError") {
-            return res.status(400).send(
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(
                 Object.values(error.errors)
                     .map(item => item.message)
                     .join(", ")
             );
         }
 
-        return res.status(500).send("Unable to update offer.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to update offer.");
     }
 };
 
@@ -173,7 +174,7 @@ const toggleOfferStatus = async (req, res) => {
 
         if (!result.success) {
             if (req.headers.accept?.includes("application/json")) {
-                return res.status(404).json({
+                return res.status(HTTP_STATUS.NOT_FOUND).json({
                     success: false,
                     message: "Offer not found or unable to update"
                 });
@@ -198,7 +199,7 @@ const toggleOfferStatus = async (req, res) => {
         console.error("Toggle offer status error:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to update offer status"
             });
@@ -206,7 +207,7 @@ const toggleOfferStatus = async (req, res) => {
 
         return res.redirect("/admin/coupons");
     }
-};;
+};
 
 // =========================================
 // 7. DELETE OFFER
@@ -220,7 +221,7 @@ const deleteOffer = async (req, res) => {
 
         if (!result.success) {
             if (req.headers.accept?.includes("application/json")) {
-                return res.status(404).json({
+                return res.status(HTTP_STATUS.NOT_FOUND).json({
                     success: false,
                     message: "Offer not found or unable to delete"
                 });
@@ -242,7 +243,7 @@ const deleteOffer = async (req, res) => {
         console.error("Delete offer error:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to delete offer"
             });

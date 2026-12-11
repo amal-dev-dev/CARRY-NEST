@@ -1,5 +1,5 @@
 import productService from "../../Service/user/productService.js";
-
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const loadProducts = async (req, res) => {
@@ -52,7 +52,7 @@ const loadProducts = async (req, res) => {
 
     } catch (error) {
         console.log("LOAD PRODUCTS ERROR:", error);
-        return res.status(500).send("Unable to load products");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load products");
     }
 };
 

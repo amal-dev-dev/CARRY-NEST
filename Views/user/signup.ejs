@@ -65,16 +65,45 @@
                 </div>
             </div>
 
-            <div class="input-group">
-                <label>Referral Code</label>
-                <input type="hidden" name="referralCode" value="<%= referralCode || '' %>">
+            <div class="input-group referral-section">
+
+                <a href="#" id="toggleReferral">
+                    Have a referral code?
+                </a>
+
+                <div id="referralInputWrapper" style="display: none;">
+
+                    <label for="referralCode">Referral Code</label>
+
+                    <input
+                        type="text"
+                        name="referralCode"
+                        id="referralCode"
+                        placeholder="Enter referral code"
+                        value="<%= referralCode || '' %>"
+                    >
+
+                </div>
+
             </div>
 
-            <!-- Terms -->
-            <div class="form-options">
+
+            <!-- TERMS AND PRIVACY POLICY -->
+            <div class="form-options terms-options">
                 <label>
-                    <input type="checkbox" name="terms" id="terms">
-                    I agree to privacy policy & terms
+                    <input type="checkbox" name="termsAccepted"
+                        value="true" id="termsAccepted" required>
+
+                    I agree to the
+                    <a href="/user/terms">Terms of Service</a>
+                </label>
+
+                <label>
+                    <input type="checkbox" name="privacyPolicyAccepted"
+                        value="true" id="privacyPolicyAccepted" required>
+
+                    I have read and acknowledge the
+                    <a href="/user/privacy-policy">Privacy Policy</a>
                 </label>
             </div>
 
@@ -195,9 +224,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const email = signupForm.querySelector('[name="email"]').value.trim();
         const phone = signupForm.querySelector('[name="phone"]').value.trim();
         const password = signupForm.querySelector('[name="password"]').value;
-        const confirmPassword =
-            signupForm.querySelector('[name="confirmPassword"]').value;
-        const terms = signupForm.querySelector('[name="terms"]').checked;
+        const confirmPassword = signupForm.querySelector('[name="confirmPassword"]').value;
+        const termsAccepted = signupForm.querySelector('[name="termsAccepted"]').checked;
+        const privacyPolicyAccepted = signupForm.querySelector('[name="privacyPolicyAccepted"]').checked;
 
         let errorTitle = "";
         let errorMessage = "";
@@ -223,9 +252,10 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (password !== confirmPassword) {
             errorTitle = "Password Mismatch";
             errorMessage = "Passwords do not match.";
-        } else if (!terms) {
-            errorTitle = "Terms Required";
-            errorMessage = "Please agree to the privacy policy and terms.";
+        } else if (!termsAccepted || !privacyPolicyAccepted) {
+            errorTitle = "Acceptance Required";
+            errorMessage =
+                "Please accept both Terms of Service and Privacy Policy.";
         }
 
         if (errorMessage) {
@@ -252,6 +282,36 @@ document.addEventListener("DOMContentLoaded", () => {
             icon.classList.toggle("fa-eye");
             icon.classList.toggle("fa-eye-slash");
         });
+    });
+
+    // SHOW / HIDE REFERRAL CODE
+    const toggleReferral = document.getElementById("toggleReferral");
+    const referralInputWrapper = document.getElementById("referralInputWrapper");
+    const referralInput = document.getElementById("referralCode");
+
+    // Automatically show field if referral code comes from URL
+    if (referralInput.value.trim()) {
+        referralInputWrapper.style.display = "block";
+        toggleReferral.textContent = "Hide referral code";
+    }
+
+    toggleReferral.addEventListener("click", (e) => {
+
+        e.preventDefault();
+
+        const isHidden =
+            referralInputWrapper.style.display === "none";
+
+        referralInputWrapper.style.display =
+            isHidden ? "block" : "none";
+
+        toggleReferral.textContent =
+            isHidden ? "Hide referral code" : "Have a referral code?";
+
+        if (!isHidden) {
+            referralInput.value = "";
+        }
+
     });
 
 });

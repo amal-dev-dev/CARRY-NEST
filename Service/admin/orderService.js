@@ -88,6 +88,105 @@ import referralService from "./referralService.js";
             .populate("products.productId");
     };
 
+    const calculateAdminOrderSummary = (order) => {
+
+        // Exclude cancelled and returned products
+        const activeProducts = order.products.filter(
+            item => !["cancelled", "returned"].includes(item.status)
+        );
+
+        // Remaining original subtotal
+        const subtotal = activeProducts.reduce(
+            (sum, item) =>
+                sum + item.regularPrice * item.quantity,
+            0
+        );
+
+        // Remaining product discount
+        const productDiscount = activeProducts.reduce(
+            (sum, item) =>
+                sum + item.productDiscount * item.quantity,
+            0
+        );
+
+        // Remaining offer discount
+        const offerDiscount = activeProducts.reduce(
+            (sum, item) =>
+                sum + item.offerDiscount * item.quantity,
+            0
+        );
+
+        // Remaining product total after product and offer discounts
+        const remainingItemsTotal = activeProducts.reduce(
+            (sum, item) =>
+                sum + item.price * item.quantity,
+            0
+        );
+
+        // Original product total after product and offer discounts
+        const originalItemsTotal = order.products.reduce(
+            (sum, item) =>
+                sum + item.price * item.quantity,
+            0
+        );
+
+        // Calculate remaining proportional coupon discount
+        const couponDiscount = order.discountApplied || 0;
+
+        const remainingCouponDiscount =
+            originalItemsTotal > 0
+                ? (remainingItemsTotal / originalItemsTotal) * couponDiscount
+                : 0;
+
+        // Delivery is free when no active products remain
+        const deliveryFee =
+            activeProducts.length > 0
+                ? order.deliveryFee
+                : 0;
+
+        const total =
+            remainingItemsTotal -
+            remainingCouponDiscount +
+            deliveryFee;
+
+        // Refund calculations
+        const totalRefunded = order.products.reduce(
+            (sum, item) =>
+                sum + (
+                    item.refundStatus === "completed"
+                        ? Number(item.refundAmount || 0)
+                        : 0
+                ),
+            0
+        );
+
+        const pendingRefund = order.products.reduce(
+            (sum, item) =>
+                sum + (
+                    item.refundStatus === "pending"
+                        ? Number(item.refundAmount || 0)
+                        : 0
+                ),
+            0
+        );
+
+        return {
+            remainingSummary: {
+                subtotal,
+                productDiscount,
+                offerDiscount,
+                couponDiscount: remainingCouponDiscount,
+                deliveryFee,
+                total
+            },
+
+            refundSummary: {
+                totalRefunded,
+                pendingRefund
+            }
+        };
+    };
+
 
     const restoreProductStock = async (item) => {
         const product = await Product.findById(item.productId);
@@ -501,6 +600,7 @@ import referralService from "./referralService.js";
     export default {
         getAdminOrders,
         getAdminOrderDetails,
+        calculateAdminOrderSummary,
         getReturnRequests,
         getReturnRequestDetails,
         approveReturn,

@@ -11,8 +11,20 @@ const couponSchema = new mongoose.Schema(
 
         maxDiscountAmount: {
             type: Number,
-            default: 0,
-            min: 0
+            min: 0,
+            required: function () {
+                return this.discountType === "percentage";
+            },
+            validate: {
+                validator: function (value) {
+                    if (this.discountType === "percentage") {
+                        return value > 0;
+                    }
+
+                    return true;
+                },
+                message: "Maximum discount amount must be greater than 0 for percentage coupons"
+            }
         },
 
         discountCode: {

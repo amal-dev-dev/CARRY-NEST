@@ -1,67 +1,68 @@
 import {
-    addItemToCart,
-    getCart,
-    increaseCartItem,
-    decreaseCartItem,
-    removeCartItemService,
-    buildCartItems,
-    calculateCartTotals,
-    calculateCartCount
+addItemToCart,
+getCart,
+increaseCartItem,
+decreaseCartItem,
+removeCartItemService,
+buildCartItems,
+calculateCartTotals,
+calculateCartCount
 } from "../../Service/user/cartService.js";
 
 import { removeWishlistItem } from "../../Service/user/wishlistService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 // ADD TO CART
 const addToCart = async (req, res) => {
-    try {
-        const userId = req.session.user;
-        const { variantId, quantity = 1 } = req.body;
+try {
+    const userId = req.session.user;
+    const { variantId, quantity = 1 } = req.body;
 
-        if (!variantId) {
-            return res.status(400).json({
-                success: false,
-                message: "Please select a product variant"
-            });
-        }
-
-        const cart = await addItemToCart(userId, variantId, quantity);
-
-        // Wishlist removal is optional cleanup.
-        // Its failure should not make a successful cart addition look unsuccessful.
-        try {
-            const product = cart.items.find(
-                item => item.variantId.toString() === variantId.toString()
-            );
-
-            if (product) {
-                await removeWishlistItem(
-                    userId,
-                    product.productId,
-                    variantId
-                );
-            }
-        } catch (wishlistError) {
-            console.error("Wishlist cleanup error:", wishlistError);
-        }
-
-        const updatedCart = await getCart(userId);
-        const cartCount = calculateCartCount(updatedCart?.items || []);
-
-        return res.status(200).json({
-            success: true,
-            message: "Product added to cart successfully",
-            cartCount
-        });
-
-    } catch (error) {
-        console.error("Add to cart error:", error);
-
-        return res.status(400).json({
+    if (!variantId) {
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
             success: false,
-            message: error.message || "Unable to add product to cart"
+            message: "Please select a product variant"
         });
     }
+
+    const cart = await addItemToCart(userId, variantId, quantity);
+
+    // Wishlist removal is optional cleanup.
+    // Its failure should not make a successful cart addition look unsuccessful.
+    try {
+        const product = cart.items.find(
+            item => item.variantId.toString() === variantId.toString()
+        );
+
+        if (product) {
+            await removeWishlistItem(
+                userId,
+                product.productId,
+                variantId
+            );
+        }
+    } catch (wishlistError) {
+        console.error("Wishlist cleanup error:", wishlistError);
+    }
+
+    const updatedCart = await getCart(userId);
+    const cartCount = calculateCartCount(updatedCart?.items || []);
+
+    return res.status(HTTP_STATUS.OK).json({
+        success: true,
+        message: "Product added to cart successfully",
+        cartCount
+    });
+
+} catch (error) {
+    console.error("Add to cart error:", error);
+
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+        success: false,
+        message: error.message || "Unable to add product to cart"
+    });
+}
 };
 
 
@@ -70,156 +71,156 @@ const addToCart = async (req, res) => {
 // LOAD CART
 // ==============================
 const loadCart = async (req, res) => {
-    try {
+try {
 
-        const message = req.session.message;
-        delete req.session.message;
+    const message = req.session.message;
+    delete req.session.message;
 
-        const userId = req.session.user;
+    const userId = req.session.user;
 
-        const moveAllResult = req.session.moveAllResult || {
-            addedCount: 0,
-            unavailableItems: []
-        };
+    const moveAllResult = req.session.moveAllResult || {
+        addedCount: 0,
+        unavailableItems: []
+    };
 
-        delete req.session.moveAllResult;
+    delete req.session.moveAllResult;
 
-        const cart = await getCart(userId);
+    const cart = await getCart(userId);
 
-        if (!cart || cart.items.length === 0) {
-
-            return res.render("user/cart", {
-                cart: null,
-                cartItems: [],
-                blockedItems: [],
-                availableItems: [],
-                subtotal: 0,
-                discount: 0,
-                deliveryFee: 0,
-                grandTotal: 0,
-                cartCount: 0,
-                hasAvailableItems: false,
-                hasBlockedItems: false,
-                moveAllResult
-            });
-        }
-
-        const cartItems = [];
-        const availableItems = [];
-        const blockedItems = [];
-
-        for (const item of cart.items) {
-
-            const product = item.productId;
-
-            // Product deleted
-            if (!product) {
-                continue;
-            }
-
-            // Find variant
-            const variant = product.variants.find(
-                (v) =>
-                    v._id.toString() ===
-                    item.variantId.toString()
-            );
-
-            // Variant deleted
-            if (!variant) {
-                continue;
-            }
-
-            const category = product.category;
-
-            const isProductBlocked = product.isBlocked;
-
-            const isCategoryUnavailable =
-                !category ||
-                category.isListed !== true ||
-                category.isBlocked === true;
-
-            const cartItem = {
-                ...item.toObject(),
-                productId: product,
-                variant,
-                isUnavailable: isProductBlocked || isCategoryUnavailable,
-                unavailableReason: isProductBlocked
-                    ? "This product is blocked by the admin."
-                    : isCategoryUnavailable
-                        ? "This product belongs to a blocked or unlisted category."
-                        : ""
-            };
-
-            cartItems.push(cartItem);
-
-            if (cartItem.isUnavailable) {
-                blockedItems.push(cartItem);
-            } else {
-                availableItems.push(cartItem);
-            }
-        }
-
-        // Calculate totals ONLY from available products
-        const totals = await calculateCartTotals(availableItems);
-
-        cartItems.forEach(item => {
-            const pricing = totals.itemPricing[String(item.variantId)];
-
-            if (pricing) {
-                item.offerUnitPrice = pricing.unitPrice;
-                item.itemTotal = pricing.itemTotal;
-                item.offerDiscountPercentage =
-                    pricing.offerDiscountPercentage;
-                item.appliedOfferTitle = pricing.offerTitle;
-            } else {
-                item.offerUnitPrice = Number(item.variant.salePrice) || 0;
-                item.itemTotal =
-                    item.offerUnitPrice * item.quantity;
-                item.offerDiscountPercentage = 0;
-                item.appliedOfferTitle = "";
-            }
-        });
-
-        const cartCount = calculateCartCount(cart.items);
+    if (!cart || cart.items.length === 0) {
 
         return res.render("user/cart", {
-
-            cart,
-
-            // Show ALL items in cart
-            cartItems,
-
-            blockedItems,
-
-            availableItems,
-
-            subtotal: totals.subtotal,
-
-            discount: totals.discount,
-
-            deliveryFee: totals.deliveryFee,
-
-            grandTotal: totals.grandTotal,
-
-            cartCount,
-
-            // Important
-            hasAvailableItems: availableItems.length > 0,
-
-            hasBlockedItems: blockedItems.length > 0,
-
-            moveAllResult,
-
-            message
-
+            cart: null,
+            cartItems: [],
+            blockedItems: [],
+            availableItems: [],
+            subtotal: 0,
+            discount: 0,
+            deliveryFee: 0,
+            grandTotal: 0,
+            cartCount: 0,
+            hasAvailableItems: false,
+            hasBlockedItems: false,
+            moveAllResult
         });
-
-    } catch (error) {
-
-        console.error("Load cart error:", error);
-
-        return res.status(500).send("Something went wrong");
     }
+
+    const cartItems = [];
+    const availableItems = [];
+    const blockedItems = [];
+
+    for (const item of cart.items) {
+
+        const product = item.productId;
+
+        // Product deleted
+        if (!product) {
+            continue;
+        }
+
+        // Find variant
+        const variant = product.variants.find(
+            (v) =>
+                v._id.toString() ===
+                item.variantId.toString()
+        );
+
+        // Variant deleted
+        if (!variant) {
+            continue;
+        }
+
+        const category = product.category;
+
+        const isProductBlocked = product.isBlocked;
+
+        const isCategoryUnavailable =
+            !category ||
+            category.isListed !== true ||
+            category.isBlocked === true;
+
+        const cartItem = {
+            ...item.toObject(),
+            productId: product,
+            variant,
+            isUnavailable: isProductBlocked || isCategoryUnavailable,
+            unavailableReason: isProductBlocked
+                ? "This product is blocked by the admin."
+                : isCategoryUnavailable
+                    ? "This product belongs to a blocked or unlisted category."
+                    : ""
+        };
+
+        cartItems.push(cartItem);
+
+        if (cartItem.isUnavailable) {
+            blockedItems.push(cartItem);
+        } else {
+            availableItems.push(cartItem);
+        }
+    }
+
+    // Calculate totals ONLY from available products
+    const totals = await calculateCartTotals(availableItems);
+
+    cartItems.forEach(item => {
+        const pricing = totals.itemPricing[String(item.variantId)];
+
+        if (pricing) {
+            item.offerUnitPrice = pricing.unitPrice;
+            item.itemTotal = pricing.itemTotal;
+            item.offerDiscountPercentage =
+                pricing.offerDiscountPercentage;
+            item.appliedOfferTitle = pricing.offerTitle;
+        } else {
+            item.offerUnitPrice = Number(item.variant.salePrice) || 0;
+            item.itemTotal =
+                item.offerUnitPrice * item.quantity;
+            item.offerDiscountPercentage = 0;
+            item.appliedOfferTitle = "";
+        }
+    });
+
+    const cartCount = calculateCartCount(cart.items);
+
+    return res.render("user/cart", {
+
+        cart,
+
+        // Show ALL items in cart
+        cartItems,
+
+        blockedItems,
+
+        availableItems,
+
+        subtotal: totals.subtotal,
+
+        discount: totals.discount,
+
+        deliveryFee: totals.deliveryFee,
+
+        grandTotal: totals.grandTotal,
+
+        cartCount,
+
+        // Important
+        hasAvailableItems: availableItems.length > 0,
+
+        hasBlockedItems: blockedItems.length > 0,
+
+        moveAllResult,
+
+        message
+
+    });
+
+} catch (error) {
+
+    console.error("Load cart error:", error);
+
+    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Something went wrong");
+}
 };
 
 
@@ -228,76 +229,76 @@ const loadCart = async (req, res) => {
 // ==============================
 
 const increaseQuantity = async (req, res) => {
-    try {
+try {
 
-        const userId = req.session.user;
-        const { variantId } = req.params;
-
-
-        const updatedCart = await increaseCartItem(
-            userId,
-            variantId
-        );
+    const userId = req.session.user;
+    const { variantId } = req.params;
 
 
-        const cartItems = await buildCartItems(updatedCart);
+    const updatedCart = await increaseCartItem(
+        userId,
+        variantId
+    );
 
 
-        const totals = await calculateCartTotals(cartItems);
+    const cartItems = await buildCartItems(updatedCart);
 
 
-        const cartCount = calculateCartCount(cartItems);
+    const totals = await calculateCartTotals(cartItems);
 
 
-        // Find updated item
-        const updatedItem = cartItems.find(
-            (item) =>
-                item.variantId.toString() ===
-                variantId.toString()
-        );
+    const cartCount = calculateCartCount(cartItems);
 
 
-        return res.json({
+    // Find updated item
+    const updatedItem = cartItems.find(
+        (item) =>
+            item.variantId.toString() ===
+            variantId.toString()
+    );
 
-            success: true,
 
-             variantId,
+    return res.json({
 
-            quantity: updatedItem
-                ? updatedItem.quantity
-                : 0,
+        success: true,
 
-            itemTotal:
-                totals.itemPricing[String(variantId)]?.itemTotal || 0,
+        variantId,
 
-            subtotal: totals.subtotal,
+        quantity: updatedItem
+            ? updatedItem.quantity
+            : 0,
 
-            discount: totals.discount,
+        itemTotal:
+            totals.itemPricing[String(variantId)]?.itemTotal || 0,
 
-            deliveryFee: totals.deliveryFee,
+        subtotal: totals.subtotal,
 
-            grandTotal: totals.grandTotal,
+        discount: totals.discount,
 
-            cartCount
+        deliveryFee: totals.deliveryFee,
 
-        });
+        grandTotal: totals.grandTotal,
 
-    } catch (error) {
+        cartCount
 
-        if (error.message === "Maximum 5 quantity allowed") {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
+    });
 
-        console.error("Increase quantity error:", error);
+} catch (error) {
 
-        return res.status(400).json({
+    if (error.message === "Maximum 5 quantity allowed") {
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
             success: false,
-            message: error.message || "Unable to increase quantity"
+            message: error.message
         });
     }
+
+    console.error("Increase quantity error:", error);
+
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+        success: false,
+        message: error.message || "Unable to increase quantity"
+    });
+}
 };
 
 
@@ -306,48 +307,48 @@ const increaseQuantity = async (req, res) => {
 // ==============================
 
 const decreaseQuantity = async (req, res) => {
-    try {
-        const userId = req.session.user;
-        const { variantId } = req.params;
+try {
+    const userId = req.session.user;
+    const { variantId } = req.params;
 
-        const result = await decreaseCartItem(userId, variantId);
+    const result = await decreaseCartItem(userId, variantId);
 
-        const updatedCart = result.cart;
-        const cartItems = await buildCartItems(updatedCart);
+    const updatedCart = result.cart;
+    const cartItems = await buildCartItems(updatedCart);
 
-        const totals = await calculateCartTotals(cartItems);
-        const cartCount = calculateCartCount(cartItems);
+    const totals = await calculateCartTotals(cartItems);
+    const cartCount = calculateCartCount(cartItems);
 
-        const updatedItem = cartItems.find(
-            (item) =>
-                item.variantId.toString() ===
-                variantId.toString()
-        );
+    const updatedItem = cartItems.find(
+        (item) =>
+            item.variantId.toString() ===
+            variantId.toString()
+    );
 
-        return res.json({
+    return res.json({
 
-            success: true,
-            removed: result.removed,
-            variantId,
-            quantity: updatedItem ? updatedItem.quantity : 0,
-            itemTotal:
-                totals.itemPricing[String(variantId)]?.itemTotal || 0,
-            subtotal: totals.subtotal,
-            discount: totals.discount,
-            deliveryFee: totals.deliveryFee,
-            grandTotal: totals.grandTotal,
-            cartCount
+        success: true,
+        removed: result.removed,
+        variantId,
+        quantity: updatedItem ? updatedItem.quantity : 0,
+        itemTotal:
+            totals.itemPricing[String(variantId)]?.itemTotal || 0,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        deliveryFee: totals.deliveryFee,
+        grandTotal: totals.grandTotal,
+        cartCount
 
-        });
+    });
 
-    } catch (error) {
-        console.error("Decrease quantity error:", error);
+} catch (error) {
+    console.error("Decrease quantity error:", error);
 
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
-    }
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+        success: false,
+        message: error.message
+    });
+}
 };
 
 
@@ -356,47 +357,47 @@ const decreaseQuantity = async (req, res) => {
 // ==============================
 
 const removeCartItem = async (req, res) => {
-    try {
-        const userId = req.session.user;
-        const { variantId } = req.params;
+try {
+    const userId = req.session.user;
+    const { variantId } = req.params;
 
-        const updatedCart = await removeCartItemService(
-            userId,
-            variantId
-        );
+    const updatedCart = await removeCartItemService(
+        userId,
+        variantId
+    );
 
-        const cartItems = await buildCartItems(updatedCart);
+    const cartItems = await buildCartItems(updatedCart);
 
-        const totals = await calculateCartTotals(cartItems);
+    const totals = await calculateCartTotals(cartItems);
 
-        const cartCount = calculateCartCount(updatedCart.items);
+    const cartCount = calculateCartCount(updatedCart.items);
 
-        return res.json({
-            success: true,
-            removed: true,
-            variantId,
-            subtotal: totals.subtotal,
-            discount: totals.discount,
-            deliveryFee: totals.deliveryFee,
-            grandTotal: totals.grandTotal,
-            cartCount
-        });
+    return res.json({
+        success: true,
+        removed: true,
+        variantId,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        deliveryFee: totals.deliveryFee,
+        grandTotal: totals.grandTotal,
+        cartCount
+    });
 
-    } catch (error) {
-        console.error("Remove cart item error:", error);
+} catch (error) {
+    console.error("Remove cart item error:", error);
 
-        return res.status(400).json({
-            success: false,
-            message: error.message || "Unable to remove item."
-        });
-    }
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({
+        success: false,
+        message: error.message || "Unable to remove item."
+    });
+}
 };
 
 
 export {
-    addToCart,
-    loadCart,
-    increaseQuantity,
-    decreaseQuantity,
-    removeCartItem
+addToCart,
+loadCart,
+increaseQuantity,
+decreaseQuantity,
+removeCartItem
 };

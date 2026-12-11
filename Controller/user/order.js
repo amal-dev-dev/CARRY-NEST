@@ -1,5 +1,7 @@
 import User from "../../Model/userModel.js";
+import Review from "../../Model/reviewModel.js";
 import orderService from "../../Service/user/orderService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 // ============================================================
@@ -48,6 +50,7 @@ const loadOrder = async (req, res) => {
 // LOAD ORDER DETAILS
 // ============================================================
 
+
 const loadOrderDetails = async (req, res) => {
     try {
         const userId = req.session.user?._id || req.session.user;
@@ -82,6 +85,23 @@ const loadOrderDetails = async (req, res) => {
             total: currentTotal
         } = data;
 
+        // Find existing reviews for products in this order
+        const productIds = order.products
+            .map(item => item.productId?._id || item.productId)
+            .filter(Boolean);
+
+        const existingReviews = await Review.find({
+            userId,
+            productId: { $in: productIds }
+        }).select("_id productId").lean();
+
+        // Create product-wise review lookup
+        const reviewsByProduct = {};
+
+        existingReviews.forEach(review => {
+            reviewsByProduct[String(review.productId)] = review;
+        });
+
         return res.render("user/order-details", {
             user,
             order,
@@ -91,7 +111,8 @@ const loadOrderDetails = async (req, res) => {
             offerDiscount,
             couponDiscount,
             delivery,
-            currentTotal
+            currentTotal,
+            reviewsByProduct
         });
 
     } catch (error) {
@@ -99,6 +120,7 @@ const loadOrderDetails = async (req, res) => {
         return res.redirect("/pageNotFound");
     }
 };
+
 
 
 // ============================================================
@@ -170,10 +192,10 @@ const cancelSingleProduct = async (req, res) => {
         ];
 
         if (validationErrors.includes(error.message)) {
-            return res.status(400).send(error.message);
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(error.message);
         }
 
-        return res.status(500).send("Server error");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Server error");
     }
 };
 
@@ -211,10 +233,10 @@ const cancelOrder = async (req, res) => {
         ];
 
         if (validationErrors.includes(error.message)) {
-            return res.status(400).send(error.message);
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(error.message);
         }
 
-        return res.status(500).send("Server error");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Server error");
     }
 };
 
@@ -253,10 +275,10 @@ const returnSingleProduct = async (req, res) => {
         ];
 
         if (validationErrors.includes(error.message)) {
-            return res.status(400).send(error.message);
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(error.message);
         }
 
-        return res.status(500).send("Server error");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Server error");
     }
 };
 
@@ -293,10 +315,10 @@ const returnOrder = async (req, res) => {
         ];
 
         if (validationErrors.includes(error.message)) {
-            return res.status(400).send(error.message);
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(error.message);
         }
 
-        return res.status(500).send("Server error");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Server error");
     }
 };
 

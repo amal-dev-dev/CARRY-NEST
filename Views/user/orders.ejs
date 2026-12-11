@@ -43,7 +43,9 @@
         <aside class="sidebar-container">
             <div class="user-id-card">
                 <div class="avatar-box">
-                    <img src="<%= user.profileImage || 'https://ui-avatars.com/api/?name=' + user.name %>">
+                    <img src="<%= user.profileImage
+                        ? '/user/profile/image'
+                        : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name) %>">
                 </div>
                 <h3><%= user.name %></h3>
                 <p class="user-email"><%= user.email %></p>

@@ -1,6 +1,7 @@
 import Address from "../../Model/addressModel.js";
 import User from "../../Model/userModel.js";
 import addressService from "../../Service/user/addressService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // LOAD ADDRESS PAGE
 const loadAddress = async (req, res) => {
@@ -92,7 +93,7 @@ const addAddress = async (req, res) => {
                 return res.redirect("/user/login");
             }
 
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login first"
             });
@@ -112,7 +113,7 @@ const addAddress = async (req, res) => {
             }
 
             // Checkout page
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 errors
             });
@@ -155,7 +156,7 @@ const addAddress = async (req, res) => {
         }
 
         // Checkout page
-        return res.status(201).json({
+        return res.status(HTTP_STATUS.CREATED).json({
             success: true,
             message: "Address added successfully",
             address: newAddress
@@ -174,7 +175,7 @@ const addAddress = async (req, res) => {
             return res.redirect("/user/address/add");
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to add address. Please try again."
         });
@@ -229,7 +230,7 @@ const updateAddress = async (req, res) => {
                 return res.redirect("/user/login");
             }
 
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login first"
             });
@@ -249,7 +250,7 @@ const updateAddress = async (req, res) => {
             }
 
             // Checkout page
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 errors
             });
@@ -295,7 +296,7 @@ const updateAddress = async (req, res) => {
                 return res.redirect("/user/address");
             }
 
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: "Address not found"
             });
@@ -313,7 +314,7 @@ const updateAddress = async (req, res) => {
         }
 
         // Checkout page
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Address updated successfully",
             address: updatedAddress
@@ -332,7 +333,7 @@ const updateAddress = async (req, res) => {
             return res.redirect("/user/address");
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to update address. Please try again."
         });
@@ -355,7 +356,7 @@ const deleteAddress = async (req, res) => {
                 return res.redirect("/user/login");
             }
 
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login first"
             });
@@ -378,7 +379,7 @@ const deleteAddress = async (req, res) => {
                 return res.redirect("/user/address");
             }
 
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: "Address not found."
             });
@@ -396,7 +397,7 @@ const deleteAddress = async (req, res) => {
         }
 
         // Checkout page
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Address deleted successfully."
         });
@@ -414,7 +415,7 @@ const deleteAddress = async (req, res) => {
             return res.redirect("/user/address");
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to delete address."
         });

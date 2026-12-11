@@ -372,47 +372,134 @@
 
                     </div>
 
+
                     <div class="price-summary">
 
-                        <div class="summary-row">
+                        <h3>Original Order Summary</h3>
 
+                        <%
+                            const hasCancelledOrReturnedItems = order.products.some(
+                                item => ["cancelled", "returned"].includes(item.status)
+                            );
+
+                            const hasRefundActivity = order.products.some(
+                                item =>
+                                    ["pending", "completed"].includes(item.refundStatus) &&
+                                    Number(item.refundAmount || 0) > 0
+                            );
+                        %>
+
+                        <div class="summary-row">
                             <span>Subtotal</span>
-
                             <span>
-                                ₹<%= order.totalAmount + (order.discountApplied || 0) %>
+                                ₹<%= Number(order.subtotal || 0).toFixed(2) %>
                             </span>
-
                         </div>
 
                         <div class="summary-row">
-
-                            <span>Discount</span>
-
+                            <span>Product Discount</span>
                             <span>
-                                - ₹<%= order.discountApplied || 0 %>
+                                - ₹<%= Number(order.productDiscount || 0).toFixed(2) %>
                             </span>
-
                         </div>
 
                         <div class="summary-row">
+                            <span>Offer Discount</span>
+                            <span>
+                                - ₹<%= Number(order.offerDiscount || 0).toFixed(2) %>
+                            </span>
+                        </div>
 
+                        <div class="summary-row">
+                            <span>Coupon Discount</span>
+                            <span>
+                                - ₹<%= Number(order.discountApplied || 0).toFixed(2) %>
+                            </span>
+                        </div>
+
+                        <div class="summary-row">
                             <span>Shipping</span>
-
-                            <span>Free</span>
-
+                            <span>
+                                <%= Number(order.deliveryFee || 0) === 0
+                                    ? "Free"
+                                    : "₹" + Number(order.deliveryFee).toFixed(2)
+                                %>
+                            </span>
                         </div>
 
                         <div class="summary-row total">
-
                             <span>Total</span>
-
                             <span>
                                 ₹<%= Number(order.totalAmount || 0).toFixed(2) %>
                             </span>
-
                         </div>
 
                     </div>
+
+                    <% if (hasCancelledOrReturnedItems) { %>
+
+                        <div class="price-summary">
+
+                            <h3>Remaining Order Summary</h3>
+
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>₹<%= remainingSummary.subtotal.toFixed(2) %></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Product Discount</span>
+                                <span>- ₹<%= remainingSummary.productDiscount.toFixed(2) %></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Offer Discount</span>
+                                <span>- ₹<%= remainingSummary.offerDiscount.toFixed(2) %></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Coupon Discount</span>
+                                <span>- ₹<%= remainingSummary.couponDiscount.toFixed(2) %></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span>
+                                    <%= remainingSummary.deliveryFee === 0
+                                        ? "Free"
+                                        : "₹" + remainingSummary.deliveryFee.toFixed(2)
+                                    %>
+                                </span>
+                            </div>
+
+                            <div class="summary-row total">
+                                <span>Remaining Total</span>
+                                <span>₹<%= remainingSummary.total.toFixed(2) %></span>
+                            </div>
+
+                        </div>
+
+                    <% } %>
+
+                    <% if (hasRefundActivity) { %>
+
+                        <div class="price-summary">
+
+                            <h3>Refund Summary</h3>
+
+                            <div class="summary-row">
+                                <span>Total Refunded</span>
+                                <span>₹<%= refundSummary.totalRefunded.toFixed(2) %></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Pending Refund</span>
+                                <span>₹<%= refundSummary.pendingRefund.toFixed(2) %></span>
+                            </div>
+
+                        </div>
+
+                    <% } %>
 
                 </div>
             </div>

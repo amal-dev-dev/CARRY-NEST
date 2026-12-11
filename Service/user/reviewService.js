@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Review from "../../Model/reviewModel.js";
 import Order from "../../Model/orderModel.js";
 import Product from "../../Model/productModel.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // Validate MongoDB ObjectId
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -53,7 +54,7 @@ const getProductReviews = async (productId) => {
     if (!isValidId(productId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST ,
             message: "Invalid product ID."
         };
     }
@@ -85,7 +86,7 @@ const createReview = async (userId, productId, orderId, reviewData) => {
     if (!isValidId(productId) || !isValidId(orderId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid order ID or product ID."
         };
     }
@@ -95,7 +96,7 @@ const createReview = async (userId, productId, orderId, reviewData) => {
     if (!validation.success) {
         return {
             ...validation,
-            status: 400
+            status: HTTP_STATUS.BAD_REQUEST
         };
     }
 
@@ -113,7 +114,7 @@ const createReview = async (userId, productId, orderId, reviewData) => {
     if (!deliveredOrder) {
         return {
             success: false,
-            status: 403,
+            status: HTTP_STATUS.FORBIDDEN,
             message: "You can review only products delivered to you."
         };
     }
@@ -123,7 +124,7 @@ const createReview = async (userId, productId, orderId, reviewData) => {
     if (!productExists) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Product not found."
         };
     }
@@ -136,7 +137,7 @@ const createReview = async (userId, productId, orderId, reviewData) => {
     if (existingReview) {
         return {
             success: false,
-            status: 409,
+            status: HTTP_STATUS.CONFLICT,
             message: "You have already reviewed this product."
         };
     }
@@ -159,7 +160,7 @@ const updateReview = async (userId, reviewId, reviewData) => {
     if (!isValidId(reviewId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid review ID."
         };
     }
@@ -169,7 +170,7 @@ const updateReview = async (userId, reviewId, reviewData) => {
     if (!validation.success) {
         return {
             ...validation,
-            status: 400
+            status: HTTP_STATUS.BAD_REQUEST
         };
     }
 
@@ -190,7 +191,7 @@ const updateReview = async (userId, reviewId, reviewData) => {
     if (!updatedReview) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Review not found or you cannot edit this review."
         };
     }
@@ -206,7 +207,7 @@ const removeReview = async (userId, reviewId) => {
     if (!isValidId(reviewId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid review ID."
         };
     }
@@ -219,7 +220,7 @@ const removeReview = async (userId, reviewId) => {
     if (!review) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Review not found or you do not have permission to delete it."
         };
     }
@@ -234,7 +235,7 @@ const getReviewFormData = async (userId, orderId, productId) => {
     if (!isValidId(orderId) || !isValidId(productId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid order or product."
         };
     }
@@ -253,7 +254,7 @@ const getReviewFormData = async (userId, orderId, productId) => {
     if (!order) {
         return {
             success: false,
-            status: 403,
+            status: HTTP_STATUS.FORBIDDEN,
             message: "You can review only products delivered to you."
         };
     }
@@ -263,7 +264,7 @@ const getReviewFormData = async (userId, orderId, productId) => {
     if (!product) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Product not found."
         };
     }
@@ -292,7 +293,7 @@ const getEditReviewPageData = async (userId, reviewId) => {
     if (!isValidId(reviewId)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid review ID."
         };
     }
@@ -305,7 +306,7 @@ const getEditReviewPageData = async (userId, reviewId) => {
     if (!review) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Review not found."
         };
     }
@@ -315,7 +316,7 @@ const getEditReviewPageData = async (userId, reviewId) => {
     if (!product) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Product not found."
         };
     }

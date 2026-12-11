@@ -1223,6 +1223,115 @@ a {
 
 
 /* =========================================
+   PROMOTION SEARCH AND SORT
+========================================= */
+
+.promotion-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    flex-wrap: wrap;
+}
+
+.promotion-search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 450px;
+}
+
+.promotion-search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+.promotion-search input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 42px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #111827;
+    font-size: 13px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.promotion-search input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.promotion-search input::placeholder {
+    color: #9ca3af;
+}
+
+.promotion-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.promotion-sort label {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.promotion-sort select {
+    height: 42px;
+    min-width: 175px;
+    padding: 0 32px 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+
+.promotion-sort select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .promotion-filters {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+    }
+
+    .promotion-search {
+        max-width: none;
+        width: 100%;
+    }
+
+    .promotion-sort {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .promotion-sort select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+
+
+/* =========================================
    PAGE FOOTER
 ========================================= */
 

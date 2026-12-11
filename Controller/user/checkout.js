@@ -1,4 +1,5 @@
 import checkoutService from "../../Service/user/checkoutService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 const loadCheckout = async (req, res) => {
     try {
@@ -94,7 +95,7 @@ const orderPlaced = async (req, res) => {
             return res.redirect("/user/checkout");
         }
 
-        return res.status(500).send("Something went wrong while placing your order.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Something went wrong while placing your order.");
     }
 };
 
@@ -105,7 +106,7 @@ const applyCoupon = async (req, res) => {
         const { couponCode } = req.body;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });

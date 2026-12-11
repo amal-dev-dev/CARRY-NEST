@@ -1,0 +1,264 @@
+
+<div class="transaction-section">
+
+    <div class="transaction-title">
+        <h3>Transaction History</h3>
+    </div>
+
+    <% if (!transactions?.length) { %>
+
+        <div class="empty-transactions">
+            <p>No transactions yet.</p>
+        </div>
+
+    <% } else { %>
+
+        <!-- Desktop Table -->
+        <div class="transaction-table-wrapper">
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% transactions.forEach(transaction => {
+                        const status = transaction.status || "completed";
+
+                        const hasRetry = allTransactions.some(
+                            item => String(item.retryOf) === String(transaction._id)
+                        );
+                    %>
+
+                        <tr>
+                            <td>
+                                <%= new Date(transaction.createdAt).toLocaleDateString("en-IN") %>
+                            </td>
+
+                            <td>
+                                <%= transaction.description %>
+                            </td>
+
+                            <td>
+                                <% if (transaction.type === "credit") { %>
+                                    <span class="transaction-credit">
+                                        ↑ ₹<%= Number(transaction.amount).toFixed(2) %>
+                                    </span>
+                                <% } else { %>
+                                    <span class="transaction-debit">
+                                        ↓ ₹<%= Number(transaction.amount).toFixed(2) %>
+                                    </span>
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <span class="transaction-status status-<%= status %>">
+                                    <% if (status === "completed") { %>
+                                        ✓ Completed
+                                    <% } else if (status === "pending") { %>
+                                        <i class="fa-solid fa-clock"></i> Pending
+                                    <% } else { %>
+                                        <i class="fa-solid fa-circle-exclamation"></i> Failed
+                                    <% } %>
+                                </span>
+                            </td>
+
+                            <td>
+                                <details>
+                                    <summary>Details</summary>
+
+                                    <div class="transaction-details">
+                                        <p>
+                                            <strong>Transaction ID:</strong>
+                                            <%= transaction._id %>
+                                        </p>
+
+                                        <p>
+                                            <strong>Type:</strong>
+                                            <%= transaction.type %>
+                                        </p>
+
+                                        <p>
+                                            <strong>Payment Method:</strong>
+                                            <%= transaction.razorpayOrderId ? "Razorpay" : "Wallet" %>
+                                        </p>
+
+                                        <% if (transaction.razorpayOrderId) { %>
+                                            <p>
+                                                <strong>Razorpay Order ID:</strong>
+                                                <%= transaction.razorpayOrderId %>
+                                            </p>
+                                        <% } %>
+
+                                        <% if (transaction.razorpayPaymentId) { %>
+                                            <p>
+                                                <strong>Payment ID:</strong>
+                                                <%= transaction.razorpayPaymentId %>
+                                            </p>
+                                        <% } %>
+
+                                        <% if (transaction.failureReason) { %>
+                                            <p>
+                                                <strong>Failure Reason:</strong>
+                                                <%= transaction.failureReason %>
+                                            </p>
+                                        <% } %>
+                                    </div>
+                                </details>
+
+                                <% if (transaction.type === "credit" && status === "failed" && !hasRetry) { %>
+                                    <button
+                                        type="button"
+                                        class="retry-payment-btn"
+                                        data-transaction-id="<%= transaction._id %>"
+                                    >
+                                        Retry
+                                    </button>
+                                <% } %>
+                            </td>
+                        </tr>
+
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Transaction Cards -->
+        <div class="mobile-transactions">
+
+            <% transactions.forEach(transaction => {
+                const status = transaction.status || "completed";
+
+                const hasRetry = allTransactions.some(
+                    item => String(item.retryOf) === String(transaction._id)
+                );
+            %>
+
+                <div class="transaction-card">
+
+                    <div class="transaction-card-top">
+
+                        <span class="transaction-date">
+                            <%= new Date(transaction.createdAt).toLocaleDateString("en-IN") %>
+                        </span>
+
+                        <% if (transaction.type === "credit") { %>
+                            <span class="transaction-credit">
+                                ↑ ₹<%= Number(transaction.amount).toFixed(2) %>
+                            </span>
+                        <% } else { %>
+                            <span class="transaction-debit">
+                                ↓ ₹<%= Number(transaction.amount).toFixed(2) %>
+                            </span>
+                        <% } %>
+
+                    </div>
+
+                    <div class="transaction-card-bottom">
+
+                        <span class="transaction-description">
+                            <%= transaction.description %>
+                        </span>
+
+                        <span class="transaction-status status-<%= status %>">
+                            <% if (status === "completed") { %>
+                                ✓ Completed
+                            <% } else if (status === "pending") { %>
+                                <i class="fa-solid fa-clock"></i> Pending
+                            <% } else { %>
+                                <i class="fa-solid fa-circle-exclamation"></i> Failed
+                            <% } %>
+                        </span>
+
+                    </div>
+
+                    <details class="mobile-transaction-details">
+                        <summary>View Details</summary>
+
+                        <p>
+                            <strong>Transaction ID:</strong>
+                            <%= transaction._id %>
+                        </p>
+
+                        <p>
+                            <strong>Payment Method:</strong>
+                            <%= transaction.razorpayOrderId ? "Razorpay" : "Wallet" %>
+                        </p>
+
+                        <% if (transaction.razorpayOrderId) { %>
+                            <p>
+                                <strong>Razorpay Order ID:</strong>
+                                <%= transaction.razorpayOrderId %>
+                            </p>
+                        <% } %>
+
+                        <% if (transaction.razorpayPaymentId) { %>
+                            <p>
+                                <strong>Payment ID:</strong>
+                                <%= transaction.razorpayPaymentId %>
+                            </p>
+                        <% } %>
+
+                        <% if (transaction.failureReason) { %>
+                            <p>
+                                <strong>Failure Reason:</strong>
+                                <%= transaction.failureReason %>
+                            </p>
+                        <% } %>
+                    </details>
+
+                    <% if (transaction.type === "credit" && status === "failed" && !hasRetry) { %>
+                        <button
+                            type="button"
+                            class="retry-payment-btn"
+                            data-transaction-id="<%= transaction._id %>"
+                        >
+                            Retry Payment
+                        </button>
+                    <% } %>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    <% } %>
+
+    <!-- Pagination -->
+    <% if (pagination.totalPages > 1) { %>
+
+        <div class="wallet-pagination">
+
+            <button
+                type="button"
+                class="wallet-page-btn"
+                data-page="<%= pagination.currentPage - 1 %>"
+                <%= !pagination.hasPreviousPage ? "disabled" : "" %>
+            >
+                Previous
+            </button>
+
+            <span>
+                Page <%= pagination.currentPage %> of <%= pagination.totalPages %>
+            </span>
+
+            <button
+                type="button"
+                class="wallet-page-btn"
+                data-page="<%= pagination.currentPage + 1 %>"
+                <%= !pagination.hasNextPage ? "disabled" : "" %>
+            >
+                Next
+            </button>
+
+        </div>
+
+    <% } %>
+
+</div>

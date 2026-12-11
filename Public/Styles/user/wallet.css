@@ -397,31 +397,61 @@ body {
 
 
 /* =========================================
-   STATUS
+   TRANSACTION STATUS
 ========================================= */
 
 .transaction-status {
-    color: #16a34a;
-
-    font-size: 9px;
-
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
 }
 
-.status-icon {
-    width: 12px;
-    height: 12px;
+.status-completed {
+    color: #15803d;
+    background: #dcfce7;
+}
 
-    border: 1px solid #16a34a;
-    border-radius: 50%;
+.status-pending {
+    color: #b45309;
+    background: #fef3c7;
+}
 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.status-failed {
+    color: #dc2626;
+    background: #fee2e2;
+}
 
-    font-size: 7px;
+
+/* =========================================
+   RETRY PAYMENT BUTTON
+========================================= */
+
+.retry-payment-btn {
+    border: none;
+    background: #000;
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 4px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.retry-payment-btn:hover {
+    background: #333;
+}
+
+.retry-payment-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.transaction-card .retry-payment-btn {
+    margin-top: 10px;
 }
 
 
@@ -1024,4 +1054,61 @@ footer {
 @media (max-width: 992px) {
     .profile-page-layout { flex-direction: column; }
     .sidebar-container { width: 100%; }
+}
+
+
+/* =========================================
+   WALLET PAGINATION
+========================================= */
+
+.wallet-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 15px;
+    border-top: 1px solid #eeeeee;
+}
+
+.wallet-pagination span {
+    font-size: 11px;
+    color: #555;
+}
+
+.wallet-page-btn {
+    border: 1px solid #dddddd;
+    background: #ffffff;
+    color: #111111;
+    padding: 9px 16px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.wallet-page-btn:hover:not(:disabled) {
+    background: #000000;
+    color: #ffffff;
+    border-color: #000000;
+}
+
+.wallet-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .wallet-pagination {
+        gap: 12px;
+        padding: 16px 10px;
+    }
+
+    .wallet-page-btn {
+        padding: 8px 12px;
+        font-size: 10px;
+    }
+
+    .wallet-pagination span {
+        font-size: 10px;
+    }
 }

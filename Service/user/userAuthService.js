@@ -134,13 +134,28 @@ const registerUser = async ({
     email,
     password,
     phone,
-    referralCode
+    referralCode,
+    termsAccepted,
+    privacyPolicyAccepted
 }) => {
+
+    // 1. Validate policy acceptance
+    if (
+        termsAccepted !== "true" ||
+        privacyPolicyAccepted !== "true"
+    ) {
+        throw createError(
+            "You must accept both Terms of Service and Privacy Policy."
+        );
+    }
+
+    // 2. Normalize values
     name = name?.trim();
     email = email?.trim().toLowerCase();
     phone = phone?.trim();
     referralCode = referralCode?.trim().toUpperCase() || "";
 
+    // 3. Required field validation
     if (!name || !email || !password || !phone) {
         throw createError(
             "All fields except referral code are required"
@@ -175,53 +190,81 @@ const registerUser = async ({
         );
     }
 
-    const existingUser = await Users.findOne({ email });
+    // 4. Check whether email already exists
+    let existingUser = await Users.findOne({ email });
 
-    if (existingUser) {
+    if (existingUser?.isVerified) {
         throw createError("Email already registered");
     }
 
-    const existingPhone = await Users.findOne({ phone });
+    // 5. Check whether phone belongs to another account
+    const existingPhone = await Users.findOne({
+        phone,
+        ...(existingUser ? { _id: { $ne: existingUser._id } } : {})
+    });
 
     if (existingPhone) {
         throw createError("Phone number already registered");
     }
 
+    // 6. Validate referral code
     let referredBy = null;
 
     if (referralCode) {
         const referringUser = await Users.findOne({
-            referralCode
+            referralCode,
+            isVerified: true
         });
 
         if (!referringUser) {
             throw createError("Invalid referral code");
         }
 
+        if (
+            existingUser &&
+            String(referringUser._id) === String(existingUser._id)
+        ) {
+            throw createError("You cannot use your own referral code");
+        }
+
         referredBy = referringUser._id;
     }
 
-    const newReferralCode = await createUniqueReferralCode(name);
-
+    // 7. Generate account details
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const otp = generateOTP();
 
-    const user = new Users({
-        name,
-        email,
-        password: hashedPassword,
-        phone,
-        referralCode: newReferralCode,
-        referredBy,
-        referralRewardReceived: false,
-        signupOtp: String(otp),
-        signupOtpExpiry: otpExpiryTime(),
-        isVerified: false
-    });
+    // 8. Reuse an existing unverified account or create a new one
+    const user = existingUser || new Users();
+
+    user.name = name;
+    user.email = email;
+    user.phone = phone;
+    user.password = hashedPassword;
+
+    user.referralCode =
+        existingUser?.referralCode ||
+        await createUniqueReferralCode(name);
+
+    user.referredBy = referredBy;
+    user.referralRewardReceived = false;
+
+    // Record policy acceptance
+    user.termsAccepted = true;
+    user.termsAcceptedAt = new Date();
+
+    user.privacyPolicyAccepted = true;
+    user.privacyPolicyAcceptedAt = new Date();
+
+    // Generate a fresh OTP
+    user.signupOtp = String(otp);
+    user.signupOtpExpiry = otpExpiryTime();
+    user.isVerified = false;
 
     await user.save();
 
+    // 9. Send OTP
     await emailService.sendOTPEmail(
         user.email,
         otp,
@@ -230,6 +273,7 @@ const registerUser = async ({
 
     return user;
 };
+
 
 
 // ==============================

@@ -33,6 +33,17 @@ const walletSchema = new mongoose.Schema(
                     required: true
                 },
 
+                status: {
+                    type: String,
+                    enum: ["pending", "completed", "failed"],
+                    default: "completed"
+                },
+
+                failureReason: {
+                    type: String,
+                    default: ""
+                },
+
                 orderId: {
                     type: mongoose.Schema.Types.ObjectId,
                     ref: "Order",
@@ -41,6 +52,11 @@ const walletSchema = new mongoose.Schema(
 
                 razorpayOrderId: {
                     type: String,
+                    default: null
+                },
+
+                retryOf: {
+                    type: mongoose.Schema.Types.ObjectId,
                     default: null
                 },
 

@@ -1,5 +1,6 @@
 
 import brandService from "../../Service/admin/brandService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 // BRANDS PAGE
@@ -33,13 +34,13 @@ const loadBrands = async (req, res) => {
         console.error("LOAD BRANDS ERROR:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load brands"
             });
         }
 
-        return res.status(500).send("Unable to load brands");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load brands");
     }
 };
 
@@ -67,7 +68,7 @@ const addBrand = async (req, res) => {
     } catch (error) {
         console.error("ADD BRAND ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to add brand"
         });
@@ -102,7 +103,7 @@ const updateBrand = async (req, res) => {
     } catch (error) {
         console.error("UPDATE BRAND ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to update brand"
         });
@@ -131,7 +132,7 @@ const toggleBrandStatus = async (req, res) => {
     } catch (error) {
         console.error("TOGGLE BRAND ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to change brand status"
         });

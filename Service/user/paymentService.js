@@ -4,8 +4,11 @@ import Address from "../../Model/addressModel.js";
 import Cart from "../../Model/cartModel.js";
 import Order from "../../Model/orderModel.js";
 import Product from "../../Model/productModel.js";
+import Wallet from "../../Model/walletModel.js";
+import Coupon from "../../Model/couponModel.js";
 import checkoutService from "./checkoutService.js";
 import generateOrderId from "./generateOrderId.js";
+import mongoose from "mongoose";
 
 const createPaymentError = (message) => {
     const error = new Error(message);
@@ -63,6 +66,895 @@ const createRazorpayOrder = async (userId, couponId = null) => {
         amount
     };
 };
+
+
+
+const createPartialWalletPayment = async ({
+    userId,
+    selectedAddress,
+    appliedCouponId = null
+}) => {
+    // 1. Validate delivery address
+    const address = await Address.findOne({
+        _id: selectedAddress,
+        userId
+    });
+
+    if (!address) {
+        throw createPaymentError("Please select a valid address.");
+    }
+
+    // 2. Validate cart and calculate pricing
+    const { validItems } =
+        await checkoutService.getCheckoutCart(userId);
+
+    let pricing =
+        await checkoutService.calculateCheckoutPricing(
+            validItems,
+            0
+        );
+
+    let coupon = null;
+    let couponDiscount = 0;
+
+    // 3. Revalidate coupon
+    if (appliedCouponId) {
+        const couponResult =
+            await checkoutService.validateAndCalculateCoupon({
+                userId,
+                couponId: appliedCouponId,
+                items: validItems
+            });
+
+        coupon = couponResult.coupon;
+        couponDiscount = couponResult.couponDiscount;
+        pricing = couponResult.pricing;
+    }
+
+    const totalAmount = Number(
+        (pricing.grandTotal - couponDiscount).toFixed(2)
+    );
+
+    if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
+        throw createPaymentError("Invalid payment amount.");
+    }
+
+    // 4. Calculate wallet contribution
+    const wallet = await Wallet.findOne({ userId });
+
+    if (!wallet || wallet.balance <= 0) {
+        throw createPaymentError(
+            "Insufficient wallet balance for partial payment."
+        );
+    }
+
+    const walletAmount = Number(
+        Math.min(wallet.balance, totalAmount).toFixed(2)
+    );
+
+    const razorpayAmount = Number(
+        (totalAmount - walletAmount).toFixed(2)
+    );
+
+    // This function is only for partial payments
+    if (razorpayAmount <= 0) {
+        throw createPaymentError(
+            "Your wallet balance is sufficient. Please use full wallet payment."
+        );
+    }
+
+    // 5. Prepare order products
+    const orderProducts = pricing.pricedItems.map(item => {
+        const productPricing = item.pricing;
+
+        return {
+            productId: item.productId._id,
+            variantId: item.variant._id,
+            quantity: item.quantity,
+            regularPrice: productPricing.regularPrice,
+            price: productPricing.finalPrice,
+            productDiscount: productPricing.productDiscount,
+            offerDiscount: productPricing.offerDiscount,
+
+            appliedOffer: productPricing.appliedOffer
+                ? {
+                    offerType: productPricing.appliedOffer.offerType,
+                    title: productPricing.appliedOffer.title,
+                    discountPercentage:
+                        productPricing.appliedOffer.discountPercentage
+                }
+                : {
+                    offerType: null,
+                    title: "",
+                    discountPercentage: 0
+                },
+
+            status: "pending"
+        };
+    });
+
+    // 6. Create pending order
+    const deliveryDate = new Date();
+    deliveryDate.setDate(deliveryDate.getDate() + 5);
+
+    const order = await Order.create({
+        orderId: generateOrderId(),
+        userId,
+        products: orderProducts,
+        couponId: coupon?._id || null,
+        subtotal: pricing.subtotal,
+        productDiscount: pricing.productDiscount,
+        offerDiscount: pricing.offerDiscount,
+        deliveryFee: pricing.deliveryFee,
+        discountApplied: couponDiscount,
+        totalAmount,
+        walletAmount,
+        walletRefunded: false,
+        paymentMethod: "RAZORPAY",
+        paymentStatus: "pending",
+        orderStatus: "pending",
+        deliveryDate,
+        deliveryAddress: address.toObject()
+    });
+
+    // 7. Deduct wallet contribution atomically
+    const updatedWallet = await Wallet.findOneAndUpdate(
+        {
+            userId,
+            balance: { $gte: walletAmount }
+        },
+        {
+            $inc: {
+                balance: -walletAmount
+            },
+            $push: {
+                transactions: {
+                    type: "debit",
+                    amount: walletAmount,
+                    description: "Partial order payment",
+                    status: "completed",
+                    orderId: order._id
+                }
+            }
+        },
+        {
+            returnDocument: "after"
+        }
+    );
+
+    if (!updatedWallet) {
+        await Order.deleteOne({ _id: order._id });
+
+        throw createPaymentError(
+            "Wallet balance changed. Please try again."
+        );
+    }
+
+    // 8. Create Razorpay order for the remaining amount
+    try {
+        const razorpayOrder = await razorpay.orders.create({
+            amount: Math.round(razorpayAmount * 100),
+            currency: "INR",
+            receipt: `CN_${Date.now()}`,
+            notes: {
+                carryNestOrderId: order._id.toString(),
+                userId: userId.toString(),
+                paymentType: "partial_wallet"
+            }
+        });
+
+        order.razorpayOrderId = razorpayOrder.id;
+        await order.save();
+
+        return {
+            success: true,
+            order,
+            razorpayOrder,
+            walletAmount,
+            razorpayAmount,
+            razorpayKeyId: process.env.RAZORPAY_KEY_ID
+        };
+
+
+    } catch (error) {
+        console.error(
+            "Partial payment setup error:",
+            error
+        );
+
+        const session = await mongoose.startSession();
+
+        try {
+            await session.withTransaction(async () => {
+
+                // 1. Mark the order as failed first
+                const orderUpdate = await Order.updateOne(
+                    {
+                        _id: order._id,
+                        userId,
+                        paymentStatus: "pending",
+                        orderStatus: "pending",
+                        walletRefunded: false
+                    },
+                    {
+                        $set: {
+                            paymentStatus: "failed",
+                            orderStatus: "payment_failed",
+                            walletRefunded: true
+                        }
+                    },
+                    { session }
+                );
+
+                if (orderUpdate.modifiedCount !== 1) {
+                    throw new Error(
+                        "Unable to update partial payment order."
+                    );
+                }
+
+                // 2. Restore wallet balance and update transactions
+                const refundedWallet =
+                    await Wallet.findOneAndUpdate(
+                        {
+                            userId,
+                            transactions: {
+                                $elemMatch: {
+                                    orderId: order._id,
+                                    type: "debit",
+                                    status: "completed"
+                                }
+                            }
+                        },
+                        {
+                            $inc: {
+                                balance: walletAmount
+                            },
+                            $set: {
+                                "transactions.$.status": "failed",
+                                "transactions.$.failureReason":
+                                    "Razorpay order creation failed"
+                            },
+                            $push: {
+                                transactions: {
+                                    type: "credit",
+                                    amount: walletAmount,
+                                    description:
+                                        "Partial payment reversal",
+                                    status: "completed",
+                                    orderId: order._id
+                                }
+                            }
+                        },
+                        {
+                            returnDocument: "after",
+                            session
+                        }
+                    );
+
+                if (!refundedWallet) {
+                    throw new Error(
+                        "Wallet refund failed."
+                    );
+                }
+            });
+
+        } catch (refundError) {
+            console.error(
+                "URGENT: Partial payment refund transaction failed:",
+                refundError
+            );
+
+            throw new Error(
+                "Payment setup failed. Your wallet refund requires support.",
+                { cause: refundError }
+            );
+
+        } finally {
+            await session.endSession();
+        }
+
+        throw createPaymentError(
+            "Unable to initialize Razorpay payment. Your wallet balance has been restored."
+        );
+    }
+
+};
+
+
+
+const verifyPartialWalletPayment = async ({
+    userId,
+    orderId,
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature
+}) => {
+    // 1. Validate required details
+    if (
+        !orderId ||
+        !razorpay_order_id ||
+        !razorpay_payment_id ||
+        !razorpay_signature
+    ) {
+        throw createPaymentError(
+            "Payment details are incomplete."
+        );
+    }
+
+    // 2. Find the user's partial payment order
+    const order = await Order.findOne({
+        _id: orderId,
+        userId
+    });
+
+    if (!order) {
+        throw createPaymentError("Order not found.");
+    }
+
+    if (
+        order.paymentMethod !== "RAZORPAY" ||
+        order.walletAmount <= 0 ||
+        order.walletRefunded ||
+        order.razorpayOrderId !== razorpay_order_id
+    ) {
+        throw createPaymentError(
+            "Invalid partial payment order."
+        );
+    }
+
+    // 3. Handle duplicate successful verification
+    if (order.paymentStatus === "completed") {
+        if (order.razorpayPaymentId !== razorpay_payment_id) {
+            throw createPaymentError(
+                "This order has already been paid."
+            );
+        }
+
+        return {
+            success: true,
+            orderId: order._id
+        };
+    }
+
+    if (
+        order.paymentStatus !== "pending" ||
+        order.orderStatus !== "pending"
+    ) {
+        throw createPaymentError(
+            "This payment is no longer pending."
+        );
+    }
+
+    // 4. Verify Razorpay signature
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keySecret) {
+        const error = new Error(
+            "Payment verification is temporarily unavailable."
+        );
+
+        error.code = "PAYMENT_CONFIGURATION";
+        throw error;
+    }
+
+    const expectedSignature = crypto
+        .createHmac("sha256", keySecret)
+        .update(
+            `${razorpay_order_id}|${razorpay_payment_id}`
+        )
+        .digest("hex");
+
+    const expectedBuffer = Buffer.from(
+        expectedSignature,
+        "hex"
+    );
+
+    const receivedBuffer = Buffer.from(
+        razorpay_signature,
+        "hex"
+    );
+
+    const signatureIsValid =
+        /^[a-fA-F0-9]{64}$/.test(razorpay_signature) &&
+        expectedBuffer.length === receivedBuffer.length &&
+        crypto.timingSafeEqual(
+            expectedBuffer,
+            receivedBuffer
+        );
+
+    if (!signatureIsValid) {
+        throw createPaymentError(
+            "Payment verification failed."
+        );
+    }
+
+    // 5. Verify actual Razorpay payment
+    let payment;
+
+    try {
+        payment = await razorpay.payments.fetch(
+            razorpay_payment_id
+        );
+    } catch (error) {
+        console.error(
+            "Partial payment fetch error:",
+            error
+        );
+
+        const paymentError = new Error(
+            "Unable to verify payment. Please contact support if money was deducted."
+        );
+
+        paymentError.code =
+            "PAYMENT_VERIFICATION_UNAVAILABLE";
+
+        throw paymentError;
+    }
+
+    const razorpayAmount = Number(
+        (
+            order.totalAmount - order.walletAmount
+        ).toFixed(2)
+    );
+
+    const expectedAmount = Math.round(
+        razorpayAmount * 100
+    );
+
+    if (
+        payment.id !== razorpay_payment_id ||
+        payment.order_id !== razorpay_order_id ||
+        payment.amount !== expectedAmount ||
+        payment.currency !== "INR" ||
+        payment.status !== "captured" ||
+        payment.captured !== true
+    ) {
+        throw createPaymentError(
+            "Payment details do not match."
+        );
+    }
+
+    // 6. Process order inside one MongoDB transaction
+    const session = await mongoose.startSession();
+
+    try {
+        const result = await session.withTransaction(
+            async () => {
+
+                // Recheck order state inside transaction
+                const currentOrder = await Order.findOne({
+                    _id: orderId,
+                    userId
+                }).session(session);
+
+                if (!currentOrder) {
+                    throw createPaymentError(
+                        "Order not found."
+                    );
+                }
+
+                if (
+                    currentOrder.paymentStatus === "completed"
+                ) {
+                    if (
+                        currentOrder.razorpayPaymentId ===
+                        razorpay_payment_id
+                    ) {
+                        return {
+                            success: true,
+                            orderId: currentOrder._id
+                        };
+                    }
+
+                    throw createPaymentError(
+                        "This order has already been paid."
+                    );
+                }
+
+                if (
+                    currentOrder.paymentMethod !== "RAZORPAY" ||
+                    currentOrder.walletAmount <= 0 ||
+                    currentOrder.walletRefunded ||
+                    currentOrder.razorpayOrderId !==
+                        razorpay_order_id ||
+                    currentOrder.paymentStatus !== "pending" ||
+                    currentOrder.orderStatus !== "pending"
+                ) {
+                    throw createPaymentError(
+                        "This payment is no longer pending."
+                    );
+                }
+
+                // Mark completed inside the transaction.
+                // Other requests cannot commit a competing
+                // failure or verification update to this order.
+                currentOrder.razorpayPaymentId =
+                    razorpay_payment_id;
+
+                currentOrder.paymentStatus = "completed";
+                currentOrder.orderStatus = "pending";
+
+                for (const item of currentOrder.products) {
+                    item.status = "pending";
+                }
+
+                await currentOrder.save({ session });
+
+                // 7. Revalidate products and deduct stock
+                for (const item of currentOrder.products) {
+                    const product = await Product.findById(
+                        item.productId
+                    )
+                        .populate({
+                            path: "category",
+                            model: "Category"
+                        })
+                        .session(session);
+
+                    if (
+                        checkoutService.isUnavailableProduct(
+                            product
+                        )
+                    ) {
+                        throw createPaymentError(
+                            "A product is unavailable. Please contact support."
+                        );
+                    }
+
+                    const variant = product.variants.id(
+                        item.variantId
+                    );
+
+                    if (
+                        !variant ||
+                        variant.stock < item.quantity
+                    ) {
+                        throw createPaymentError(
+                            "Insufficient stock. Please contact support."
+                        );
+                    }
+
+                    const stockUpdate =
+                        await Product.updateOne(
+                            {
+                                _id: item.productId,
+                                variants: {
+                                    $elemMatch: {
+                                        _id: item.variantId,
+                                        stock: {
+                                            $gte: item.quantity
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                $inc: {
+                                    "variants.$.stock":
+                                        -item.quantity
+                                }
+                            },
+                            { session }
+                        );
+
+                    if (stockUpdate.modifiedCount !== 1) {
+                        throw createPaymentError(
+                            "Stock changed during payment verification. Please contact support."
+                        );
+                    }
+                }
+
+                // 8. Increment coupon usage
+                if (currentOrder.couponId) {
+                    const now = new Date();
+
+                    const updatedCoupon =
+                        await Coupon.findOneAndUpdate(
+                            {
+                                _id: currentOrder.couponId,
+                                isActive: true,
+                                validFrom: { $lte: now },
+                                validTo: { $gte: now },
+
+                                $or: [
+                                    { usageLimit: null },
+                                    {
+                                        $and: [
+                                            {
+                                                usageLimit: {
+                                                    $gt: 0
+                                                }
+                                            },
+                                            {
+                                                $expr: {
+                                                    $lt: [
+                                                        "$usedCount",
+                                                        "$usageLimit"
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                $inc: { usedCount: 1 }
+                            },
+                            {
+                                returnDocument: "after",
+                                session
+                            }
+                        );
+
+                    if (!updatedCoupon) {
+                        throw createPaymentError(
+                            "Coupon usage could not be confirmed. Please contact support."
+                        );
+                    }
+                }
+
+                // 9. Remove purchased variants from cart
+                const cart = await Cart.findOne({
+                    userId
+                }).session(session);
+
+                if (cart) {
+                    const purchasedVariants = new Set(
+                        currentOrder.products.map(item =>
+                            item.variantId.toString()
+                        )
+                    );
+
+                    cart.items = cart.items.filter(
+                        item =>
+                            !purchasedVariants.has(
+                                item.variantId.toString()
+                            )
+                    );
+
+                    await cart.save({ session });
+                }
+
+                return {
+                    success: true,
+                    orderId: currentOrder._id
+                };
+            }
+        );
+
+        return result;
+
+    } finally {
+        await session.endSession();
+    }
+};
+
+
+const failPartialWalletPayment = async ({
+    userId,
+    orderId,
+    razorpay_order_id
+}) => {
+    // 1. Validate required details
+    if (!orderId || !razorpay_order_id) {
+        throw createPaymentError(
+            "Payment details are incomplete."
+        );
+    }
+
+    // 2. Check the order belongs to this user
+    const order = await Order.findOne({
+        _id: orderId,
+        userId
+    });
+
+    if (!order) {
+        throw createPaymentError("Order not found.");
+    }
+
+    if (
+        order.paymentMethod !== "RAZORPAY" ||
+        order.walletAmount <= 0 ||
+        order.razorpayOrderId !== razorpay_order_id
+    ) {
+        throw createPaymentError(
+            "Invalid partial payment order."
+        );
+    }
+
+    if (order.walletRefunded) {
+        return {
+            success: true,
+            alreadyRefunded: true
+        };
+    }
+
+    if (
+        order.paymentStatus !== "pending" ||
+        order.orderStatus !== "pending"
+    ) {
+        throw createPaymentError(
+            "This order is no longer pending."
+        );
+    }
+
+    // 3. Confirm Razorpay order status
+    let razorpayOrder;
+    let payments;
+
+    try {
+        razorpayOrder = await razorpay.orders.fetch(
+            razorpay_order_id
+        );
+
+        payments = await razorpay.orders.fetchPayments(
+            razorpay_order_id
+        );
+
+    } catch (error) {
+        console.error(
+            "RAZORPAY STATUS CHECK ERROR:",
+            error
+        );
+        throw new Error(
+            "Unable to confirm payment status. Wallet refund has not been processed.",
+            { cause: error }
+        );
+    }
+
+    const paymentItems = payments.items || [];
+
+    // Never refund if payment is successful or awaiting confirmation
+    const successfulOrPendingPayment =
+        paymentItems.some(payment =>
+            ["captured", "authorized"].includes(
+                payment.status
+            )
+        );
+
+    if (successfulOrPendingPayment) {
+        throw createPaymentError(
+            "A payment is successful or awaiting confirmation. Wallet refund is on hold."
+        );
+    }
+
+    // Allow refund when Razorpay confirms no payment was attempted
+    const noPaymentAttempt =
+        razorpayOrder.status === "created" &&
+        paymentItems.length === 0;
+
+    // Allow refund when all payment attempts failed
+    const allPaymentsFailed =
+        razorpayOrder.status === "attempted" &&
+        paymentItems.length > 0 &&
+        paymentItems.every(
+            payment => payment.status === "failed"
+        );
+
+    if (!noPaymentAttempt && !allPaymentsFailed) {
+        throw createPaymentError(
+            "Payment failure could not be confirmed. Wallet refund is on hold."
+        );
+    }
+
+    // 5. Refund wallet and update order in one transaction
+    const session = await mongoose.startSession();
+
+    let result;
+
+    try {
+        await session.withTransaction(async () => {
+
+            // Recheck order inside transaction
+            const currentOrder = await Order.findOne({
+                _id: orderId,
+                userId
+            }).session(session);
+
+            if (!currentOrder) {
+                throw createPaymentError("Order not found.");
+            }
+
+            if (currentOrder.walletRefunded) {
+                result = {
+                    success: true,
+                    alreadyRefunded: true
+                };
+
+                return;
+            }
+
+            if (
+                currentOrder.paymentStatus !== "pending" ||
+                currentOrder.orderStatus !== "pending" ||
+                currentOrder.razorpayOrderId !== razorpay_order_id
+            ) {
+                throw createPaymentError(
+                    "This order is no longer pending."
+                );
+            }
+
+            // Mark order failed first, inside transaction
+            const updatedOrder = await Order.updateOne(
+                {
+                    _id: currentOrder._id,
+                    paymentStatus: "pending",
+                    orderStatus: "pending",
+                    walletRefunded: false
+                },
+                {
+                    $set: {
+                        paymentStatus: "failed",
+                        orderStatus: "payment_failed",
+                        walletRefunded: true
+                    }
+                },
+                { session }
+            );
+
+            if (updatedOrder.modifiedCount !== 1) {
+                throw new Error(
+                    "Order status could not be updated."
+                );
+            }
+
+            // Restore wallet balance
+            const refundedWallet =
+                await Wallet.findOneAndUpdate(
+                    {
+                        userId,
+                        transactions: {
+                            $elemMatch: {
+                                orderId: currentOrder._id,
+                                type: "debit",
+                                status: "completed"
+                            }
+                        }
+                    },
+                    {
+                        $inc: {
+                            balance: currentOrder.walletAmount
+                        },
+                        $set: {
+                            "transactions.$.status": "failed",
+                            "transactions.$.failureReason":
+                                "Razorpay partial payment failed"
+                        },
+                        $push: {
+                            transactions: {
+                                type: "credit",
+                                amount: currentOrder.walletAmount,
+                                description:
+                                    "Partial payment refund",
+                                status: "completed",
+                                orderId: currentOrder._id
+                            }
+                        }
+                    },
+                    {
+                        session,
+                        returnDocument: "after"
+                    }
+                );
+
+            if (!refundedWallet) {
+                throw new Error(
+                    "Wallet refund failed. Transaction rolled back."
+                );
+            }
+
+            result = {
+                success: true,
+                refundedAmount: currentOrder.walletAmount
+            };
+        });
+
+    } finally {
+        await session.endSession();
+    }
+
+    return result;
+};
+
 
 
 const verifyRazorpayPayment = async ({
@@ -845,6 +1737,9 @@ const verifyRetryPayment = async ({
 
 export default {
     createRazorpayOrder,
+    createPartialWalletPayment,
+    verifyPartialWalletPayment,
+    failPartialWalletPayment,
     verifyRazorpayPayment,
     createFailedPaymentOrder,
     retryPayment,

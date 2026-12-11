@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 
 import salesReportExportService from "../../Service/admin/salesReportExportService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 // =========================================
@@ -75,7 +76,7 @@ const exportCSV = async (req, res) => {
     } catch (error) {
         console.error("CSV export error:", error);
 
-        return res.status(500).send(
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
             "Failed to export CSV"
         );
     }
@@ -217,7 +218,7 @@ const exportExcel = async (req, res) => {
     } catch (error) {
         console.error("Excel export error:", error);
 
-        return res.status(500).send(
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
             "Failed to export Excel"
         );
     }
@@ -522,7 +523,7 @@ const exportPDF = async (req, res) => {
         console.error("PDF export error:", error);
 
         if (!res.headersSent) {
-            return res.status(500).send(
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
                 "Failed to export PDF"
             );
         }

@@ -2,6 +2,8 @@ import Users from "../../Model/userModel.js";
 import Wallet from "../../Model/walletModel.js";
 import bcrypt from "bcrypt";
 import emailTransporter from "../../Config/email.js";
+import cloudinary from "../../Config/cloudinary.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const otpStore = {};
@@ -159,7 +161,9 @@ const updateProfile = async (userId, body, file, verifiedEmail) => {
             };
         }
 
-        imageUpdate.profileImage = file.path;
+        imageUpdate.profileImage = file.public_id;
+        imageUpdate.profileImageFormat = file.format;
+
     }
 
     // UPDATE PROFILE
@@ -187,6 +191,50 @@ const getEditProfilePageData = async (userId) => {
 };
 
 
+// MIGRATE OLD PUBLIC PROFILE IMAGE TO PRIVATE IMAGE
+const migrateLegacyProfileImage = async (userId) => {
+
+    const user = await Users.findById(userId);
+
+    if (!user || !user.profileImage) {
+        return {
+            success: false,
+            message: "Profile image not found"
+        };
+    }
+
+    // CHECK WHETHER IMAGE IS AN OLD URL
+    if (!user.profileImage.startsWith("https://")) {
+        return {
+            success: true,
+            message: "Image is already private"
+        };
+    }
+
+    // UPLOAD OLD IMAGE AS AUTHENTICATED IMAGE
+    const result = await cloudinary.uploader.upload(
+        user.profileImage,
+        {
+            folder: "carry_nest_profiles",
+            resource_type: "image",
+            type: "authenticated",
+            allowed_formats: ["jpg", "jpeg", "png", "webp"]
+        }
+    );
+
+    // UPDATE DATABASE
+    user.profileImage = result.public_id;
+    user.profileImageFormat = result.format;
+
+    await user.save();
+
+    return {
+        success: true,
+        message: "Profile image migrated successfully"
+    };
+};
+
+
 const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     // VALIDATE INPUT
     if (
@@ -197,7 +245,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     ) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Email and current password are required"
         };
     }
@@ -208,7 +256,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     if (!user) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "User not found"
         };
     }
@@ -222,7 +270,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     if (!passwordMatch) {
         return {
             success: false,
-            status: 401,
+            status: HTTP_STATUS.UNAUTHORIZED ,
             message: "Current password is incorrect"
         };
     }
@@ -234,7 +282,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     if (!isValidEmail(normalizedEmail)) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Enter a valid email address"
         };
     }
@@ -243,7 +291,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     if (normalizedEmail === currentEmail) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "New email must be different from current email"
         };
     }
@@ -257,7 +305,7 @@ const sendEmailOTP = async (userId, newEmail, currentPassword) => {
     if (existingUser) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Email already exists"
         };
     }
@@ -301,7 +349,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
     ) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Please enter a valid email and 6-digit OTP"
         };
     }
@@ -314,7 +362,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
     if (!storedData) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "OTP expired or not found"
         };
     }
@@ -325,7 +373,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
     ) {
         return {
             success: false,
-            status: 403,
+            status: HTTP_STATUS.FORBIDDEN,
             message: "Invalid OTP request"
         };
     }
@@ -336,7 +384,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
 
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "OTP has expired"
         };
     }
@@ -345,7 +393,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
     if (storedData.otp !== otp) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Invalid OTP"
         };
     }
@@ -361,7 +409,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
 
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Email already exists"
         };
     }
@@ -380,6 +428,7 @@ const verifyEmailOTP = async (userId, newEmail, otp) => {
 export default {
     getProfilePageData,
     getEditProfilePageData,
+    migrateLegacyProfileImage,
     updateProfile,
     sendEmailOTP,
     verifyEmailOTP

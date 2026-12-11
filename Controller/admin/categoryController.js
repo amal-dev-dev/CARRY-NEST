@@ -1,4 +1,5 @@
 import categoryService from "../../Service/admin/categoryService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const isAjaxRequest = (req) =>
@@ -43,7 +44,7 @@ const loadCategory = async (req, res) => {
         console.error("Error loading categories:", error);
 
         if (isAjaxRequest(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load categories."
             });
@@ -71,7 +72,7 @@ const addCategory = async (req, res) => {
         );
 
         if (!result.success) {
-            return res.status(400).render("admin/add-category", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/add-category", {
                 message: result.message
             });
         }
@@ -81,7 +82,7 @@ const addCategory = async (req, res) => {
     } catch (error) {
         console.error("ADD CATEGORY ERROR:", error);
 
-        return res.status(500).render("admin/add-category", {
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).render("admin/add-category", {
             message: "Unable to add category. Please try again."
         });
     }
@@ -125,7 +126,7 @@ const editCategory = async (req, res) => {
         }
 
         if (!result.success) {
-            return res.status(400).render("admin/edit-category", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/edit-category", {
                 category: result.category,
                 message: result.message
             });
@@ -149,7 +150,7 @@ const unlistCategory = async (req, res) => {
             );
 
         if (!category) {
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: "Category not found."
             });
@@ -164,7 +165,7 @@ const unlistCategory = async (req, res) => {
     } catch (error) {
         console.error("UNLIST CATEGORY ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to unlist category."
         });
@@ -181,7 +182,7 @@ const listCategory = async (req, res) => {
             );
 
         if (!category) {
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: "Category not found."
             });
@@ -196,7 +197,7 @@ const listCategory = async (req, res) => {
     } catch (error) {
         console.error("LIST CATEGORY ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to list category."
         });

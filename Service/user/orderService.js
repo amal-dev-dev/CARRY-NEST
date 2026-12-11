@@ -21,11 +21,25 @@
     };
 
 
+
     const calculateRemainingOrderTotal = (order) => {
         const activeProducts = order.products.filter(
             (item) =>
                 !["cancelled", "returned"].includes(item.status)
         );
+
+        // If all products are returned or cancelled,
+        // display the original order summary.
+        if (activeProducts.length === 0) {
+            return {
+                subtotal: order.subtotal,
+                productDiscount: order.productDiscount,
+                offerDiscount: order.offerDiscount,
+                discountApplied: order.discountApplied,
+                deliveryFee: order.deliveryFee,
+                total: order.totalAmount
+            };
+        }
 
         const subtotal = activeProducts.reduce(
             (sum, item) => sum + item.regularPrice * item.quantity,
@@ -59,7 +73,8 @@
                 ? (remainingItemsTotal / originalItemsTotal) * couponDiscount
                 : 0;
 
-        const deliveryFee = activeProducts.length > 0 ? order.deliveryFee : 0;
+        const deliveryFee =
+            activeProducts.length > 0 ? order.deliveryFee : 0;
 
         const total =
             remainingItemsTotal - remainingCouponDiscount + deliveryFee;
@@ -73,6 +88,7 @@
             total
         };
     };
+
 
 
     const getOverallOrderStatus = (order) => {

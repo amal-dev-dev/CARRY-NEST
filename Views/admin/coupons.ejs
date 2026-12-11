@@ -213,6 +213,31 @@
                     </span>
                 </div>
 
+                <div class="promotion-filters">
+                    <div class="promotion-search">
+                        <i class="ri-search-line"></i>
+                        <input
+                            type="search"
+                            id="couponSearch"
+                            placeholder="Search coupon name, code or description..."
+                            value="<%= couponSearch || '' %>"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="promotion-sort">
+                        <label for="couponSort">Sort by</label>
+                        <select id="couponSort">
+                            <option value="newest" <%= couponSort === "newest" ? "selected" : "" %>>Newest First</option>
+                            <option value="oldest" <%= couponSort === "oldest" ? "selected" : "" %>>Oldest First</option>
+                            <option value="discount-high" <%= couponSort === "discount-high" ? "selected" : "" %>>Discount: High to Low</option>
+                            <option value="discount-low" <%= couponSort === "discount-low" ? "selected" : "" %>>Discount: Low to High</option>
+                            <option value="expiry-soon" <%= couponSort === "expiry-soon" ? "selected" : "" %>>Expiry: Soonest</option>
+                            <option value="expiry-late" <%= couponSort === "expiry-late" ? "selected" : "" %>>Expiry: Latest</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
 
                     <table class="coupons-table">
@@ -458,6 +483,31 @@
                         <i class="ri-percent-line"></i>
                         Offers Management
                     </span>
+                </div>
+
+                <div class="promotion-filters">
+                    <div class="promotion-search">
+                        <i class="ri-search-line"></i>
+                        <input
+                            type="search"
+                            id="offerSearch"
+                            placeholder="Search offer, product or category..."
+                            value="<%= offerSearch || '' %>"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="promotion-sort">
+                        <label for="offerSort">Sort by</label>
+                        <select id="offerSort">
+                            <option value="newest" <%= offerSort === "newest" ? "selected" : "" %>>Newest First</option>
+                            <option value="oldest" <%= offerSort === "oldest" ? "selected" : "" %>>Oldest First</option>
+                            <option value="discount-high" <%= offerSort === "discount-high" ? "selected" : "" %>>Discount: High to Low</option>
+                            <option value="discount-low" <%= offerSort === "discount-low" ? "selected" : "" %>>Discount: Low to High</option>
+                            <option value="expiry-soon" <%= offerSort === "expiry-soon" ? "selected" : "" %>>Expiry: Soonest</option>
+                            <option value="expiry-late" <%= offerSort === "expiry-late" ? "selected" : "" %>>Expiry: Latest</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="table-responsive">
@@ -711,6 +761,26 @@ sidebarOverlay?.addEventListener("click", closeSidebar);
 // =========================================
 const couponsTableBody = document.getElementById("couponsTableBody");
 const offersTableBody = document.getElementById("offersTableBody");
+// Search and sort controls
+const couponSearchInput = document.getElementById("couponSearch");
+const couponSortSelect = document.getElementById("couponSort");
+
+const offerSearchInput = document.getElementById("offerSearch");
+const offerSortSelect = document.getElementById("offerSort");
+
+// Current filter values
+let currentCouponSearch = couponSearchInput?.value || "";
+let currentCouponSort = couponSortSelect?.value || "newest";
+
+let currentOfferSearch = offerSearchInput?.value || "";
+let currentOfferSort = offerSortSelect?.value || "newest";
+
+// Search debounce timers
+let couponSearchTimer;
+let offerSearchTimer;
+
+// Controls URL update after browser Back/Forward
+let replaceURLAfterLoad = false;
 let couponPagination = document.getElementById("couponPagination");
 let offerPagination = document.getElementById("offerPagination");
 let currentCouponPage = <%= couponPage %>;
@@ -734,14 +804,46 @@ function formatCurrency(value) {
 }
 function updateURL() {
     const url = new URL(window.location.href);
+
     url.searchParams.set("couponPage", currentCouponPage);
     url.searchParams.set("offerPage", currentOfferPage);
-    window.history.pushState({}, "", url);
+
+    if (currentCouponSearch) {
+        url.searchParams.set("couponSearch", currentCouponSearch);
+    } else {
+        url.searchParams.delete("couponSearch");
+    }
+
+    url.searchParams.set("couponSort", currentCouponSort);
+
+    if (currentOfferSearch) {
+        url.searchParams.set("offerSearch", currentOfferSearch);
+    } else {
+        url.searchParams.delete("offerSearch");
+    }
+
+    url.searchParams.set("offerSort", currentOfferSort);
+
+    if (replaceURLAfterLoad) {
+        window.history.replaceState({}, "", url);
+        replaceURLAfterLoad = false;
+    } else {
+        window.history.pushState({}, "", url);
+    }
 }
 
 async function loadPromotions() {
     const thisRequest = ++requestSequence;
-    const params = new URLSearchParams({ couponPage: currentCouponPage, offerPage: currentOfferPage });
+    const params = new URLSearchParams({
+            couponPage: currentCouponPage,
+            offerPage: currentOfferPage,
+
+            couponSearch: currentCouponSearch,
+            couponSort: currentCouponSort,
+
+            offerSearch: currentOfferSearch,
+            offerSort: currentOfferSort
+        });
     try {
         const response = await fetch(`/admin/coupons?${params.toString()}`, {
             method: "GET",
@@ -765,6 +867,71 @@ async function loadPromotions() {
         Swal.fire({ icon: "error", title: "Unable to load promotions", text: error.message });
     }
 }
+
+
+// =========================================
+// COUPON SEARCH AND SORT
+// =========================================
+
+couponSearchInput?.addEventListener("input", () => {
+    clearTimeout(couponSearchTimer);
+
+    // Invalidate any older pending request immediately.
+    requestSequence++;
+
+    couponSearchTimer = setTimeout(() => {
+        currentCouponSearch = couponSearchInput.value.trim();
+
+        // Reset only coupon pagination.
+        currentCouponPage = 1;
+
+        loadPromotions();
+    }, 300);
+});
+
+couponSortSelect?.addEventListener("change", () => {
+    clearTimeout(couponSearchTimer);
+
+    currentCouponSearch = couponSearchInput.value.trim();
+    currentCouponSort = couponSortSelect.value;
+
+    currentCouponPage = 1;
+
+    loadPromotions();
+});
+
+
+// =========================================
+// OFFER SEARCH AND SORT
+// =========================================
+
+offerSearchInput?.addEventListener("input", () => {
+    clearTimeout(offerSearchTimer);
+
+    // Invalidate any older pending request immediately.
+    requestSequence++;
+
+    offerSearchTimer = setTimeout(() => {
+        currentOfferSearch = offerSearchInput.value.trim();
+
+        // Reset only offer pagination.
+        currentOfferPage = 1;
+
+        loadPromotions();
+    }, 300);
+});
+
+offerSortSelect?.addEventListener("change", () => {
+    clearTimeout(offerSearchTimer);
+
+    currentOfferSearch = offerSearchInput.value.trim();
+    currentOfferSort = offerSortSelect.value;
+
+    currentOfferPage = 1;
+
+    loadPromotions();
+});
+
 
 // =========================================
 // RENDER COUPON ROWS
@@ -967,11 +1134,42 @@ offersTableBody.addEventListener("submit", async event => {
     }
 });
 
-// Support browser Back/Forward for the AJAX pagination state.
+// =========================================
+// BROWSER BACK / FORWARD
+// =========================================
+
 window.addEventListener("popstate", () => {
     const url = new URL(window.location.href);
-    currentCouponPage = Math.max(1, Number(url.searchParams.get("couponPage")) || 1);
-    currentOfferPage = Math.max(1, Number(url.searchParams.get("offerPage")) || 1);
+
+    clearTimeout(couponSearchTimer);
+    clearTimeout(offerSearchTimer);
+
+    currentCouponPage = Math.max(
+        1,
+        Number(url.searchParams.get("couponPage")) || 1
+    );
+
+    currentOfferPage = Math.max(
+        1,
+        Number(url.searchParams.get("offerPage")) || 1
+    );
+
+    currentCouponSearch = url.searchParams.get("couponSearch") || "";
+    currentCouponSort = url.searchParams.get("couponSort") || "newest";
+
+    currentOfferSearch = url.searchParams.get("offerSearch") || "";
+    currentOfferSort = url.searchParams.get("offerSort") || "newest";
+
+    // Restore the controls.
+    couponSearchInput.value = currentCouponSearch;
+    couponSortSelect.value = currentCouponSort;
+
+    offerSearchInput.value = currentOfferSearch;
+    offerSortSelect.value = currentOfferSort;
+
+    // Replace the current history entry instead of adding another.
+    replaceURLAfterLoad = true;
+
     loadPromotions();
 });
 </script>

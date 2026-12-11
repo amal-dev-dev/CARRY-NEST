@@ -1,5 +1,6 @@
 import Order from "../../Model/orderModel.js";
 import paymentService from "../../Service/user/paymentService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const createRazorpayOrder = async (req, res) => {
@@ -7,7 +8,7 @@ const createRazorpayOrder = async (req, res) => {
         const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });
@@ -18,7 +19,7 @@ const createRazorpayOrder = async (req, res) => {
             req.session.appliedCoupon?.couponId || null
         );
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             order: result.order
         });
@@ -30,15 +31,58 @@ const createRazorpayOrder = async (req, res) => {
             error.code === "CHECKOUT_VALIDATION" ||
             error.code === "PAYMENT_VALIDATION"
         ) {
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to create Razorpay order"
+        });
+    }
+};
+
+const createPartialWalletPayment = async (req, res) => {
+    try {
+        const userId =
+            req.session.user?._id || req.session.user;
+
+        if (!userId) {
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
+                success: false,
+                message: "Please login"
+            });
+        }
+
+        const result =
+            await paymentService.createPartialWalletPayment({
+                userId,
+                selectedAddress: req.body.selectedAddress,
+                appliedCouponId:
+                    req.session.appliedCoupon?.couponId || null
+            });
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            orderId: result.order._id,
+            razorpayOrder: result.razorpayOrder,
+            walletAmount: result.walletAmount,
+            razorpayAmount: result.razorpayAmount,
+            razorpayKeyId: result.razorpayKeyId
+        });
+
+    } catch (error) {
+        console.error(
+            "PARTIAL WALLET PAYMENT ERROR:",
+            error
+        );
+
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
+            success: false,
+            message: error.message ||
+                "Unable to create partial wallet payment"
         });
     }
 };
@@ -58,7 +102,7 @@ const verifyRazorpayPayment = async (req, res) => {
 
         // 1. Validate user session
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });
@@ -79,7 +123,7 @@ const verifyRazorpayPayment = async (req, res) => {
         delete req.session.appliedCoupon;
 
         // 4. Return response
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message:
                 "Payment verified and order placed successfully",
@@ -96,18 +140,115 @@ const verifyRazorpayPayment = async (req, res) => {
             error.code === "PAYMENT_VALIDATION" ||
             error.code === "CHECKOUT_VALIDATION"
         ) {
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message:
                 error.code === "PAYMENT_CONFIGURATION"
                     ? error.message
                     : "An error occurred while verifying the payment"
+        });
+    }
+};
+
+const verifyPartialWalletPayment = async (req, res) => {
+    try {
+        const userId =
+            req.session.user?._id || req.session.user;
+
+        if (!userId) {
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
+                success: false,
+                message: "Please login"
+            });
+        }
+
+        const result =
+            await paymentService.verifyPartialWalletPayment({
+                ...req.body,
+                userId
+            });
+
+        delete req.session.appliedCoupon;
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: "Partial wallet payment verified successfully",
+            orderId: result.orderId
+        });
+
+    } catch (error) {
+        console.error(
+            "PARTIAL WALLET PAYMENT VERIFY ERROR:",
+            error
+        );
+
+        if (error.code === "PAYMENT_VALIDATION") {
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        if (
+            error.code === "PAYMENT_CONFIGURATION" ||
+            error.code === "PAYMENT_VERIFICATION_UNAVAILABLE"
+        ) {
+            return res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: "Unable to verify partial wallet payment"
+        });
+    }
+};
+
+const failPartialWalletPayment = async (req, res) => {
+    try {
+        const userId =
+            req.session.user?._id || req.session.user;
+
+        if (!userId) {
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
+                success: false,
+                message: "Please login"
+            });
+        }
+
+        const result =
+            await paymentService.failPartialWalletPayment({
+                userId,
+                orderId: req.body.orderId,
+                razorpay_order_id: req.body.razorpay_order_id
+            });
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: result.alreadyRefunded
+                ? "Wallet refund was already processed."
+                : "Partial payment failed. Wallet balance restored.",
+            refundedAmount: result.refundedAmount || 0
+        });
+
+    } catch (error) {
+        console.error(
+            "PARTIAL PAYMENT FAILURE ERROR:",
+            error
+        );
+
+        return res.status(HTTP_STATUS.BAD_REQUEST).json({
+            success: false,
+            message: error.message ||
+                "Unable to process partial payment failure"
         });
     }
 };
@@ -123,7 +264,7 @@ const createFailedPaymentOrder = async (req, res) => {
         } = req.body;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });
@@ -137,7 +278,7 @@ const createFailedPaymentOrder = async (req, res) => {
                 appliedCoupon: req.session.appliedCoupon
             });
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Failed payment order saved",
             orderId: result.orderId
@@ -150,13 +291,13 @@ const createFailedPaymentOrder = async (req, res) => {
         );
 
         if (error.code === "PAYMENT_VALIDATION") {
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Failed to save payment failure"
         });
@@ -203,7 +344,7 @@ const retryPayment = async (req, res) => {
         });
 
         if (!order) {
-            return res.status(404).send("Order not found");
+            return res.status(HTTP_STATUS.NOT_FOUND).send("Order not found");
         }
 
         return res.render("user/retry-payment", {
@@ -225,7 +366,7 @@ const createRetryPaymentOrder = async (req, res) => {
         const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });
@@ -238,7 +379,7 @@ const createRetryPaymentOrder = async (req, res) => {
             userId
         );
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             razorpayOrder: result.razorpayOrder,
             razorpayKeyId: result.razorpayKeyId
@@ -261,20 +402,20 @@ const createRetryPaymentOrder = async (req, res) => {
         }
 
         if (error.code === "ORDER_NOT_FOUND") {
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: error.message
             });
         }
 
         if (error.code === "PAYMENT_VALIDATION") {
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to start payment. Please try again."
         });
@@ -287,7 +428,7 @@ const verifyRetryPayment = async (req, res) => {
         const userId = req.session.user?._id || req.session.user;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please login"
             });
@@ -314,7 +455,7 @@ const verifyRetryPayment = async (req, res) => {
         }
 
         if (error.code === "ORDER_NOT_FOUND") {
-            return res.status(404).json({
+            return res.status(HTTP_STATUS.NOT_FOUND).json({
                 success: false,
                 message: error.message
             });
@@ -324,13 +465,13 @@ const verifyRetryPayment = async (req, res) => {
             error.code === "PAYMENT_VALIDATION" ||
             error.code === "CHECKOUT_VALIDATION"
         ) {
-            return res.status(400).json({
+            return res.status(HTTP_STATUS.BAD_REQUEST).json({
                 success: false,
                 message: error.message
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to verify payment. Please check your order status."
         });
@@ -343,7 +484,10 @@ const verifyRetryPayment = async (req, res) => {
 
 export default {
     createRazorpayOrder,
+    createPartialWalletPayment,
     verifyRazorpayPayment,
+    verifyPartialWalletPayment,
+    failPartialWalletPayment,
     createFailedPaymentOrder,
     loadPaymentFailed,
     retryPayment,

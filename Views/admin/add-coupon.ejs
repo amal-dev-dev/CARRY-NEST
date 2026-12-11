@@ -571,6 +571,7 @@
 
                             <label>
                                 Max Discount Amount
+                                <span id="maxDiscountRequired" style="display: none;">*</span>
                             </label>
 
                             <input
@@ -578,10 +579,14 @@
                                 name="maxDiscountAmount"
                                 placeholder="500"
                                 min="0"
+                                step="0.01"
                             >
 
-                        </div>
+                            <small id="maxDiscountHint">
+                                Required for percentage discounts
+                            </small>
 
+                        </div>
 
                     </div>
 
@@ -869,6 +874,49 @@ couponForm.addEventListener("submit", function (event) {
         }
     }
 });
+
+
+// MAXIMUM DISCOUNT FIELD VALIDATION
+const discountType = document.querySelector(
+    'select[name="discountType"]'
+);
+
+const maxDiscountInput = document.querySelector(
+    'input[name="maxDiscountAmount"]'
+);
+
+const maxDiscountRequired = document.getElementById(
+    "maxDiscountRequired"
+);
+
+const maxDiscountHint = document.getElementById(
+    "maxDiscountHint"
+);
+
+
+function updateMaxDiscountField() {
+
+    const isPercentage = discountType.value === "percentage";
+
+    maxDiscountInput.required = isPercentage;
+
+    maxDiscountRequired.style.display =
+        isPercentage ? "inline" : "none";
+
+    maxDiscountHint.textContent = isPercentage
+        ? "Maximum discount amount is required for percentage coupons"
+        : "Not required for fixed discounts";
+
+    if (!isPercentage) {
+        maxDiscountInput.value = "";
+    }
+}
+
+
+discountType.addEventListener("change", updateMaxDiscountField);
+
+// Run when page loads
+updateMaxDiscountField();
 
 
 </script>

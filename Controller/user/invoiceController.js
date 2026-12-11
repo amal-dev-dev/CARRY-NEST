@@ -1,6 +1,7 @@
 
 import PDFDocument from "pdfkit";
 import Order from "../../Model/orderModel.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 const downloadInvoice = async (req, res) => {
     try {
@@ -17,7 +18,7 @@ const downloadInvoice = async (req, res) => {
         }).populate("products.productId");
 
         if (!order) {
-            return res.status(404).send("Order not found");
+            return res.status(HTTP_STATUS.NOT_FOUND).send("Order not found");
         }
 
 
@@ -905,7 +906,7 @@ const downloadInvoice = async (req, res) => {
 
         if (!res.headersSent) {
             return res
-                .status(500)
+                .status(HTTP_STATUS.INTERNAL_SERVER_ERROR)
                 .send("Server error");
         }
     }

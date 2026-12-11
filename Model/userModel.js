@@ -72,7 +72,35 @@ const userSchema = new mongoose.Schema({
         default: false
     },
 
+    // TERMS AND PRIVACY POLICY ACCEPTANCE
+    termsAccepted: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
+
+    termsAcceptedAt: {
+        type: Date,
+        default: null
+    },
+
+    privacyPolicyAccepted: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
+
+    privacyPolicyAcceptedAt: {
+        type: Date,
+        default: null
+    },
+
     profileImage: {
+        type: String,
+        default: ""
+    },
+
+    profileImageFormat: {
         type: String,
         default: ""
     },

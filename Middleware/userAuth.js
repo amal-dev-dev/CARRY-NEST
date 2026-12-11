@@ -1,4 +1,5 @@
 import User from "../Model/userModel.js";
+import { HTTP_STATUS } from "../Utils/constants.js";
 
 export const requireAuth = async (req, res, next) => {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
@@ -22,7 +23,7 @@ export const requireAuth = async (req, res, next) => {
         next();
     } catch (error) {
         console.error('Authentication error:', error);
-        return res.status(500).send('Something went wrong. Please try again.');
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send('Something went wrong. Please try again.');
     }
 };
 

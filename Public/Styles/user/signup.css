@@ -186,6 +186,116 @@ body {
 }
 
 
+/* ==============================
+   REFERRAL CODE SECTION
+============================== */
+
+.referral-section {
+    margin-top: 5px;
+}
+
+#toggleReferral {
+    display: inline-block;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+#toggleReferral:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+#referralInputWrapper {
+    margin-top: 12px;
+    animation: referralFadeIn 0.25s ease;
+}
+
+#referralInputWrapper label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+#referralInputWrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#referralInputWrapper input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+@keyframes referralFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==============================
+   TERMS AND PRIVACY POLICY
+============================== */
+
+.terms-options {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.terms-options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #444;
+    font-size: 13px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.terms-options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    flex-shrink: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.terms-options a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.terms-options a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+
+
 /* ===================================
    FOOTER
 =================================== */

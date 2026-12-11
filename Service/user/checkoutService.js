@@ -371,6 +371,7 @@ const validateAndCalculateCoupon = async ({
     };
 };
 
+
 const placeOrder = async (
     userId,
     selectedAddress,
@@ -379,6 +380,9 @@ const placeOrder = async (
 ) => {
     let createdOrder = null;
     let walletDebited = false;
+    let couponUsageIncremented = false;
+    let coupon = null;
+
     const deductedStocks = [];
 
     try {
@@ -408,7 +412,6 @@ const placeOrder = async (
 
         // 4. Calculate product and offer discounts
         let pricing = await calculateCheckoutPricing(validItems, 0);
-        let coupon = null;
         let couponDiscount = 0;
 
         // 5. Revalidate applied coupon
@@ -428,31 +431,37 @@ const placeOrder = async (
             (pricing.grandTotal - couponDiscount).toFixed(2)
         );
 
-        if (totalAmount < 0) {
+        if (!Number.isFinite(totalAmount) || totalAmount < 0) {
             throw createCheckoutError("Invalid order amount.");
         }
 
-        // 6. Prepare order products
-        const offers = await getActiveOffers();
-
-        const orderProducts = validItems.map((item) => {
-            const product = item.productId;
-            const variant = item.variant;
-
-            const productPricing = getProductPricing(
-                product,
-                variant,
-                offers
-            );
+        // 6. Prepare order products using the already calculated pricing
+        const orderProducts = pricing.pricedItems.map((item) => {
+            const productPricing = item.pricing;
 
             return {
-                productId: product._id,
-                variantId: variant._id,
+                productId: item.productId._id,
+                variantId: item.variant._id,
                 quantity: item.quantity,
+
                 regularPrice: productPricing.regularPrice,
                 price: productPricing.finalPrice,
+
                 productDiscount: productPricing.productDiscount,
                 offerDiscount: productPricing.offerDiscount,
+
+                appliedOffer: productPricing.appliedOffer
+                    ? {
+                        offerType: productPricing.appliedOffer.offerType,
+                        title: productPricing.appliedOffer.title,
+                        discountPercentage: productPricing.appliedOffer.discountPercentage
+                    }
+                    : {
+                        offerType: null,
+                        title: "",
+                        discountPercentage: 0
+                    },
+
                 status: "pending"
             };
         });
@@ -499,7 +508,9 @@ const placeOrder = async (
                         }
                     }
                 },
-                { returnDocument: "after" }
+                {
+                    returnDocument: "after"
+                }
             );
 
             if (!wallet) {
@@ -544,11 +555,60 @@ const placeOrder = async (
             });
         }
 
-        // 10. Clear cart after successful order placement
-        await Cart.updateOne(
+        // 10. Increment coupon usage atomically
+        if (coupon) {
+            const now = new Date();
+
+            const updatedCoupon = await Coupon.findOneAndUpdate(
+                {
+                    _id: coupon._id,
+                    isActive: true,
+                    validFrom: { $lte: now },
+                    validTo: { $gte: now },
+
+                    $or: [
+                        { usageLimit: null },
+                        {
+                            $and: [
+                                { usageLimit: { $gt: 0 } },
+                                {
+                                    $expr: {
+                                        $lt: [
+                                            "$usedCount",
+                                            "$usageLimit"
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    $inc: { usedCount: 1 }
+                },
+                {
+                    returnDocument: "after"
+                }
+            );
+
+            if (!updatedCoupon) {
+                throw createCheckoutError(
+                    "This coupon usage limit has been reached or the coupon is no longer active."
+                );
+            }
+
+            couponUsageIncremented = true;
+        }
+
+        // 11. Clear cart after successful order placement
+        const cartUpdate = await Cart.updateOne(
             { _id: cart._id },
             { $set: { items: [] } }
         );
+
+        if (cartUpdate.modifiedCount !== 1) {
+            throw new Error("Unable to clear cart after order placement.");
+        }
 
         return {
             order: createdOrder,
@@ -556,7 +616,8 @@ const placeOrder = async (
         };
 
     } catch (error) {
-        // Roll back stock if any stock was already deducted
+
+        // Roll back product stock
         for (const item of deductedStocks) {
             await Product.updateOne(
                 {
@@ -571,12 +632,14 @@ const placeOrder = async (
             );
         }
 
-        // Refund wallet if it was already debited
+        // Refund wallet balance
         if (walletDebited && createdOrder) {
             await Wallet.updateOne(
                 { userId },
                 {
-                    $inc: { balance: createdOrder.totalAmount },
+                    $inc: {
+                        balance: createdOrder.totalAmount
+                    },
                     $push: {
                         transactions: {
                             type: "credit",
@@ -589,14 +652,30 @@ const placeOrder = async (
             );
         }
 
-        // Delete the order if the placement failed
+        // Roll back coupon usage
+        if (couponUsageIncremented && coupon) {
+            await Coupon.updateOne(
+                {
+                    _id: coupon._id,
+                    usedCount: { $gt: 0 }
+                },
+                {
+                    $inc: { usedCount: -1 }
+                }
+            );
+        }
+
+        // Delete failed order
         if (createdOrder) {
-            await Order.deleteOne({ _id: createdOrder._id });
+            await Order.deleteOne({
+                _id: createdOrder._id
+            });
         }
 
         throw error;
     }
 };
+
 
 
 // Get active coupons

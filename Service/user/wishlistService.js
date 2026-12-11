@@ -2,6 +2,7 @@
 import Product from "../../Model/productModel.js";
 import Wishlist from "../../Model/wishlistModel.js";
 import Cart from "../../Model/cartModel.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // 1. Toggle product in wishlist
 const toggleWishlistItem = async (userId, productId, variantId) => {
@@ -10,7 +11,7 @@ const toggleWishlistItem = async (userId, productId, variantId) => {
     if (!product) {
         return {
             success: false,
-            status: 404,
+            status: HTTP_STATUS.NOT_FOUND,
             message: "Product not found"
         };
     }
@@ -18,7 +19,7 @@ const toggleWishlistItem = async (userId, productId, variantId) => {
     if (product.isBlocked) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "This product is currently unavailable"
         };
     }
@@ -26,7 +27,7 @@ const toggleWishlistItem = async (userId, productId, variantId) => {
     if (!variantId) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Product variant not found"
         };
     }
@@ -38,7 +39,7 @@ const toggleWishlistItem = async (userId, productId, variantId) => {
     if (!selectedVariant) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST,
             message: "Selected variant not found"
         };
     }
@@ -74,7 +75,7 @@ const toggleWishlistItem = async (userId, productId, variantId) => {
     if (wishlist.items.length >= 5) {
         return {
             success: false,
-            status: 400,
+            status: HTTP_STATUS.BAD_REQUEST ,
             action: "limit",
             added: false,
             message: "You can add only 5 products to your wishlist"

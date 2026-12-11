@@ -3,12 +3,14 @@ import Order from "../../Model/orderModel.js";
 
 const getWalletData = async ({
     search = "",
+    type = "all",
+    status = "all",
+    fromDate = "",
+    toDate = "",
     page = 1,
     limit = 10
 }) => {
-
     const pageLimit = Math.max(1, Number(limit) || 10);
-
     const searchText = search.trim().toLowerCase();
 
     // Get orders with customer details
@@ -21,25 +23,64 @@ const getWalletData = async ({
     let filteredOrders = orders;
 
     if (searchText) {
-
-        filteredOrders = orders.filter(order =>
+        filteredOrders = filteredOrders.filter(order =>
             order.userId?.name
                 ?.toLowerCase()
                 .includes(searchText)
         );
-
     }
 
-    // Total matching transactions
+    // Filter by transaction type
+    filteredOrders = filteredOrders.filter(order => {
+        let transactionType = "Purchase";
+
+        if (
+            order.orderStatus === "cancelled" ||
+            order.orderStatus === "return_requested"
+        ) {
+            transactionType = "Refund";
+        }
+
+        return type === "all" || transactionType === type;
+    });
+
+    // Filter by transaction status
+    filteredOrders = filteredOrders.filter(order => {
+        const transactionStatus =
+            order.orderStatus === "return_requested"
+                ? "Pending"
+                : "Success";
+
+        return status === "all" ||
+            transactionStatus === status;
+    });
+
+    // Filter by date range
+    if (fromDate) {
+        const startDate = new Date(fromDate);
+        startDate.setHours(0, 0, 0, 0);
+
+        filteredOrders = filteredOrders.filter(order =>
+            new Date(order.createdAt) >= startDate
+        );
+    }
+
+    if (toDate) {
+        const endDate = new Date(toDate);
+        endDate.setHours(23, 59, 59, 999);
+
+        filteredOrders = filteredOrders.filter(order =>
+            new Date(order.createdAt) <= endDate
+        );
+    }
+
     const totalTransactions = filteredOrders.length;
 
-    // Calculate pagination
     const totalPages = Math.max(
         1,
         Math.ceil(totalTransactions / pageLimit)
     );
 
-    // Keep requested page within valid range
     const currentPage = Math.min(
         Math.max(Number(page) || 1, 1),
         totalPages
@@ -47,9 +88,7 @@ const getWalletData = async ({
 
     const skip = (currentPage - 1) * pageLimit;
 
-    // Calculate Razorpay revenue
     const revenue = filteredOrders.reduce((total, order) => {
-
         if (
             order.paymentMethod === "RAZORPAY" &&
             order.paymentStatus === "completed"
@@ -58,31 +97,27 @@ const getWalletData = async ({
         }
 
         return total;
-
     }, 0);
 
-    // Calculate refunds awaiting processing
     const refundsDue = filteredOrders.filter(order =>
         order.orderStatus === "return_requested"
     ).length;
 
-    // Prepare transaction data
     const allTransactions = filteredOrders.map(order => {
-
-        let type = "Purchase";
+        let transactionType = "Purchase";
 
         if (
             order.orderStatus === "cancelled" ||
             order.orderStatus === "return_requested"
         ) {
-            type = "Refund";
+            transactionType = "Refund";
         }
 
         return {
             _id: order._id,
             transactionId: order.orderId,
             user: order.userId,
-            type,
+            type: transactionType,
             amount: Number(order.totalAmount || 0),
             status:
                 order.orderStatus === "return_requested"
@@ -90,10 +125,8 @@ const getWalletData = async ({
                     : "Success",
             createdAt: order.createdAt
         };
-
     });
 
-    // Pagination
     const transactions = allTransactions.slice(
         skip,
         skip + pageLimit
@@ -101,6 +134,10 @@ const getWalletData = async ({
 
     return {
         search,
+        type,
+        status,
+        fromDate,
+        toDate,
         totalTransactions,
         revenue,
         refundsDue,
@@ -108,7 +145,6 @@ const getWalletData = async ({
         currentPage,
         totalPages
     };
-
 };
 
 export default {

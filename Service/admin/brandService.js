@@ -1,5 +1,6 @@
 import Brand from "../../Model/brandModel.js";
 import Product from "../../Model/productModel.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 const escapeRegex = (value) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -85,7 +86,7 @@ const addBrand = async (name, logo) => {
     ) {
         return {
             success: false,
-            statusCode: 400,
+            statusCode: HTTP_STATUS.BAD_REQUEST,
             message: "Brand name and logo are required"
         };
     }
@@ -103,7 +104,7 @@ const addBrand = async (name, logo) => {
     if (existingBrand) {
         return {
             success: false,
-            statusCode: 409,
+            statusCode: HTTP_STATUS.CONFLICT,
             message: "This brand already exists"
         };
     }
@@ -115,7 +116,7 @@ const addBrand = async (name, logo) => {
 
     return {
         success: true,
-        statusCode: 201,
+        statusCode: HTTP_STATUS.CREATED,
         message: "Brand added successfully",
         brand
     };
@@ -133,7 +134,7 @@ const updateBrand = async (brandId, name, logo) => {
     ) {
         return {
             success: false,
-            statusCode: 400,
+            statusCode: HTTP_STATUS.BAD_REQUEST,
             message: "Brand name and logo are required"
         };
     }
@@ -143,7 +144,7 @@ const updateBrand = async (brandId, name, logo) => {
     if (!brand) {
         return {
             success: false,
-            statusCode: 404,
+            statusCode: HTTP_STATUS.NOT_FOUND,
             message: "Brand not found"
         };
     }
@@ -162,7 +163,7 @@ const updateBrand = async (brandId, name, logo) => {
     if (duplicate) {
         return {
             success: false,
-            statusCode: 409,
+            statusCode: HTTP_STATUS.CONFLICT,
             message: "Another brand already uses this name"
         };
     }
@@ -188,7 +189,7 @@ const toggleBrandStatus = async (brandId) => {
     if (!brand) {
         return {
             success: false,
-            statusCode: 404,
+            statusCode: HTTP_STATUS.NOT_FOUND,
             message: "Brand not found"
         };
     }

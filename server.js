@@ -1,3 +1,5 @@
+import logger from './Utils/logger.js';
+import { HTTP_STATUS, ERROR_MESSAGES } from './Utils/constants.js';
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
@@ -44,7 +46,6 @@ const userSession = session({
     cookie: {
         secure: false,
         httpOnly: true,
-        maxAge: 1000 * 60 * 60 * 24
     }
 
 });
@@ -109,7 +110,6 @@ app.get("/", (req, res) => {
     res.redirect("/user/home");
 });
 
-
 // USER ROUTES
 app.use("/user",userSession, setUser, cartCount, wishlistCount, userRoutes);
 
@@ -119,12 +119,30 @@ app.use("/auth", userSession, authRoutes);
 // ADMIN ROUTES
 app.use("/admin", adminSession, adminRoutes);
 
-// ERROR HANDLER
+
+// GLOBAL ERROR HANDLER
 app.use((err, req, res, _next) => {
-    console.log("ERROR:");
-    console.log(err);
-    res.status(500).send(err.message);
+
+    // Store error details in log file
+    logger.error({
+        message: err.message,
+        stack: err.stack,
+        method: req.method,
+        url: req.originalUrl,
+        statusCode: err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR
+    });
+
+    const statusCode =
+        err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;
+
+    const message =
+        statusCode >= 500
+            ? ERROR_MESSAGES.INTERNAL_SERVER_ERROR
+            : err.message || ERROR_MESSAGES.BAD_REQUEST;
+
+    res.status(statusCode).send(message);
 });
+
 
 
 // SERVER

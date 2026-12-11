@@ -1,5 +1,6 @@
 
 import salesReportService from "../../Service/admin/salesReportService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 const loadSalesReport = async (req, res) => {
     try {
@@ -20,7 +21,7 @@ const loadSalesReport = async (req, res) => {
             req.xhr ||
             req.headers.accept?.includes("application/json")
         ) {
-            return res.status(200).json({
+            return res.status(HTTP_STATUS.OK).json({
                 success: true,
                 data: responseData
             });
@@ -32,9 +33,9 @@ const loadSalesReport = async (req, res) => {
     } catch (error) {
         console.error("Sales report error:", error);
 
-        const statusCode = error.statusCode || 500;
+        const statusCode = error.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;
 
-        const message = error.statusCode === 400
+        const message = error.statusCode === HTTP_STATUS.BAD_REQUEST
             ? error.message
             : "Failed to load sales report";
 
@@ -50,11 +51,11 @@ const loadSalesReport = async (req, res) => {
         }
 
         // Normal request error response
-        if (error.statusCode === 400) {
-            return res.status(400).send(error.message);
+        if (error.statusCode === HTTP_STATUS.BAD_REQUEST) {
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(error.message);
         }
 
-        return res.status(500).send(
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
             "Failed to load sales report"
         );
     }

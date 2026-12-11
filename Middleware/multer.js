@@ -16,6 +16,7 @@ const storage = {
             {
                 folder: 'carry_nest_profiles',
                 resource_type: 'image',
+                type: 'authenticated',
                 allowed_formats: ['jpg', 'jpeg', 'png', 'webp']
             },
             (error, result) => {
@@ -30,6 +31,7 @@ const storage = {
                     path: result.secure_url,
                     filename: result.public_id,
                     public_id: result.public_id,
+                    format: result.format,
                     size: result.bytes
                 });
             }
@@ -64,6 +66,7 @@ const storage = {
             delete file.filename;
             delete file.public_id;
             delete file.size;
+            delete file.format;
 
             cb(null);
         } catch (error) {

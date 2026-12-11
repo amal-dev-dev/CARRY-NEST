@@ -44,7 +44,9 @@
         <aside class="sidebar-container">
             <div class="user-id-card">
                 <div class="avatar-box">
-                    <img src="<%= user.profileImage || 'https://ui-avatars.com/api/?name=' + user.name %>">
+                    <img src="<%= user.profileImage
+                        ? '/user/profile/image'
+                        : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.name) %>">
                 </div>
                 <h3><%= user.name %></h3>
                 <p class="user-email"><%= user.email %></p>
@@ -116,146 +118,12 @@
 
 
             <!-- Transaction History -->
-            <div class="transaction-section">
-
-                <div class="transaction-title">
-                    <h3>Transaction History</h3>
-                </div>
-
-                <% if (!wallet?.transactions?.length) { %>
-
-                    <div class="empty-transactions">
-                        <p>No transactions yet.</p>
-                    </div>
-
-                <% } else { %>
-
-                    <!-- Desktop Table -->
-                    <div class="transaction-table-wrapper">
-
-                        <table class="transaction-table">
-
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Description</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                <% wallet.transactions
-                                    .slice()
-                                    .reverse()
-                                    .forEach(transaction => { %>
-
-                                    <tr>
-
-                                        <!-- Date -->
-                                        <td>
-                                            <%= new Date(transaction.createdAt)
-                                                .toISOString()
-                                                .split("T")[0] %>
-                                        </td>
-
-                                        <!-- Description -->
-                                        <td>
-                                            <%= transaction.description %>
-                                        </td>
-
-                                        <!-- Amount -->
-                                        <td>
-                                            <% if (transaction.type === "credit") { %>
-
-                                                <span class="transaction-credit">
-                                                    ↑ ₹<%= Number(transaction.amount).toFixed(2) %>
-                                                </span>
-
-                                            <% } else { %>
-
-                                                <span class="transaction-debit">
-                                                    ↓ ₹<%= Number(transaction.amount).toFixed(2) %>
-                                                </span>
-
-                                            <% } %>
-                                        </td>
-
-                                        <!-- Status -->
-                                        <td>
-                                            <span class="transaction-status">
-                                                <span class="status-icon">✓</span>
-                                                Completed
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-                                <% }) %>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-
-                    <!-- Mobile Transaction Cards -->
-                    <div class="mobile-transactions">
-
-                        <% wallet.transactions
-                            .slice()
-                            .reverse()
-                            .forEach(transaction => { %>
-
-                            <div class="transaction-card">
-
-                                <div class="transaction-card-top">
-
-                                    <span class="transaction-date">
-                                        <%= new Date(transaction.createdAt)
-                                            .toISOString()
-                                            .split("T")[0] %>
-                                    </span>
-
-                                    <% if (transaction.type === "credit") { %>
-
-                                        <span class="transaction-credit">
-                                            ↑ ₹<%= Number(transaction.amount).toFixed(2) %>
-                                        </span>
-
-                                    <% } else { %>
-
-                                        <span class="transaction-debit">
-                                            ↓ ₹<%= Number(transaction.amount).toFixed(2) %>
-                                        </span>
-
-                                    <% } %>
-
-                                </div>
-
-                                <div class="transaction-card-bottom">
-
-                                    <span class="transaction-description">
-                                        <%= transaction.description %>
-                                    </span>
-
-                                    <span class="transaction-status">
-                                        <span class="status-icon">✓</span>
-                                        Completed
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        <% }) %>
-
-                    </div>
-
-                <% } %>
-
+            <div id="walletTransactionsContainer">
+                <%- include("partials/wallet-transactions", {
+                    transactions,
+                    allTransactions,
+                    pagination
+                }) %>
             </div>
 
         </main>
@@ -374,9 +242,7 @@
         </div>
     </footer>
 
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
 
@@ -654,32 +520,49 @@ proceedWalletPayment.addEventListener(
             const razorpay =
                 new Razorpay(options);
 
-
             razorpay.on(
                 "payment.failed",
-                function (response) {
+                async function (response) {
 
-                    console.log(
-                        "WALLET PAYMENT FAILED:",
-                        response
-                    );
+                    console.log("WALLET PAYMENT FAILED:", response);
+
+                    const orderId =
+                        response.error?.metadata?.order_id;
+
+                    const reason =
+                        response.error?.description ||
+                        "Payment failed";
+
+                    // Record failed transaction
+                    if (orderId) {
+                        try {
+                            await fetch("/user/failed-wallet-payment", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    razorpay_order_id: orderId,
+                                    reason
+                                })
+                            });
+
+                        } catch (error) {
+                            console.error(
+                                "FAILED PAYMENT RECORD ERROR:",
+                                error
+                            );
+                        }
+                    }
 
                     Swal.fire({
-
                         icon: "error",
-
-                        title:
-                            "Payment Failed",
-
-                        text:
-                            response.error?.description ||
-                            "Payment failed"
-
+                        title: "Payment Failed",
+                        text: reason
                     });
 
                 }
             );
-
 
             razorpay.open();
 
@@ -707,6 +590,217 @@ proceedWalletPayment.addEventListener(
 
     }
 );
+
+
+
+// =========================================
+// RETRY FAILED WALLET PAYMENT
+// =========================================
+
+document.addEventListener("click", async (event) => {
+
+    const button = event.target.closest(".retry-payment-btn");
+
+    if (!button) {
+        return;
+    }
+
+    const transactionId = button.dataset.transactionId;
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "Processing...";
+
+        // Create a new Razorpay order for the failed transaction
+        const response = await fetch("/user/retry-wallet-payment", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ transactionId })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Unable to retry payment");
+        }
+
+        // Open Razorpay Checkout
+        const options = {
+            key: "<%= razorpayKeyId %>",
+            amount: data.order.amount,
+            currency: data.order.currency,
+            name: "Carry Nest",
+            description: "Wallet Top-up Retry",
+            order_id: data.order.id,
+
+            handler: async function(paymentResponse) {
+
+                try {
+
+                    const verifyResponse = await fetch(
+                        "/user/verify-wallet-payment",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                razorpay_order_id: paymentResponse.razorpay_order_id,
+                                razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                                razorpay_signature: paymentResponse.razorpay_signature
+                            })
+                        }
+                    );
+
+                    const verifyData = await verifyResponse.json();
+
+                    if (verifyData.success) {
+
+                        Swal.fire({
+                            icon: "success",
+                            title: "Payment Successful",
+                            text: "Money has been added to your wallet."
+                        }).then(() => {
+                            window.location.reload();
+                        });
+
+                    } else {
+                        throw new Error(
+                            verifyData.message || "Payment verification failed"
+                        );
+                    }
+
+                } catch (error) {
+
+                    Swal.fire({
+                        icon: "error",
+                        title: "Verification Failed",
+                        text: error.message
+                    });
+
+                }
+            },
+
+            theme: {
+                color: "#000000"
+            }
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", async function(paymentResponse) {
+
+            const orderId = paymentResponse.error?.metadata?.order_id;
+            const reason = paymentResponse.error?.description || "Payment failed";
+
+            if (orderId) {
+                try {
+                    await fetch("/user/failed-wallet-payment", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            razorpay_order_id: orderId,
+                            reason
+                        })
+                    });
+                } catch (error) {
+                    console.error("Failed to record retry payment:", error);
+                }
+            }
+
+            Swal.fire({
+                icon: "error",
+                title: "Payment Failed",
+                text: reason
+            });
+
+        });
+
+        razorpay.open();
+
+    } catch (error) {
+
+        console.error("WALLET RETRY ERROR:", error);
+
+        Swal.fire({
+            icon: "error",
+            title: "Retry Failed",
+            text: error.message || "Unable to retry payment"
+        });
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = button.closest(".transaction-card")
+            ? "Retry Payment"
+            : "Retry";
+
+    }
+
+});
+
+
+
+// =========================================
+// AJAX WALLET PAGINATION
+// =========================================
+
+const walletTransactionsContainer = document.getElementById(
+    "walletTransactionsContainer"
+);
+
+walletTransactionsContainer.addEventListener("click", async (event) => {
+
+    const button = event.target.closest(".wallet-page-btn");
+
+    if (!button || button.disabled) {
+        return;
+    }
+
+    const page = button.dataset.page;
+
+    try {
+
+        walletTransactionsContainer.style.opacity = "0.5";
+
+        const response = await fetch(`/user/wallet?page=${page}`, {
+            headers: {
+                "Accept": "text/html",
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load transactions.");
+        }
+
+        const html = await response.text();
+
+        walletTransactionsContainer.innerHTML = html;
+
+    } catch (error) {
+
+        console.error("WALLET PAGINATION ERROR:", error);
+
+        Swal.fire({
+            icon: "error",
+            title: "Loading Failed",
+            text: "Unable to load transactions. Please try again."
+        });
+
+    } finally {
+
+        walletTransactionsContainer.style.opacity = "1";
+
+    }
+
+});
+
 
 </script>
 

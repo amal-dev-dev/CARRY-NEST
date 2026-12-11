@@ -519,6 +519,13 @@ body {
     color: #94a3b8;
 }
 
+#maxDiscountHint {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: -2px;
+}
+
 
 /* =========================================
    APPLY GROUP

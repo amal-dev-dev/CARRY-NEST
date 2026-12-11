@@ -4,8 +4,14 @@ import Product from "../../Model/productModel.js";
 import Category from "../../Model/categoryModel.js";
 
 const getAvailableProducts = async () => {
+
+    const listedCategoryIds = await Category.distinct("_id", {
+        isListed: true
+    });
+
     return await Product.find({
-        isBlocked: { $ne: true }
+        isBlocked: { $ne: true },
+        category: { $in: listedCategoryIds }
     })
         .select("_id productName")
         .sort({ productName: 1 })
@@ -151,15 +157,22 @@ const createOffer = async (body) => {
     }
 
     if (offerType === "product") {
+
         const product = await Product.findOne({
             _id: selectedId,
             isBlocked: { $ne: true }
+        }).populate({
+            path: "category",
+            match: { isListed: true },
+            select: "_id"
         });
 
-        if (!product) {
-            return failure("The selected product is unavailable.");
+        if (!product || !product.category) {
+            return failure(
+                "The selected product is unavailable or belongs to an unlisted category."
+            );
         }
-    } else {
+    }else {
         const category = await Category.findOne({
             _id: selectedId,
             isListed: true
@@ -200,7 +213,7 @@ const getEditOfferData = async (id) => {
 
         getAvailableProducts(),
 
-        Category.find({})
+        getAvailableCategories()
     ]);
 
     if (!offer) {
@@ -305,13 +318,20 @@ const updateOffer = async (id, body) => {
     }
 
     if (offerType === "product") {
+
         const product = await Product.findOne({
             _id: selectedId,
             isBlocked: { $ne: true }
+        }).populate({
+            path: "category",
+            match: { isListed: true },
+            select: "_id"
         });
 
-        if (!product) {
-            return failure("The selected product is unavailable.");
+        if (!product || !product.category) {
+            return failure(
+                "The selected product is unavailable or belongs to an unlisted category."
+            );
         }
     } else {
         const category = await Category.findOne({

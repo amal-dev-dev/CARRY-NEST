@@ -138,7 +138,7 @@
         </section>
 
         <!-- =========================
-                ORDER STATUS TRACKER
+            ORDER STATUS TRACKER
         ========================= -->
         <%
         const totalProducts = order.products.length;
@@ -354,19 +354,31 @@
 
                                     <% } %>
 
-                                    <!-- WRITE REVIEW BUTTON -->
+                                    <!-- WRITE / UPDATE REVIEW BUTTON -->
+                                    <%
+                                        const currentProductId =
+                                            product.productId?._id || product.productId;
+
+                                        const existingReview =
+                                            reviewsByProduct?.[String(currentProductId)];
+                                    %>
+
                                     <% if (product.status === "delivered") { %>
 
                                         <a
-                                            href="/user/write-review/<%= order._id %>/<%= product.productId?._id || product.productId %>"
+                                            href="<%= existingReview
+                                                ? `/user/reviews/${existingReview._id}/edit`
+                                                : `/user/write-review/${order._id}/${currentProductId}` %>"
                                             class="write-review-btn">
 
                                             <i class="fa-solid fa-star"></i>
-                                            Write Review
+
+                                            <%= existingReview ? "Update Review" : "Write Review" %>
 
                                         </a>
 
                                     <% } %>
+
 
                                     <!-- returned label -->
                                     <% if(product.status === "returned"){ %>

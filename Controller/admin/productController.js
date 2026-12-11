@@ -1,4 +1,5 @@
 import productService from "../../Service/admin/productService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const isAjaxRequest = (req) =>
@@ -44,7 +45,7 @@ const loadProducts = async (req, res) => {
         console.log("PRODUCT PAGE ERROR:", error);
 
         if (isAjaxRequest(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load products."
             });
@@ -93,7 +94,7 @@ const addProduct = async (req, res) => {
 
             const data = await productService.getAddProductPageData();
 
-            return res.status(400).render("admin/add-product", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/add-product", {
                 ...data,
                 message: result.message,
                 formData: req.body
@@ -154,7 +155,7 @@ const editProduct = async (req, res) => {
 
             const data = await productService.getEditProductPageData(id);
 
-            return res.status(400).render("admin/edit-product", {
+            return res.status(HTTP_STATUS.BAD_REQUEST).render("admin/edit-product", {
                 ...data,
                 message: result.message
             });
@@ -181,7 +182,7 @@ const blockProduct = async (req, res) => {
 
         if (result.notFound) {
             if (isAjaxRequest(req)) {
-                return res.status(404).json({
+                return res.status(HTTP_STATUS.NOT_FOUND).json({
                     success: false,
                     message: "Product not found."
                 });
@@ -212,7 +213,7 @@ const blockProduct = async (req, res) => {
         console.log("BLOCK PRODUCT ERROR:", error);
 
         if (isAjaxRequest(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to update product visibility."
             });
@@ -232,7 +233,7 @@ const unblockProduct = async (req, res) => {
 
         if (result.notFound) {
             if (isAjaxRequest(req)) {
-                return res.status(404).json({
+                return res.status(HTTP_STATUS.NOT_FOUND).json({
                     success: false,
                     message: "Product not found."
                 });
@@ -261,7 +262,7 @@ const unblockProduct = async (req, res) => {
         console.log("UNBLOCK PRODUCT ERROR:", error);
 
         if (isAjaxRequest(req)) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to unblock product."
             });

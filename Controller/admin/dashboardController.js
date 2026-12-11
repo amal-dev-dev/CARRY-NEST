@@ -1,5 +1,6 @@
 
 import dashboardService from "../../Service/admin/dashboardService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 const loadDashboard = async (req, res) => {
     try {
@@ -35,7 +36,7 @@ const loadDashboard = async (req, res) => {
             // AJAX request -> send JSON error
             if (req.headers.accept?.includes("application/json")) {
 
-                return res.status(400).json({
+                return res.status(HTTP_STATUS.BAD_REQUEST).json({
                     success: false,
                     message: result.message
                 });
@@ -43,7 +44,7 @@ const loadDashboard = async (req, res) => {
             }
 
             // Normal request -> send existing error response
-            return res.status(400).send(result.message);
+            return res.status(HTTP_STATUS.BAD_REQUEST).send(result.message);
 
         }
 
@@ -89,7 +90,7 @@ const loadDashboard = async (req, res) => {
 
         if (req.headers.accept?.includes("application/json")) {
 
-            return res.status(200).json({
+            return res.status(HTTP_STATUS.OK).json({
                 success: true,
 
                 // Analytics data
@@ -123,7 +124,7 @@ const loadDashboard = async (req, res) => {
         // AJAX request -> return JSON error
         if (req.headers.accept?.includes("application/json")) {
 
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Failed to update dashboard analytics."
             });

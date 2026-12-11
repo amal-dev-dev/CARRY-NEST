@@ -1,4 +1,5 @@
 import reviewService from "../../Service/user/reviewService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // 1. GET REVIEWS FOR A PRODUCT
 const loadReviews = async (req, res) => {
@@ -14,12 +15,12 @@ const loadReviews = async (req, res) => {
             });
         }
 
-        return res.status(200).json(result);
+        return res.status(HTTP_STATUS.OK).json(result);
 
     } catch (error) {
         console.error("LOAD REVIEWS ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to load reviews."
         });
@@ -34,7 +35,7 @@ const addReview = async (req, res) => {
         const { orderId, title, comment, rating } = req.body;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please log in to write a review."
             });
@@ -54,7 +55,7 @@ const addReview = async (req, res) => {
             });
         }
 
-        return res.status(201).json({
+        return res.status(HTTP_STATUS.CREATED).json({
             success: true,
             message: "Review submitted successfully.",
             review: result.review
@@ -64,13 +65,13 @@ const addReview = async (req, res) => {
         console.error("ADD REVIEW ERROR:", error);
 
         if (error.code === 11000) {
-            return res.status(409).json({
+            return res.status(HTTP_STATUS.CONFLICT).json({
                 success: false,
                 message: "You have already reviewed this product."
             });
         }
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to submit your review. Please try again."
         });
@@ -85,7 +86,7 @@ const editReview = async (req, res) => {
         const { rating, title, comment } = req.body;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please log in to update your review."
             });
@@ -104,7 +105,7 @@ const editReview = async (req, res) => {
             });
         }
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Review updated successfully."
         });
@@ -112,7 +113,7 @@ const editReview = async (req, res) => {
     } catch (error) {
         console.error("EDIT REVIEW ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Something went wrong while updating your review."
         });
@@ -126,7 +127,7 @@ const deleteReview = async (req, res) => {
         const { reviewId } = req.params;
 
         if (!userId) {
-            return res.status(401).json({
+            return res.status(HTTP_STATUS.UNAUTHORIZED).json({
                 success: false,
                 message: "Please log in."
             });
@@ -141,7 +142,7 @@ const deleteReview = async (req, res) => {
             });
         }
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Review deleted successfully."
         });
@@ -149,7 +150,7 @@ const deleteReview = async (req, res) => {
     } catch (error) {
         console.error("DELETE REVIEW ERROR:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Unable to delete your review."
         });
@@ -191,7 +192,7 @@ const loadReviewForm = async (req, res) => {
     } catch (error) {
         console.error("LOAD REVIEW FORM ERROR:", error);
 
-        return res.status(500).send("Unable to load the review page.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load the review page.");
     }
 };
 
@@ -223,7 +224,7 @@ const loadEditReview = async (req, res) => {
     } catch (error) {
         console.error("LOAD EDIT REVIEW ERROR:", error);
 
-        return res.status(500).send("Unable to load edit review page.");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load edit review page.");
     }
 };
 

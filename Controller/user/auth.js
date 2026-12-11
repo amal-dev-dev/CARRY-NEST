@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../Utils/constants.js";
 import userAuthService from "../../Service/user/userAuthService.js";
 import homeService from "../../Service/user/homeService.js";
 
@@ -8,7 +9,7 @@ const redirectWithMessage = (req, res, url, message) => {
     return req.session.save((error) => {
         if (error) {
             console.error("Session save error:", error);
-            return res.status(500).send("Something went wrong.");
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Something went wrong.");
         }
 
         return res.redirect(303, url);
@@ -28,7 +29,7 @@ const loadLogin = (req, res) => {
 // LOGIN
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, rememberMe } = req.body;
 
         const user = await userAuthService.loginUser(
             email?.trim(),
@@ -37,11 +38,26 @@ const login = async (req, res) => {
 
         req.session.user = user._id;
 
-        return req.session.save((error) => {
-        if (error) {
-            console.error("Login session error:", error);
-            return res.status(500).send("Unable to start your session. Please try again.");
+        // REMEMBER ME
+        if (rememberMe === "true") {
+
+            // Keep user logged in for 7 days
+            req.session.cookie.maxAge =
+                7 * 24 * 60 * 60 * 1000;
+
+        } else {
+
+            // Use a browser-session cookie
+            req.session.cookie.maxAge = null;
         }
+
+        return req.session.save((error) => {
+            if (error) {
+                console.error("Login session error:", error);
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send(
+                    "Unable to start your session. Please try again."
+                );
+            }
 
             return res.redirect("/user/home");
         });
@@ -65,7 +81,7 @@ const loadHome = async (req, res) => {
 
     } catch (error) {
         console.error("Home page error:", error);
-        return res.status(500).send("Unable to load homepage");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load homepage");
     }
 };
 
@@ -83,7 +99,7 @@ const logout = (req, res) => {
 
             if (error) {
                 console.error("Session destruction error:", error);
-                return res.status(500).send("Logout failed");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Logout failed");
             }
 
             res.set({
@@ -100,7 +116,7 @@ const logout = (req, res) => {
         return req.logout((error) => {
             if (error) {
                 console.error("Passport logout error:", error);
-                return res.status(500).send("Logout failed");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Logout failed");
             }
 
             destroyUserSession();
@@ -138,7 +154,7 @@ const signup = async (req, res) => {
         return req.session.save((error) => {
             if (error) {
                 console.error("Signup session error:", error);
-                return res.status(500).send("Unable to continue signup. Please try again.");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to continue signup. Please try again.");
             }
 
             return res.redirect("/user/signup-otp");
@@ -184,7 +200,7 @@ const verifyOTP = async (req, res) => {
         return req.session.save((error) => {
             if (error) {
                 console.error("OTP session save error:", error);
-                return res.status(500).send("Unable to complete verification. Please try again.");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to complete verification. Please try again.");
             }
 
             return res.redirect("/user/login");
@@ -276,28 +292,28 @@ const forgotPassword = async (req, res) => {
         return req.session.save((error) => {
             if (error) {
                 console.error("Forgot password session error:", error);
-                return res.status(500).send("Unable to save session.");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to save session.");
             }
 
             return res.redirect(303, "/user/forgot-otp");
         });
 
         } catch (error) {
-            if (error.statusCode === 404) {
+            if (error.statusCode === HTTP_STATUS.NOT_FOUND) {
                 console.log("Forgot password: Email not registered.");
             } else {
                 console.error("Forgot password error:", error);
             }
 
             req.session.message =
-                error.statusCode === 404
+                error.statusCode === HTTP_STATUS.NOT_FOUND
                     ? "Email address is not registered."
                     : error.message || "Unable to process password reset.";
 
             return req.session.save((sessionError) => {
                 if (sessionError) {
                     console.error("Session save error:", sessionError);
-                    return res.status(500).send("Something went wrong.");
+                    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Something went wrong.");
                 }
 
             return res.redirect(303, "/user/forgot-password");
@@ -414,7 +430,7 @@ const resetPassword = async (req, res) => {
         return req.session.destroy((error) => {
             if (error) {
                 console.error("Reset password session error:", error);
-                return res.status(500).send("Password reset successful, but session cleanup failed.");
+                return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Password reset successful, but session cleanup failed.");
             }
 
             res.clearCookie("user.sid", { path: "/" });
@@ -429,6 +445,21 @@ const resetPassword = async (req, res) => {
             error.message || "Unable to reset password."
         );
     }
+};
+
+// TERMS OF SERVICE PAGE
+const loadTerms = (req, res) => {
+    return res.render("user/terms");
+};
+
+// PRIVACY POLICY PAGE
+const loadPrivacyPolicy = (req, res) => {
+    return res.render("user/privacy-policy");
+};
+
+// RETURN POLICY PAGE
+const loadReturnPolicy = (req, res) => {
+    return res.render("user/return-policy");
 };
 
 export default {
@@ -447,5 +478,8 @@ export default {
     loadForgotPassword,
     loadResetPassword,
     forgot_resendOTP,
-    forgot_loadVerifyOTP
+    forgot_loadVerifyOTP,
+    loadTerms,
+    loadPrivacyPolicy,
+    loadReturnPolicy
 };

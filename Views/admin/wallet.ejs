@@ -320,6 +320,65 @@
 
                 </div>
 
+                <!-- TRANSACTION FILTERS -->
+                <div class="transaction-filters">
+
+                    <div class="filter-group">
+                        <label for="typeFilter">Transaction Type</label>
+                        <select id="typeFilter">
+                            <option value="all" <%= type === "all" ? "selected" : "" %>>
+                                All Types
+                            </option>
+                            <option value="Purchase" <%= type === "Purchase" ? "selected" : "" %>>
+                                Purchase
+                            </option>
+                            <option value="Refund" <%= type === "Refund" ? "selected" : "" %>>
+                                Refund
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="statusFilter">Status</label>
+                        <select id="statusFilter">
+                            <option value="all" <%= status === "all" ? "selected" : "" %>>
+                                All Statuses
+                            </option>
+                            <option value="Success" <%= status === "Success" ? "selected" : "" %>>
+                                Success
+                            </option>
+                            <option value="Pending" <%= status === "Pending" ? "selected" : "" %>>
+                                Pending
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="fromDateFilter">From Date</label>
+                        <input
+                            type="date"
+                            id="fromDateFilter"
+                            value="<%= fromDate || '' %>"
+                        >
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="toDateFilter">To Date</label>
+                        <input
+                            type="date"
+                            id="toDateFilter"
+                            value="<%= toDate || '' %>"
+                        >
+                    </div>
+
+                    <button type="button" id="resetFilters" class="reset-filter-btn">
+                        <i class="ri-refresh-line"></i>
+                        Reset Filters
+                    </button>
+
+                </div>
+
+
                 <!-- SEARCH INFORMATION -->
                 <div
                     class="search-info"
@@ -636,6 +695,12 @@
     const searchInfo = document.getElementById("searchInfo");
     const searchInfoText = document.getElementById("searchInfoText");
 
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const fromDateFilter = document.getElementById("fromDateFilter");
+    const toDateFilter = document.getElementById("toDateFilter");
+    const resetFilters = document.getElementById("resetFilters");
+
     const PAGE_LIMIT = 10;
 
     let debounceTimer;
@@ -726,7 +791,7 @@
                             <p>
                                 ${search
                                     ? "No customers match your search."
-                                    : "Transactions will appear here when available."}
+                                    : "No transactions match the selected filters."}
                             </p>
 
                             ${search
@@ -880,64 +945,59 @@
     function renderPagination(currentPage, totalPages, search) {
 
         if (totalPages <= 1) {
-
             pagination.innerHTML = "";
             return;
-
         }
 
         let html = "";
 
-        const searchParam = encodeURIComponent(search || "");
+        const params = new URLSearchParams();
+
+        if (search) params.set("search", search);
+        if (typeFilter.value !== "all") params.set("type", typeFilter.value);
+        if (statusFilter.value !== "all") params.set("status", statusFilter.value);
+        if (fromDateFilter.value) params.set("fromDate", fromDateFilter.value);
+        if (toDateFilter.value) params.set("toDate", toDateFilter.value);
 
         if (currentPage > 1) {
+            params.set("page", currentPage - 1);
 
             html += `
-                <a
-                    href="/admin/wallet?page=${currentPage - 1}&search=${searchParam}"
-                    class="page-btn"
-                    data-page="${currentPage - 1}"
-                    aria-label="Previous page"
-                >
+                <a href="/admin/wallet?${params.toString()}"
+                class="page-btn"
+                data-page="${currentPage - 1}">
                     <i class="ri-arrow-left-s-line"></i>
                     <span>Previous</span>
                 </a>
             `;
-
         }
 
         for (let i = 1; i <= totalPages; i++) {
+            params.set("page", i);
 
             html += `
-                <a
-                    href="/admin/wallet?page=${i}&search=${searchParam}"
-                    class="page-btn page-number ${currentPage === i ? "active" : ""}"
-                    data-page="${i}"
-                >
+                <a href="/admin/wallet?${params.toString()}"
+                class="page-btn page-number ${currentPage === i ? "active" : ""}"
+                data-page="${i}">
                     ${i}
                 </a>
             `;
-
         }
 
         if (currentPage < totalPages) {
+            params.set("page", currentPage + 1);
 
             html += `
-                <a
-                    href="/admin/wallet?page=${currentPage + 1}&search=${searchParam}"
-                    class="page-btn"
-                    data-page="${currentPage + 1}"
-                    aria-label="Next page"
-                >
+                <a href="/admin/wallet?${params.toString()}"
+                class="page-btn"
+                data-page="${currentPage + 1}">
                     <span>Next</span>
                     <i class="ri-arrow-right-s-line"></i>
                 </a>
             `;
-
         }
 
         pagination.innerHTML = html;
-
     }
 
 
@@ -983,13 +1043,12 @@
 
         const params = new URLSearchParams();
 
-        if (search) {
-            params.set("search", search);
-        }
-
-        if (page > 1) {
-            params.set("page", page);
-        }
+        if (search) params.set("search", search);
+        if (typeFilter.value !== "all") params.set("type", typeFilter.value);
+        if (statusFilter.value !== "all") params.set("status", statusFilter.value);
+        if (fromDateFilter.value) params.set("fromDate", fromDateFilter.value);
+        if (toDateFilter.value) params.set("toDate", toDateFilter.value);
+        if (page > 1) params.set("page", page);
 
         const queryString = params.toString();
 
@@ -998,7 +1057,6 @@
             : "/admin/wallet";
 
         window.history.replaceState({}, "", newURL);
-
     }
 
 
@@ -1013,8 +1071,23 @@
         params.set("page", page);
         params.set("search", search);
 
-        try {
+        if (typeFilter.value !== "all") {
+            params.set("type", typeFilter.value);
+        }
 
+        if (statusFilter.value !== "all") {
+            params.set("status", statusFilter.value);
+        }
+
+        if (fromDateFilter.value) {
+            params.set("fromDate", fromDateFilter.value);
+        }
+
+        if (toDateFilter.value) {
+            params.set("toDate", toDateFilter.value);
+        }
+
+        try {
             const response = await fetch(
                 `/admin/wallet?${params.toString()}`,
                 {
@@ -1035,7 +1108,6 @@
                 throw new Error(data.message || "Unable to load wallet data");
             }
 
-            // Update summary cards
             totalTransactionsElement.textContent =
                 Number(data.totalTransactions || 0).toLocaleString("en-IN");
 
@@ -1045,32 +1117,26 @@
             refundsDueElement.textContent =
                 Number(data.refundsDue || 0).toLocaleString("en-IN");
 
-            // Update transaction table
             renderTransactions(data.transactions, data.search);
 
-            // Update pagination
             renderPagination(
                 data.currentPage,
                 data.totalPages,
                 data.search
             );
 
-            // Update footer
             updateShowingText(
                 data.currentPage,
                 data.totalTransactions
             );
 
-            // Update search information
             updateSearchInfo(data.search);
 
-            // Update URL
             updateBrowserURL(data.search, data.currentPage);
 
             return true;
 
         } catch (error) {
-
             console.error("Wallet AJAX error:", error);
 
             tableBody.innerHTML = `
@@ -1088,13 +1154,10 @@
             `;
 
             pagination.innerHTML = "";
-
             showingText.textContent = "Unable to load transactions";
 
             return false;
-
         }
-
     }
 
 
@@ -1199,6 +1262,60 @@
         searchInput.value = "";
 
         await loadWalletData(1, "");
+
+    });
+
+    // ==========================================
+    // TRANSACTION FILTERS
+    // ==========================================
+
+    let previousDates = {
+        fromDate: fromDateFilter.value,
+        toDate: toDateFilter.value
+    };
+
+    [typeFilter, statusFilter, fromDateFilter, toDateFilter]
+        .forEach(filter => {
+
+            filter.addEventListener("change", () => {
+
+                if (
+                    fromDateFilter.value &&
+                    toDateFilter.value &&
+                    fromDateFilter.value > toDateFilter.value
+                ) {
+                    alert("To Date must be after or equal to From Date.");
+
+                    fromDateFilter.value = previousDates.fromDate;
+                    toDateFilter.value = previousDates.toDate;
+
+                    return;
+                }
+
+                previousDates = {
+                    fromDate: fromDateFilter.value,
+                    toDate: toDateFilter.value
+                };
+
+                loadWalletData(1, searchInput.value.trim());
+
+            });
+
+        });
+
+
+    // ==========================================
+    // RESET FILTERS
+    // ==========================================
+
+    resetFilters.addEventListener("click", () => {
+
+        typeFilter.value = "all";
+        statusFilter.value = "all";
+        fromDateFilter.value = "";
+        toDateFilter.value = "";
+
+        loadWalletData(1, searchInput.value.trim());
 
     });
 

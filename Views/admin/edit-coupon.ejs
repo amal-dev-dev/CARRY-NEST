@@ -597,14 +597,13 @@
 
                         </div>
 
-
-
                         <!-- MAX DISCOUNT -->
 
                         <div class="form-group">
 
                             <label>
                                 Max Discount Amount
+                                <span id="maxDiscountRequired" style="display: none;">*</span>
                             </label>
 
                             <input
@@ -616,11 +615,11 @@
                                 step="0.01"
                             >
 
+                            <small id="maxDiscountHint"></small>
+
                         </div>
 
-
                     </div>
-
 
 
                     <!-- APPLY TO -->
@@ -946,18 +945,24 @@ if (startDate && endDate) {
 
 
 // ================================================
-// DISCOUNT TYPE
+// MAXIMUM DISCOUNT VALIDATION
 // ================================================
 
-const discountType =
-    document.querySelector(
-        'select[name="discountType"]'
-    );
+const discountType = document.querySelector(
+    'select[name="discountType"]'
+);
 
-const maxDiscountInput =
-    document.querySelector(
-        'input[name="maxDiscountAmount"]'
-    );
+const maxDiscountInput = document.querySelector(
+    'input[name="maxDiscountAmount"]'
+);
+
+const maxDiscountRequired = document.getElementById(
+    "maxDiscountRequired"
+);
+
+const maxDiscountHint = document.getElementById(
+    "maxDiscountHint"
+);
 
 
 function updateMaxDiscountState() {
@@ -966,17 +971,22 @@ function updateMaxDiscountState() {
         return;
     }
 
+    const isPercentage =
+        discountType.value === "percentage";
 
-    if (discountType.value === "fixed") {
+    maxDiscountInput.required = isPercentage;
 
+    maxDiscountInput.disabled = !isPercentage;
+
+    maxDiscountRequired.style.display =
+        isPercentage ? "inline" : "none";
+
+    maxDiscountHint.textContent = isPercentage
+        ? "Required for percentage discounts"
+        : "Not required for fixed discounts";
+
+    if (!isPercentage) {
         maxDiscountInput.value = "";
-
-        maxDiscountInput.disabled = true;
-
-    } else {
-
-        maxDiscountInput.disabled = false;
-
     }
 
 }

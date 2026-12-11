@@ -4,6 +4,7 @@ import {
     removeWishlistProduct,
     moveWishlistToCart
 } from "../../Service/user/wishlistService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const toggleWishlist = async (req, res) => {
@@ -27,7 +28,7 @@ const toggleWishlist = async (req, res) => {
             });
         }
 
-        return res.status(200).json({
+        return res.status(HTTP_STATUS.OK).json({
             success: true,
             action: result.action,
             added: result.added,
@@ -38,7 +39,7 @@ const toggleWishlist = async (req, res) => {
     } catch (error) {
         console.error("Toggle wishlist error:", error);
 
-        return res.status(500).json({
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: "Something went wrong"
         });

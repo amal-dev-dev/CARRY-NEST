@@ -1,5 +1,6 @@
 
 import authService from "../../Service/admin/authService.js";
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 
 const loadLogin = (req, res) => {
@@ -69,7 +70,7 @@ const blockUser = async (req, res) => {
         console.error("BLOCK USER ERROR:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to block customer"
             });
@@ -100,7 +101,7 @@ const unblockUser = async (req, res) => {
         console.error("UNBLOCK USER ERROR:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to unblock customer"
             });
@@ -159,13 +160,13 @@ const loadCustomers = async (req, res) => {
         console.error("LOAD CUSTOMERS ERROR:", error);
 
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load customers"
             });
         }
 
-        return res.status(500).send("Unable to load customers");
+        return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).send("Unable to load customers");
     }
 };
 

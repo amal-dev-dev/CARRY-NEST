@@ -1,5 +1,5 @@
 import orderService from "../../Service/admin/orderService.js";
-
+import { HTTP_STATUS } from "../../Utils/constants.js";
 
 // LOAD ADMIN ORDERS
 const loadOrders = async (req, res) => {
@@ -62,7 +62,7 @@ const loadOrders = async (req, res) => {
 
         // AJAX ERROR RESPONSE
         if (req.headers.accept?.includes("application/json")) {
-            return res.status(500).json({
+            return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: "Unable to load orders"
             });
@@ -84,6 +84,8 @@ const loadOrderDetails = async (req, res) => {
             return res.redirect("/admin/orders");
         }
 
+        const summaryData = orderService.calculateAdminOrderSummary(order);
+
         const successMessage = req.session.successMessage;
         const errorMessage = req.session.errorMessage;
 
@@ -92,6 +94,8 @@ const loadOrderDetails = async (req, res) => {
 
         return res.render("admin/order-details", {
             order,
+            remainingSummary: summaryData.remainingSummary,
+            refundSummary: summaryData.refundSummary,
             successMessage,
             errorMessage
         });
